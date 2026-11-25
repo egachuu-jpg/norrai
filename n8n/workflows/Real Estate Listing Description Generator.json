@@ -332,74 +332,7 @@
   "meta": {
     "templateCredsSetupCompleted": true
   },
-  "pinData": {
-    "Get Listing Details": [
-      {
-        "json": {
-          "headers": {
-            "host": "norrai.app.n8n.cloud",
-            "user-agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.3 Safari/605.1.15",
-            "content-length": "2548",
-            "accept": "*/*",
-            "accept-encoding": "gzip, br",
-            "accept-language": "en-US,en;q=0.9",
-            "cdn-loop": "cloudflare; loops=1; subreqs=1",
-            "cf-connecting-ip": "97.234.142.232",
-            "cf-ew-via": "15",
-            "cf-ipcountry": "US",
-            "cf-ray": "9f8b5e344cf32318-ORD",
-            "cf-visitor": "{\"scheme\":\"https\"}",
-            "cf-worker": "n8n.cloud",
-            "content-type": "application/json",
-            "origin": "https://tools.norrai.co",
-            "priority": "u=3, i",
-            "referer": "https://tools.norrai.co/",
-            "sec-fetch-dest": "empty",
-            "sec-fetch-mode": "cors",
-            "sec-fetch-site": "cross-site",
-            "x-forwarded-for": "97.234.142.232, 172.71.255.114",
-            "x-forwarded-host": "norrai.app.n8n.cloud",
-            "x-forwarded-port": "443",
-            "x-forwarded-proto": "https",
-            "x-forwarded-server": "traefik-prod-users-gwc-28-854bc9cc5d-jcvxr",
-            "x-is-trusted": "yes",
-            "x-norr-token": "8F68D963-7060-4033-BD04-7593E4B203CB",
-            "x-real-ip": "97.234.142.232"
-          },
-          "params": {},
-          "query": {},
-          "body": {
-            "agent_name": "Matthew Lien",
-            "agent_email": "matt@mattlienhomes.com",
-            "price": "$530,000",
-            "street_address": "2018 Douglas Trail Dr",
-            "city": "Pine Island",
-            "state": "MN",
-            "zip": "55963",
-            "county": "Olmsted",
-            "property_type": "Single-family",
-            "garage": "3-car attached",
-            "key_features": "Open layout, huge primary bedroom, primary en-suite with dual vanity, large tiled shower, walk in closet. Stainless steel appliances, laundry on main floor, 3 bedrooms on main floor, fireplace, maintenance free deck with stairs, fenced in back yard, sprinkler system, huge basement family room that spans whole width of home, office/den in basement, unfinished bathroom in basement with finished bedroom and walk in closet. Large utility room for storage, zero entry home meaning no stairs to enter, corner pantry in kitchen, lots of cupboard space and large center kitchen island",
-            "neighborhood_notes": "Walking distance to the Douglas state trail, pine island elementary school, short drive to highway 52",
-            "tone": "family_friendly",
-            "target_buyer": "Move-up buyer",
-            "previous_listings": "Ideally situated on a spacious corner lot, this beautifully refreshed home has a lot to offer! Main floor living at its finest, with 3 bedrooms, full bath, and laundry all on one level. The interior has been thoughtfully revitalized, featuring new kitchen and bathroom flooring, new kitchen appliances, finished basement, new doors, and outdoor fence perfect for your pets. The finished basement adds a large family room, office/workout room, and walkout to your backyard space great for entertaining. Located just 15 minutes from Rochester, within walking distance of Pine Island Middle/High School and the Douglas State Trail, this home is a must see!\n\n—-\n\nBeautiful 2-story side-by-side townhome offering comfort, convenience, and low-maintenance living! This well-maintained townhome offers functional layout with 3 bedrooms on the upper level with full bath. Relax in your open living room that flows into the dining/kitchen area featuring stainless steel appliances, ample cabinets space, and great countertop space. Escape to the lower level and enjoy the family room, play room and office space. End unit home, offers extra yard space, with convenient patio space out back. Located in a quiet neighborhood, easy access to Highway 14, this one is move-in ready!\n\n",
-            "property_address": "2018 Douglas Trail Dr, Pine Island, MN 55963",
-            "beds": 4,
-            "baths": 2,
-            "sqft": 2780,
-            "year_built": 2022,
-            "lot_size": 0.17,
-            "basement": "",
-            "submitted_at": "2026-05-08T20:55:48.312Z",
-            "source": "listing_form_web"
-          },
-          "webhookUrl": "https://norrai.app.n8n.cloud/webhook/listing-description",
-          "executionMode": "production"
-        }
-      }
-    ]
-  },
+  "pinData": {},
   "versionId": "0d7a516e-a841-4a18-b8f4-78350ff5d573",
   "activeVersionId": "0d7a516e-a841-4a18-b8f4-78350ff5d573",
   "versionCounter": 413,

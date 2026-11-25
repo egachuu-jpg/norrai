@@ -777,68 +777,7 @@
   "meta": {
     "templateCredsSetupCompleted": true
   },
-  "pinData": {
-    "Receive Sign-In": [
-      {
-        "json": {
-          "headers": {
-            "host": "norrai.app.n8n.cloud",
-            "user-agent": "curl/8.7.1",
-            "content-length": "593",
-            "accept": "*/*",
-            "accept-encoding": "gzip, br",
-            "cdn-loop": "cloudflare; loops=1; subreqs=1",
-            "cf-connecting-ip": "72.58.83.86",
-            "cf-ew-via": "15",
-            "cf-ipcountry": "US",
-            "cf-ray": "a074c83c89124c9c-MSP",
-            "cf-visitor": "{\"scheme\":\"https\"}",
-            "cf-worker": "n8n.cloud",
-            "content-type": "application/json",
-            "x-forwarded-for": "72.58.83.86, 162.158.137.30",
-            "x-forwarded-host": "norrai.app.n8n.cloud",
-            "x-forwarded-port": "443",
-            "x-forwarded-proto": "https",
-            "x-forwarded-server": "traefik-prod-users-gwc-28-854bc9cc5d-qcg5v",
-            "x-is-trusted": "yes",
-            "x-norr-token": "8F68D963-7060-4033-BD04-7593E4B203CB",
-            "x-real-ip": "72.58.83.86"
-          },
-          "params": {},
-          "query": {},
-          "body": {
-            "attendee_name": "Edgar",
-            "phone": "5072109774",
-            "email": "egachuu@gmail.com",
-            "agent_name": "Egan Bonde",
-            "agent_email": "egan@norrai.co",
-            "agent_phone": "5072109774",
-            "agent_token": "ed26fb31-e64c-459d-be9b-d34a80651f4c",
-            "property_address": "123 Maple St, Faribault, MN, 55021",
-            "listing_url": "https://www.zillow.com/homedetails/123-maple-st-faribault-mn-55021/",
-            "brought_you_in": "Drove by the sign",
-            "property_notes": "Loved the updated kitchen",
-            "opt_in_sms": true,
-            "has_agent": false,
-            "representing_agent_name": "",
-            "representing_agent_brokerage": ""
-          },
-          "webhookUrl": "https://norrai.app.n8n.cloud/webhook/weichert-open-house-signin",
-          "executionMode": "production"
-        },
-        "pairedItem": {
-          "item": 0
-        }
-      }
-    ],
-    "Wait Until 9am CT": [
-      {
-        "json": {
-          "success": true
-        }
-      }
-    ]
-  },
+  "pinData": {},
   "versionId": "592d19bc-dae4-4f7a-9383-2fcfaacf378e",
   "activeVersionId": "592d19bc-dae4-4f7a-9383-2fcfaacf378e",
   "versionCounter": 89,

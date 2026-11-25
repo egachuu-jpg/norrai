@@ -283,77 +283,7 @@
       }
     }
   ],
-  "pinData": {
-    "Receive Sign-In": [
-      {
-        "json": {
-          "headers": {
-            "host": "norrai.app.n8n.cloud",
-            "user-agent": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.1 Mobile/15E148 Safari/604.1",
-            "content-length": "425",
-            "accept": "*/*",
-            "accept-encoding": "gzip, br",
-            "accept-language": "en-US,en;q=0.9",
-            "cdn-loop": "cloudflare; loops=1; subreqs=1",
-            "cf-connecting-ip": "72.58.83.86",
-            "cf-ew-via": "15",
-            "cf-ipcountry": "US",
-            "cf-ray": "9f85a795b888a1d9-MSP",
-            "cf-visitor": "{\"scheme\":\"https\"}",
-            "cf-worker": "n8n.cloud",
-            "content-type": "application/json",
-            "origin": "https://tools.norrai.co",
-            "priority": "u=3, i",
-            "referer": "https://tools.norrai.co/",
-            "sec-fetch-dest": "empty",
-            "sec-fetch-mode": "cors",
-            "sec-fetch-site": "cross-site",
-            "x-forwarded-for": "72.58.83.86, 104.23.201.38",
-            "x-forwarded-host": "norrai.app.n8n.cloud",
-            "x-forwarded-port": "443",
-            "x-forwarded-proto": "https",
-            "x-forwarded-server": "traefik-prod-users-gwc-28-854bc9cc5d-sqd8x",
-            "x-is-trusted": "yes",
-            "x-norr-token": "8F68D963-7060-4033-BD04-7593E4B203CB",
-            "x-real-ip": "72.58.83.86"
-          },
-          "params": {},
-          "query": {},
-          "body": {
-            "attendee_name": "Isssssaaaboi",
-            "phone": "+1 (507) 210-9774",
-            "email": "egachuu@gmail.com",
-            "brought_you_in": "Curious about neighboring. Are there schools?",
-            "property_address": "1106 Cuylle ct, Faribault, MN, 55021",
-            "property_notes": "big yard, fireplace, garage golf simulator",
-            "agent_name": "Kevin",
-            "agent_email": "egan@norrai.co",
-            "agent_phone": "5072109774",
-            "submitted_at": "2026-05-08T04:17:24.980Z",
-            "source_form": "open_house_web"
-          },
-          "webhookUrl": "https://norrai.app.n8n.cloud/webhook/open-house-signin",
-          "executionMode": "production"
-        }
-      }
-    ],
-    "Wait Until 9am CT": [
-      {
-        "json": {
-          "resume_at": "2026-05-09T15:00:00.000Z",
-          "attendee_name": "Isssssaaaboi",
-          "phone": "+1 (507) 210-9774",
-          "email": "egachuu@gmail.com",
-          "brought_you_in": "Curious about neighboring. Are there schools?",
-          "property_address": "1106 Cuylle ct, Faribault, MN, 55021",
-          "property_notes": "big yard, fireplace, garage golf simulator",
-          "agent_name": "Kevin",
-          "agent_email": "egan@norrai.co",
-          "agent_phone": "5072109774"
-        }
-      }
-    ]
-  },
+  "pinData": {},
   "connections": {
     "Receive Sign-In": {
       "main": [

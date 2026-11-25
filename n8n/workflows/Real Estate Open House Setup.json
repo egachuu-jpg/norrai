@@ -455,63 +455,7 @@
   },
   "staticData": null,
   "meta": null,
-  "pinData": {
-    "Receive Setup1": [
-      {
-        "json": {
-          "headers": {
-            "host": "norrai.app.n8n.cloud",
-            "user-agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/147.0.0.0 Safari/537.36",
-            "content-length": "1385",
-            "accept": "*/*",
-            "accept-encoding": "gzip, br",
-            "accept-language": "en-US,en;q=0.9",
-            "cdn-loop": "cloudflare; loops=1; subreqs=1",
-            "cf-connecting-ip": "152.117.90.20",
-            "cf-ew-via": "15",
-            "cf-ipcountry": "US",
-            "cf-ray": "9f42fd46df73e264-ORD",
-            "cf-visitor": "{\"scheme\":\"https\"}",
-            "cf-worker": "n8n.cloud",
-            "content-type": "application/json",
-            "origin": "https://tools.norrai.co",
-            "priority": "u=1, i",
-            "referer": "https://tools.norrai.co/",
-            "sec-ch-ua": "\"Google Chrome\";v=\"147\", \"Not.A/Brand\";v=\"8\", \"Chromium\";v=\"147\"",
-            "sec-ch-ua-mobile": "?0",
-            "sec-ch-ua-platform": "\"macOS\"",
-            "sec-fetch-dest": "empty",
-            "sec-fetch-mode": "cors",
-            "sec-fetch-site": "cross-site",
-            "x-forwarded-for": "152.117.90.20, 108.162.216.227",
-            "x-forwarded-host": "norrai.app.n8n.cloud",
-            "x-forwarded-port": "443",
-            "x-forwarded-proto": "https",
-            "x-forwarded-server": "traefik-prod-users-gwc-28-854bc9cc5d-sqd8x",
-            "x-is-trusted": "yes",
-            "x-norr-token": "8F68D963-7060-4033-BD04-7593E4B203CB",
-            "x-real-ip": "152.117.90.20"
-          },
-          "params": {},
-          "query": {},
-          "body": {
-            "agent_name": "yessm",
-            "agent_email": "egachuu@gmail.com",
-            "agent_phone": "5072109774",
-            "street_address": "1231 Kane Ave",
-            "city": "Faribault",
-            "state": "MN",
-            "zip": "55021",
-            "property_address": "1231 Kane Ave, Faribault, MN, 55021",
-            "listing_description": "Step into this delightful home nestled in one of Faribault's most desirable neighborhoods, where thoughtful updates meet incredible value in a package that's perfect for first-time buyers. Built in 2013, this well-maintained gem offers 3 generous bedrooms and 2 full bathrooms, creating comfortable living spaces that feel both cozy and functional. The heart of the home showcases a beautifully remodeled kitchen with modern finishes and thoughtful design, perfect for daily living and casual entertaining. Every detail has been carefully considered to create a space that feels move-in ready from day one. Located in a wonderful neighborhood known for its friendly atmosphere and community spirit, you'll enjoy the perfect blend of small-town charm and convenience. Just minutes from downtown Faribault's growing dining and shopping scene, plus easy access to I-35 for commuting to the Twin Cities. This is more than just a starter home—it's your gateway to homeownership in a community that truly feels like home. An incredible opportunity to own in one of Southern Minnesota's most up-and-coming areas! ",
-            "source_form": "open_house_setup"
-          },
-          "webhookUrl": "https://norrai.app.n8n.cloud/webhook/open-house-setup",
-          "executionMode": "production"
-        }
-      }
-    ]
-  },
+  "pinData": {},
   "versionId": "bf3f40bb-b680-4a4c-99f7-55f56ae766ae",
   "activeVersionId": "bf3f40bb-b680-4a4c-99f7-55f56ae766ae",
   "versionCounter": 49,
