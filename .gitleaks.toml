@@ -1,0 +1,48 @@
+# gitleaks config: default rules + Norr-specific patterns for hardcoded webhook tokens.
+# Run: gitleaks git --staged (pre-commit hook) / gitleaks git (full history).
+[extend]
+useDefault = true
+
+[[rules]]
+id = "norr-header-literal"
+description = "X-Norr-* header given a literal value (HTML/JS fetch headers)"
+regex = '''(?i)['"]x-norr-(?:token|gateway-key|secret)['"]\s*:\s*['"]=?([A-Za-z0-9+/_=\-]{16,})['"]'''
+secretGroup = 1
+
+[[rules]]
+id = "norr-n8n-header-param"
+description = "n8n HTTP Request header parameter with a literal X-Norr-* value"
+regex = '''(?i)"name"\s*:\s*"x-norr-(?:token|gateway-key|secret)"\s*,\s*"value"\s*:\s*"=?([A-Za-z0-9+/_=\-]{16,})"'''
+secretGroup = 1
+
+[[rules]]
+id = "norr-n8n-if-literal"
+description = "n8n IF node comparing a header/query value to a literal"
+regex = '''"leftValue"\s*:\s*"=\{\{(?:[^"\\]|\\.)*?\$json\.(?:headers|query)(?:[^"\\]|\\.)*\}\}"\s*,\s*"rightValue"\s*:\s*"=?([A-Za-z0-9+/_=\-]{16,})"'''
+secretGroup = 1
+
+[[rules]]
+id = "norr-token-const"
+description = "Token constant in page JS or an n8n Code node"
+regex = '''(?i)const\s+(?:NORR_)?TOKEN\s*=\s*['"]([A-Za-z0-9+/_=\-]{16,})['"]'''
+secretGroup = 1
+
+[[rules]]
+id = "norr-pgcrypto-literal-key"
+description = "pgcrypto hmac() called with a literal key"
+regex = '''hmac\([^,]+,\s*'([^'{]{16,})'\s*,'''
+secretGroup = 1
+
+[[allowlists]]
+description = "Dummy values used by tests and .dev.vars.example"
+paths = ['''\.dev\.vars\.example$''']
+regexes = ['''test-dummy''', '''1x0000000000000000000000000000000AA''']
+
+[[allowlists]]
+description = "Identifiers that look like keys but aren't secrets"
+regexTarget = "line"
+regexes = [
+  '''CF_ACCESS_AUD[A-Z_]*"\s*:''',          # Access AUD tags are public identifiers
+  '''"(?:workflowId|cachedResultUrl)"''',    # n8n workflow references
+  '''(?i)\bid\s+`[A-Za-z0-9]{16}`''',        # "id `<n8n workflow id>`" in docs
+]

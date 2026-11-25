@@ -36,3 +36,14 @@ clients_out/
 docs/*.eml
 docs/clients/*_contacts_combined.csv
 docs/clients/*.csv
+
+# Secrets / local Cloudflare dev (see docs: token rotation plan)
+.dev.vars
+.dev.vars.*
+!.dev.vars.example
+.wrangler/
+.env.*
+!.env.example
+*.eml
+docs/clients/*.pdf
+*contacts*.csv

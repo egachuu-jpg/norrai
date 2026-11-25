@@ -1,0 +1,39 @@
+# Known legacy findings (pre-rotation). Remove lines as each workflow is fixed; new findings fail.
+n8n/workflows/B&B Manufacturing Estimate.json :: Valid Token?: x-norr header set or compared in node parameters
+n8n/workflows/Client Discovery test → Claude Analysis.json :: Token Check: x-norr header set or compared in node parameters
+n8n/workflows/Client Discovery → Claude Analysis.json :: Token Check: x-norr header set or compared in node parameters
+n8n/workflows/Client Onboarding → Claude Analysis.json :: Token Check: x-norr header set or compared in node parameters
+n8n/workflows/Marketing Opt-Out.json :: Verify Token: literal HMAC key
+n8n/workflows/Mission Control Dispatch.json :: Token Check: x-norr header set or compared in node parameters
+n8n/workflows/Mission Control List.json :: Token Check: x-norr header set or compared in node parameters
+n8n/workflows/Mission Control Mutate.json :: Token Check: x-norr header set or compared in node parameters
+n8n/workflows/Norr AI Chief of Staff.json :: Post to Slack: Slack webhook URL
+n8n/workflows/Norr AI Client Health Query.json :: Token Check: x-norr header set or compared in node parameters
+n8n/workflows/Norr AI Contract Signed.json :: Token Check: x-norr header set or compared in node parameters
+n8n/workflows/Norr AI Red Alert Scheduler.json :: Post to Slack: Slack webhook URL
+n8n/workflows/Norr AI Workflow Error Logger.json :: Post to Slack: Slack webhook URL
+n8n/workflows/Nurture De-Enroll Prompt.json :: Group by Agent: token constant in Code node
+n8n/workflows/Nurture Prompt Scheduler.json :: Group by Agent: token constant in Code node
+n8n/workflows/PropertyBoost Parser.json :: Fire Instant Lead Response: x-norr header set or compared in node parameters
+n8n/workflows/Real Estate 7-Touch Cold Nurture (Slack SMS Preview).json :: Token Check: x-norr header set or compared in node parameters
+n8n/workflows/Real Estate 7-Touch Cold Nurture Email Only.json :: Call Research Agent: x-norr header set or compared in node parameters
+n8n/workflows/Real Estate 7-Touch Cold Nurture Email Only.json :: Token Check: x-norr header set or compared in node parameters
+n8n/workflows/Real Estate 7-Touch Cold Nurture with Research.json :: Call Research Agent: x-norr header set or compared in node parameters
+n8n/workflows/Real Estate 7-Touch Cold Nurture with Research.json :: Token Check: x-norr header set or compared in node parameters
+n8n/workflows/Real Estate 7-Touch Cold Nurture.json :: Token Check: x-norr header set or compared in node parameters
+n8n/workflows/Real Estate Instant Lead Response with Research.json :: Call Research Agent: x-norr header set or compared in node parameters
+n8n/workflows/Real Estate Instant Lead Response with Research.json :: Token Check: x-norr header set or compared in node parameters
+n8n/workflows/Real Estate Instant Lead Response.json :: Token Check: x-norr header set or compared in node parameters
+n8n/workflows/Real Estate Listing Description Generator.json :: Token Check: x-norr header set or compared in node parameters
+n8n/workflows/Real Estate Open House Follow-Up Weichert.json :: Token Check: x-norr header set or compared in node parameters
+n8n/workflows/Real Estate Open House Follow-Up with Research.json :: Call Research Agent: x-norr header set or compared in node parameters
+n8n/workflows/Real Estate Open House Follow-Up with Research.json :: Token Check: x-norr header set or compared in node parameters
+n8n/workflows/Real Estate Open House Follow-Up.json :: Token Check: x-norr header set or compared in node parameters
+n8n/workflows/Real Estate Open House Setup.json :: Token Check: x-norr header set or compared in node parameters
+n8n/workflows/Real Estate Research Agent.json :: Token Check: x-norr header set or compared in node parameters
+n8n/workflows/Real Estate Review Request.json :: Token Check: x-norr header set or compared in node parameters
+n8n/workflows/Weekly Marketing Drip - Intake.json :: Token Check: x-norr header set or compared in node parameters
+n8n/workflows/Weekly Marketing Drip - Send.json :: Get Leads: literal HMAC key
+n8n/workflows/Weichert Nurture Auto-Scheduler.json :: Fire Nurture Sequence: x-norr header set or compared in node parameters
+n8n/workflows/Weichert Nurture Auto-Scheduler.json :: Group by Agent: token constant in Code node
+n8n/workflows/Weichert Offer Submit.json :: Token Check: x-norr header set or compared in node parameters

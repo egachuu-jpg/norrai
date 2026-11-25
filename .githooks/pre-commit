@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+# Secret guard. Enable once per clone:  git config core.hooksPath .githooks
+set -euo pipefail
+
+if ! command -v gitleaks >/dev/null 2>&1; then
+  echo "pre-commit: gitleaks not installed (brew install gitleaks) — refusing to commit." >&2
+  exit 1
+fi
+
+# Only newly added lines are scanned, so legacy hits in untouched lines don't block.
+gitleaks git --staged --redact --no-banner --config .gitleaks.toml
+
+exports=()
+while IFS= read -r f; do exports+=("$f"); done < <(
+  git diff --cached --name-only --diff-filter=ACM -- 'n8n/workflows/*.json' 'decisions-pending/n8n/*.json' 'cos/*.json'
+)
+if ((${#exports[@]})); then
+  python3 -I scripts/check-n8n-export.py --baseline scripts/n8n-export-baseline.txt "${exports[@]}"
+fi
