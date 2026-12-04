@@ -156,15 +156,24 @@
     },
     {
       "parameters": {
-        "method": "POST",
-        "url": "https://norrai.app.n8n.cloud/webhook/lead-response-auto",
-        "sendBody": true,
-        "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify($json) }}",
-        "options": {}
+        "workflowId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "9H19dOhufl6SH2UF",
+          "cachedResultName": "Real Estate Lead Response Auto"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {"waitForSubWorkflow": false}
       },
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.4,
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
       "position": [1808, 624],
       "id": "70c4b3de-0652-4186-92a3-f32479ed77b1",
       "name": "Trigger Lead Response"
