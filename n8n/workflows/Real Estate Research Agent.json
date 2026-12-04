@@ -287,35 +287,7 @@
   },
   "staticData": null,
   "meta": null,
-  "pinData": {
-    "Receive Request": [
-      {
-        "json": {
-          "headers": {
-            "host": "norrai.app.n8n.cloud",
-            "user-agent": "curl/8.7.1",
-            "content-length": "143",
-            "accept": "*/*",
-            "x-norr-token": "8F68D963-7060-4033-BD04-7593E4B203CB"
-          },
-          "params": {},
-          "query": {},
-          "body": {
-            "address": "198 Cuylle Ct",
-            "city": "Lakeville",
-            "state": "MN",
-            "zip": "55044",
-            "price_range": "$280k-$320k",
-            "beds": 4,
-            "baths": 2,
-            "caller": "smoke_test"
-          },
-          "webhookUrl": "https://norrai.app.n8n.cloud/webhook/research-agent",
-          "executionMode": "production"
-        }
-      }
-    ]
-  },
+  "pinData": {},
   "versionId": "682a3fc6-b760-4dfc-8e61-847d2538e0f2",
   "activeVersionId": "682a3fc6-b760-4dfc-8e61-847d2538e0f2",
   "versionCounter": 31,

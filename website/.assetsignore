@@ -1,0 +1,18 @@
+# Files in this directory that must never be served as static assets.
+# Workers static assets serve everything under assets.directory (".") unless listed here.
+.assetsignore
+wrangler.jsonc
+wrangler.toml
+.dev.vars
+.dev.vars.*
+.env
+.env.*
+.wrangler/
+node_modules/
+src/
+functions/
+package.json
+package-lock.json
+*.md
+*.ts
+.DS_Store
