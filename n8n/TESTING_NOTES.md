@@ -311,7 +311,7 @@ Fix in n8n UI: drag connections from both nodes back to `Split by Lead`. Or in t
 - `n8n/workflows/Real Estate Facebook Intake.json` → `/webhook/intake-facebook`
 - `n8n/workflows/Real Estate Custom Form Intake.json` → `/webhook/intake-custom`
 - `n8n/workflows/Real Estate Lead Cleanser.json` → `/webhook/lead-cleanser`
-- `n8n/workflows/Real Estate Lead Response Auto.json` → `/webhook/lead-response-auto`
+- `n8n/workflows/Real Estate Lead Response Auto.json` → sub-workflow (Execute Workflow Trigger), called only by Lead Cleanser; no public webhook
 - `n8n/workflows/Real Estate Lead Action Handler.json` → `/webhook/lead-action` (GET)
 
 **Edit page:** `website/lead_action_edit.html` (deployed to tools.norrai.co)
@@ -355,7 +355,7 @@ Confirm: `SELECT id, primary_contact_email, token FROM clients WHERE token = 'te
 
 Expected sequence:
 1. Zillow Intake normalizes → POSTs to Lead Cleanser
-2. Lead Cleanser resolves token → no dedupe match → inserts lead → POSTs to Lead Response Auto
+2. Lead Cleanser resolves token → no dedupe match → inserts lead → executes Lead Response Auto (sub-workflow)
 3. Lead Response Auto calls Claude → stores approval token → sends approval email to agent
 4. Check agent email: approval email arrives with SMS + Email drafts and action buttons
 5. Check Neon: `SELECT * FROM leads WHERE email = 'sarah@example.com';` — one row
