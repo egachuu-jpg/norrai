@@ -1,5 +1,12 @@
 {
+  "id": "aN9vvdXo9k1IKLXq",
   "name": "Real Estate Instant Lead Response",
+  "active": true,
+  "activeVersionId": "a5e5a914-76e7-41d9-9628-93f8e5808cf2",
+  "createdAt": "2026-05-08T16:53:53.115Z",
+  "updatedAt": "2026-12-04T19:48:37.093Z",
+  "isArchived": false,
+  "versionId": "a5e5a914-76e7-41d9-9628-93f8e5808cf2",
   "nodes": [
     {
       "parameters": {
@@ -9,8 +16,11 @@
       },
       "type": "n8n-nodes-base.webhook",
       "typeVersion": 2.1,
-      "position": [-1104, 720],
-      "id": "d75cc8c7-fb82-4169-a1d6-d5886f55d117",
+      "position": [
+        -592,
+        672
+      ],
+      "id": "86a479b6-55ee-442b-8076-07c1f1d42de4",
       "name": "Receive Lead",
       "webhookId": "lead-response-webhook-001"
     },
@@ -27,7 +37,7 @@
             {
               "id": "token-check-condition-001",
               "leftValue": "={{ $json.headers[\"x-norr-token\"] }}",
-              "rightValue": "=8F68D963-7060-4033-BD04-7593E4B203CB",
+              "rightValue": "=<LEGACY_TOKEN_REDACTED>",
               "operator": {
                 "type": "string",
                 "operation": "startsWith"
@@ -41,8 +51,11 @@
       },
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.3,
-      "position": [-880, 720],
-      "id": "e30b0b8b-9cf7-4fda-bf72-755f2449a5af",
+      "position": [
+        -368,
+        672
+      ],
+      "id": "2524b459-9fe7-49de-b608-3532a2155b57",
       "name": "Token Check"
     },
     {
@@ -51,8 +64,11 @@
       },
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
-      "position": [-656, 720],
-      "id": "9606b233-d597-4aa2-bfa2-d0f664fe481a",
+      "position": [
+        -144,
+        672
+      ],
+      "id": "735dc57d-cc2f-4459-8e8d-d90171d6f578",
       "name": "Validate Input"
     },
     {
@@ -107,8 +123,11 @@
       },
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
-      "position": [-432, 432],
-      "id": "0af1b214-d650-4860-8953-a99479b8d3e7",
+      "position": [
+        528,
+        480
+      ],
+      "id": "e385e99b-b749-4f3f-a614-0d9e43a1b4c8",
       "name": "Build Prompt"
     },
     {
@@ -120,8 +139,14 @@
         "sendHeaders": true,
         "headerParameters": {
           "parameters": [
-            {"name": "anthropic-version", "value": "2023-06-01"},
-            {"name": "content-type", "value": "application/json"}
+            {
+              "name": "anthropic-version",
+              "value": "2023-06-01"
+            },
+            {
+              "name": "content-type",
+              "value": "application/json"
+            }
           ]
         },
         "sendBody": true,
@@ -131,8 +156,11 @@
       },
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.4,
-      "position": [-208, 432],
-      "id": "d26cc9a4-0f2c-4850-9021-b018ba001a78",
+      "position": [
+        752,
+        480
+      ],
+      "id": "44f5f85b-e4ef-4f77-b471-1cdccdbb4910",
       "name": "Draft Response (Claude)",
       "retryOnFail": true,
       "maxTries": 3,
@@ -150,8 +178,11 @@
       },
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
-      "position": [16, 432],
-      "id": "ca3a6c4a-de7b-4258-aef7-6c71d437f653",
+      "position": [
+        976,
+        480
+      ],
+      "id": "e8ccdc88-03f5-494c-84cc-061b0a039554",
       "name": "Extract Message"
     },
     {
@@ -163,7 +194,10 @@
         "sendHeaders": true,
         "headerParameters": {
           "parameters": [
-            {"name": "Content-Type", "value": "application/json"}
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
           ]
         },
         "sendBody": true,
@@ -173,8 +207,11 @@
       },
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.4,
-      "position": [240, 336],
-      "id": "04e2d9c0-381a-47b0-a281-b1ecdd41caab",
+      "position": [
+        1200,
+        384
+      ],
+      "id": "007b4732-1491-4ad1-b276-365b9ef44e8c",
       "name": "Email to Lead",
       "credentials": {
         "httpHeaderAuth": {
@@ -195,8 +232,11 @@
       },
       "type": "n8n-nodes-base.sendGrid",
       "typeVersion": 1,
-      "position": [240, 528],
-      "id": "e1b84314-4a11-465e-9bb9-954de5a95749",
+      "position": [
+        1200,
+        576
+      ],
+      "id": "8dabc38b-a34f-4e8d-a53a-05ded8dfdd41",
       "name": "Email Preview to Agent",
       "credentials": {
         "sendGridApi": {
@@ -211,8 +251,11 @@
       },
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
-      "position": [-432, 720],
-      "id": "279b5dd3-de22-44b9-9bc8-bd1efa4adbc6",
+      "position": [
+        80,
+        672
+      ],
+      "id": "873a165f-fba7-42a3-a75f-34148d06d097",
       "name": "Build Client Query",
       "continueOnFail": true
     },
@@ -224,16 +267,19 @@
       },
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.5,
-      "position": [-208, 720],
-      "id": "257803b0-4f21-49ad-99e4-5098a142c3b3",
+      "position": [
+        304,
+        672
+      ],
+      "id": "63d0c6ed-aa17-4df6-aee3-a60102f20dde",
       "name": "Find Client",
-      "continueOnFail": true,
       "credentials": {
         "postgres": {
           "id": "2DDeKGMIP9Ijbd9R",
           "name": "Postgres account"
         }
-      }
+      },
+      "continueOnFail": true
     },
     {
       "parameters": {
@@ -241,8 +287,11 @@
       },
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
-      "position": [16, 720],
-      "id": "6978f971-e580-45ba-8d1d-68145f22208f",
+      "position": [
+        528,
+        672
+      ],
+      "id": "a37d6aca-e2d5-48e3-a28b-96c3b12e1cf4",
       "name": "Build Lead Insert",
       "continueOnFail": true
     },
@@ -254,16 +303,19 @@
       },
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.5,
-      "position": [240, 720],
-      "id": "bb117691-81e6-4a56-a481-5d7c4fe4c621",
+      "position": [
+        752,
+        672
+      ],
+      "id": "dd360b93-0065-432d-8a95-4018cc410b4f",
       "name": "Insert Lead",
-      "continueOnFail": true,
       "credentials": {
         "postgres": {
           "id": "2DDeKGMIP9Ijbd9R",
           "name": "Postgres account"
         }
-      }
+      },
+      "continueOnFail": true
     },
     {
       "parameters": {
@@ -273,16 +325,19 @@
       },
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.5,
-      "position": [-432, 912],
-      "id": "c11efd55-62ed-41c3-bcc0-d1582b153c59",
+      "position": [
+        528,
+        864
+      ],
+      "id": "164be8fe-ada6-46b1-979a-3fdd03c1d57b",
       "name": "Log Triggered",
-      "onError": "continueRegularOutput",
       "credentials": {
         "postgres": {
           "id": "2DDeKGMIP9Ijbd9R",
           "name": "Postgres account"
         }
-      }
+      },
+      "onError": "continueRegularOutput"
     },
     {
       "parameters": {
@@ -292,49 +347,163 @@
       },
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.5,
-      "position": [464, 720],
-      "id": "8b7cc764-4db3-44cc-a6d6-25ded2c2c852",
+      "position": [
+        976,
+        672
+      ],
+      "id": "6f21721f-d2a4-4294-9893-83c2d1714220",
       "name": "Log Completed",
-      "onError": "continueRegularOutput",
       "credentials": {
         "postgres": {
           "id": "2DDeKGMIP9Ijbd9R",
           "name": "Postgres account"
         }
-      }
+      },
+      "onError": "continueRegularOutput"
     }
   ],
-  "pinData": {},
   "connections": {
-    "Receive Lead": {"main": [[{"node": "Token Check", "type": "main", "index": 0}]]},
-    "Token Check": {"main": [[{"node": "Validate Input", "type": "main", "index": 0}]]},
-    "Validate Input": {"main": [[{"node": "Build Client Query", "type": "main", "index": 0}]]},
-    "Find Client": {"main": [[{"node": "Build Prompt", "type": "main", "index": 0}, {"node": "Log Triggered", "type": "main", "index": 0}, {"node": "Build Lead Insert", "type": "main", "index": 0}]]},
-    "Build Prompt": {"main": [[{"node": "Draft Response (Claude)", "type": "main", "index": 0}]]},
-    "Draft Response (Claude)": {"main": [[{"node": "Extract Message", "type": "main", "index": 0}]]},
-    "Extract Message": {"main": [[{"node": "Email to Lead", "type": "main", "index": 0}, {"node": "Email Preview to Agent", "type": "main", "index": 0}]]},
-    "Build Client Query": {"main": [[{"node": "Find Client", "type": "main", "index": 0}]]},
-    "Build Lead Insert": {"main": [[{"node": "Insert Lead", "type": "main", "index": 0}]]},
-    "Insert Lead": {"main": [[{"node": "Log Completed", "type": "main", "index": 0}]]}
+    "Receive Lead": {
+      "main": [
+        [
+          {
+            "node": "Token Check",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Token Check": {
+      "main": [
+        [
+          {
+            "node": "Validate Input",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validate Input": {
+      "main": [
+        [
+          {
+            "node": "Build Client Query",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Find Client": {
+      "main": [
+        [
+          {
+            "node": "Build Prompt",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Log Triggered",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Build Lead Insert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Prompt": {
+      "main": [
+        [
+          {
+            "node": "Draft Response (Claude)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Draft Response (Claude)": {
+      "main": [
+        [
+          {
+            "node": "Extract Message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract Message": {
+      "main": [
+        [
+          {
+            "node": "Email to Lead",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Email Preview to Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Client Query": {
+      "main": [
+        [
+          {
+            "node": "Find Client",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Lead Insert": {
+      "main": [
+        [
+          {
+            "node": "Insert Lead",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Insert Lead": {
+      "main": [
+        [
+          {
+            "node": "Log Completed",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
   },
-  "active": true,
   "settings": {
     "executionOrder": "v1",
     "binaryMode": "separate",
-    "errorWorkflow": "Al6gagYmiq1feOWq"
+    "timeSavedMode": "fixed",
+    "errorWorkflow": "Al6gagYmiq1feOWq",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": true
   },
-  "versionId": "92f304dc-6ccc-4bed-bbfc-320dffeb7b4c",
-  "meta": {
-    "templateCredsSetupCompleted": true,
-    "instanceId": "0d4efb408d47ca7fe5f9bfa9b6b5b1a6e6f8fcb31cb2584a172b735d47653914"
-  },
-  "id": "aN9vvdXo9k1IKLXq",
+  "pinData": {},
   "tags": [
     {
-      "updatedAt": "2026-05-01T01:39:33.838Z",
-      "createdAt": "2026-05-01T01:39:33.838Z",
       "id": "hF4YeAdcnZuVMhqJ",
-      "name": "real estate"
+      "name": "real estate",
+      "createdAt": "2026-05-01T01:39:33.838Z",
+      "updatedAt": "2026-05-01T01:39:33.838Z"
     }
   ]
 }

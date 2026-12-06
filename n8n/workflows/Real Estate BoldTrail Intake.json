@@ -1,17 +1,26 @@
 {
+  "id": "fzSSmeNFXX209DWH",
   "name": "Real Estate BoldTrail Intake",
+  "active": true,
+  "activeVersionId": "b7006a80-5554-4af0-8596-ff83e27205b2",
+  "createdAt": "2026-05-14T02:09:50.406Z",
+  "updatedAt": "2026-12-04T19:48:37.093Z",
+  "isArchived": false,
+  "versionId": "b7006a80-5554-4af0-8596-ff83e27205b2",
   "nodes": [
     {
       "parameters": {
         "httpMethod": "POST",
         "path": "intake-boldtrail",
-        "responseMode": "onReceived",
         "options": {}
       },
       "type": "n8n-nodes-base.webhook",
       "typeVersion": 2.1,
-      "position": [240, 300],
-      "id": "bt000001-0001-4000-8000-000000000001",
+      "position": [
+        784,
+        688
+      ],
+      "id": "1ce541bc-3044-4fcf-9abf-741aace6e22a",
       "name": "Receive BoldTrail Lead",
       "webhookId": "boldtrail-intake-webhook-001"
     },
@@ -21,39 +30,54 @@
       },
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
-      "position": [440, 300],
-      "id": "bt000001-0007-4000-8000-000000000007",
+      "position": [
+        992,
+        688
+      ],
+      "id": "cc0700d4-a922-4b30-a800-725d694ed1f2",
       "name": "Build Lookup Query"
     },
     {
       "parameters": {
         "operation": "executeQuery",
-        "query": "={{ $json.query }}",
-        "continueOnFail": true
+        "query": "{{ $json.query }}",
+        "options": {}
       },
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.5,
-      "position": [640, 300],
-      "id": "bt000001-0002-4000-8000-000000000002",
+      "position": [
+        1184,
+        688
+      ],
+      "id": "ee586d6a-af63-42d7-921f-427c4608c649",
       "name": "Lookup Client",
-      "continueOnFail": true,
+      "alwaysOutputData": true,
       "credentials": {
         "postgres": {
-          "id": "NEON_CREDENTIAL_ID",
-          "name": "Neon account"
+          "id": "2DDeKGMIP9Ijbd9R",
+          "name": "Postgres account"
         }
-      }
+      },
+      "continueOnFail": true
     },
     {
       "parameters": {
         "conditions": {
-          "options": {"caseSensitive": true, "leftValue": "", "typeValidation": "loose", "version": 3},
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 3
+          },
           "conditions": [
             {
               "id": "agent-found-001",
               "leftValue": "={{ $json.id }}",
               "rightValue": "",
-              "operator": {"type": "string", "operation": "notEmpty"}
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty"
+              }
             }
           ],
           "combinator": "and"
@@ -63,47 +87,57 @@
       },
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.3,
-      "position": [840, 300],
-      "id": "bt000001-0008-4000-8000-000000000008",
+      "position": [
+        1392,
+        688
+      ],
+      "id": "129d7324-9d16-4c9e-b87e-0466b3e61c8c",
       "name": "Agent Found?"
     },
     {
       "parameters": {
         "operation": "executeQuery",
         "query": "INSERT INTO workflow_events (client_id, workflow_name, event_type, payload) VALUES ('e2f9934c-4d28-4bb4-ac90-4284c1123517', 'boldtrail_intake', 'failed', '{\"execution_id\": \"{{ $execution.id }}\", \"error\": \"agent_not_found\", \"agentemail\": \"{{ $('Receive BoldTrail Lead').first().json.body.agentemail }}\"}'::jsonb)",
-        "continueOnFail": true
+        "options": {}
       },
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.5,
-      "position": [1040, 420],
-      "id": "bt000001-0009-4000-8000-000000000009",
+      "position": [
+        1584,
+        800
+      ],
+      "id": "8036519c-f5eb-4d97-971c-7981858a4a64",
       "name": "Log Unknown Agent",
-      "continueOnFail": true,
       "credentials": {
         "postgres": {
-          "id": "NEON_CREDENTIAL_ID",
-          "name": "Neon account"
+          "id": "2DDeKGMIP9Ijbd9R",
+          "name": "Postgres account"
         }
-      }
+      },
+      "continueOnFail": true
     },
     {
       "parameters": {
         "operation": "executeQuery",
         "query": "INSERT INTO workflow_events (client_id, workflow_name, event_type, payload) VALUES ('{{$json.id}}', 'boldtrail_intake', 'triggered', '{\"execution_id\": \"{{ $execution.id }}\"}'::jsonb)",
-        "continueOnFail": true
+        "options": {}
       },
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.5,
-      "position": [1040, 180],
-      "id": "bt000001-0003-4000-8000-000000000003",
+      "position": [
+        1584,
+        560
+      ],
+      "id": "81b30fb1-a3ea-44b0-a666-e2c774e5ea01",
       "name": "Log Triggered",
-      "continueOnFail": true,
+      "alwaysOutputData": true,
       "credentials": {
         "postgres": {
-          "id": "NEON_CREDENTIAL_ID",
-          "name": "Neon account"
+          "id": "2DDeKGMIP9Ijbd9R",
+          "name": "Postgres account"
         }
-      }
+      },
+      "continueOnFail": true
     },
     {
       "parameters": {
@@ -111,8 +145,11 @@
       },
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
-      "position": [1240, 180],
-      "id": "bt000001-0004-4000-8000-000000000004",
+      "position": [
+        1792,
+        560
+      ],
+      "id": "b6ce75a4-eb71-4d38-bf9c-7bdd04c6af3d",
       "name": "Normalize Payload"
     },
     {
@@ -126,55 +163,137 @@
       },
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.4,
-      "position": [1440, 180],
-      "id": "bt000001-0005-4000-8000-000000000005",
+      "position": [
+        1984,
+        560
+      ],
+      "id": "041c93e2-00b9-4090-8a68-33809ad47b8b",
       "name": "Send to Lead Cleanser"
     },
     {
       "parameters": {
         "operation": "executeQuery",
         "query": "INSERT INTO workflow_events (client_id, workflow_name, event_type, payload) VALUES ('{{ $('Lookup Client').first().json.id }}', 'boldtrail_intake', 'completed', '{\"execution_id\": \"{{ $execution.id }}\"}'::jsonb)",
-        "continueOnFail": true
+        "options": {}
       },
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.5,
-      "position": [1640, 180],
-      "id": "bt000001-0006-4000-8000-000000000006",
+      "position": [
+        2192,
+        560
+      ],
+      "id": "fa7e4bb1-3c09-4c07-ab10-46c533461be0",
       "name": "Log Completed",
-      "continueOnFail": true,
       "credentials": {
         "postgres": {
-          "id": "NEON_CREDENTIAL_ID",
-          "name": "Neon account"
+          "id": "2DDeKGMIP9Ijbd9R",
+          "name": "Postgres account"
         }
-      }
+      },
+      "continueOnFail": true
     }
   ],
-  "pinData": {},
   "connections": {
-    "Receive BoldTrail Lead": {"main": [[{"node": "Build Lookup Query", "type": "main", "index": 0}]]},
-    "Build Lookup Query": {"main": [[{"node": "Lookup Client", "type": "main", "index": 0}]]},
-    "Lookup Client": {"main": [[{"node": "Agent Found?", "type": "main", "index": 0}]]},
-    "Agent Found?": {
+    "Receive BoldTrail Lead": {
       "main": [
-        [{"node": "Log Triggered", "type": "main", "index": 0}],
-        [{"node": "Log Unknown Agent", "type": "main", "index": 0}]
+        [
+          {
+            "node": "Build Lookup Query",
+            "type": "main",
+            "index": 0
+          }
+        ]
       ]
     },
-    "Log Triggered": {"main": [[{"node": "Normalize Payload", "type": "main", "index": 0}]]},
-    "Normalize Payload": {"main": [[{"node": "Send to Lead Cleanser", "type": "main", "index": 0}]]},
-    "Send to Lead Cleanser": {"main": [[{"node": "Log Completed", "type": "main", "index": 0}]]}
+    "Build Lookup Query": {
+      "main": [
+        [
+          {
+            "node": "Lookup Client",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Lookup Client": {
+      "main": [
+        [
+          {
+            "node": "Agent Found?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Agent Found?": {
+      "main": [
+        [
+          {
+            "node": "Log Triggered",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Log Unknown Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Log Triggered": {
+      "main": [
+        [
+          {
+            "node": "Normalize Payload",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalize Payload": {
+      "main": [
+        [
+          {
+            "node": "Send to Lead Cleanser",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send to Lead Cleanser": {
+      "main": [
+        [
+          {
+            "node": "Log Completed",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
   },
-  "active": false,
   "settings": {
     "executionOrder": "v1",
-    "errorWorkflow": "Norr AI Workflow Error Logger"
+    "binaryMode": "separate",
+    "timeSavedMode": "fixed",
+    "errorWorkflow": "Al6gagYmiq1feOWq",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": true
   },
-  "versionId": "boldtrail-intake-v2-001",
-  "meta": {
-    "templateCredsSetupCompleted": false,
-    "instanceId": "0d4efb408d47ca7fe5f9bfa9b6b5b1a6e6f8fcb31cb2584a172b735d47653914"
-  },
-  "id": "",
-  "tags": []
+  "pinData": {},
+  "tags": [
+    {
+      "id": "hF4YeAdcnZuVMhqJ",
+      "name": "real estate",
+      "createdAt": "2026-05-01T01:39:33.838Z",
+      "updatedAt": "2026-05-01T01:39:33.838Z"
+    }
+  ]
 }

@@ -1,11 +1,12 @@
 {
-  "updatedAt": "2026-05-18T18:52:04.828Z",
-  "createdAt": "2026-05-17T16:27:41.034Z",
   "id": "58HVEP1WlOz5Vk8i",
   "name": "Norr AI Contract Signed",
-  "description": null,
   "active": true,
+  "activeVersionId": "d1962f5c-7c6c-4ead-abdc-fba26ffc9fff",
+  "createdAt": "2026-05-17T16:27:41.034Z",
+  "updatedAt": "2026-12-04T19:48:37.093Z",
   "isArchived": false,
+  "versionId": "d1962f5c-7c6c-4ead-abdc-fba26ffc9fff",
   "nodes": [
     {
       "parameters": {
@@ -37,7 +38,7 @@
             {
               "id": "cond-token",
               "leftValue": "={{ $json.headers['x-norr-token'] }}",
-              "rightValue": "8F68D963-7060-4033-BD04-7593E4B203CB",
+              "rightValue": "<LEGACY_TOKEN_REDACTED>",
               "operator": {
                 "type": "string",
                 "operation": "equals"
@@ -281,21 +282,15 @@
     "timeSavedMode": "fixed",
     "errorWorkflow": "Al6gagYmiq1feOWq",
     "callerPolicy": "workflowsFromSameOwner",
-    "availableInMCP": false
-  },
-  "staticData": null,
-  "meta": {
-    "templateCredsSetupCompleted": true
+    "availableInMCP": true
   },
   "pinData": {},
-  "versionId": "d1962f5c-7c6c-4ead-abdc-fba26ffc9fff",
-  "activeVersionId": "d1962f5c-7c6c-4ead-abdc-fba26ffc9fff",
-  "versionCounter": 13,
-  "triggerCount": 1,
   "tags": [
     {
       "id": "1em2yJdCKJ7vT0la",
-      "name": "internal"
+      "name": "internal",
+      "createdAt": "2026-05-08T19:17:02.461Z",
+      "updatedAt": "2026-05-08T19:17:02.461Z"
     }
   ]
 }

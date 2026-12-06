@@ -1,10 +1,12 @@
 {
-  "updatedAt": "2026-06-25T01:33:56.812Z",
-  "createdAt": "2026-05-11T22:59:35.233Z",
   "id": "VzNYr7R5DdiTvni9",
   "name": "Real Estate Open House Follow-Up Weichert",
   "active": true,
+  "activeVersionId": "bfb5f994-8fc2-467f-8fca-f033d53e7b2a",
+  "createdAt": "2026-05-11T22:59:35.233Z",
+  "updatedAt": "2026-12-04T19:48:37.093Z",
   "isArchived": false,
+  "versionId": "bfb5f994-8fc2-467f-8fca-f033d53e7b2a",
   "nodes": [
     {
       "parameters": {
@@ -35,7 +37,7 @@
             {
               "id": "woh-token-check-001",
               "leftValue": "={{ $json.headers[\"x-norr-token\"] }}",
-              "rightValue": "=8F68D963-7060-4033-BD04-7593E4B203CB",
+              "rightValue": "=<LEGACY_TOKEN_REDACTED>",
               "operator": {
                 "type": "string",
                 "operation": "startsWith"
@@ -771,23 +773,15 @@
     "timeSavedMode": "fixed",
     "errorWorkflow": "Al6gagYmiq1feOWq",
     "callerPolicy": "workflowsFromSameOwner",
-    "availableInMCP": false
-  },
-  "staticData": null,
-  "meta": {
-    "templateCredsSetupCompleted": true
+    "availableInMCP": true
   },
   "pinData": {},
-  "versionId": "592d19bc-dae4-4f7a-9383-2fcfaacf378e",
-  "activeVersionId": "592d19bc-dae4-4f7a-9383-2fcfaacf378e",
-  "versionCounter": 89,
-  "triggerCount": 1,
   "tags": [
     {
-      "updatedAt": "2026-05-01T01:39:33.838Z",
-      "createdAt": "2026-05-01T01:39:33.838Z",
       "id": "hF4YeAdcnZuVMhqJ",
-      "name": "real estate"
+      "name": "real estate",
+      "createdAt": "2026-05-01T01:39:33.838Z",
+      "updatedAt": "2026-05-01T01:39:33.838Z"
     }
   ]
 }

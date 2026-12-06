@@ -1,5 +1,12 @@
 {
+  "id": "of6Frcn1G3vsIDL9",
   "name": "Weichert Offer Submit",
+  "active": true,
+  "activeVersionId": "ce460f15-e819-44eb-9061-a569091597d1",
+  "createdAt": "2026-06-06T03:44:08.655Z",
+  "updatedAt": "2026-12-04T19:48:37.093Z",
+  "isArchived": false,
+  "versionId": "ce460f15-e819-44eb-9061-a569091597d1",
   "nodes": [
     {
       "parameters": {
@@ -9,8 +16,11 @@
       },
       "type": "n8n-nodes-base.webhook",
       "typeVersion": 2.1,
-      "position": [0, 0],
-      "id": "wos-001-receive",
+      "position": [
+        1472,
+        160
+      ],
+      "id": "24ff5963-9d02-4ecc-9da3-c0ed7f648a1f",
       "name": "Receive Offer",
       "webhookId": "weichert-offer-submit-webhook-001"
     },
@@ -27,7 +37,7 @@
             {
               "id": "wos-token-check-001",
               "leftValue": "={{ $json.headers[\"x-norr-token\"] }}",
-              "rightValue": "=8F68D963-7060-4033-BD04-7593E4B203CB",
+              "rightValue": "=<LEGACY_TOKEN_REDACTED>",
               "operator": {
                 "type": "string",
                 "operation": "startsWith"
@@ -41,31 +51,35 @@
       },
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.3,
-      "position": [224, 0],
-      "id": "wos-002-token",
+      "position": [
+        1696,
+        160
+      ],
+      "id": "aa209bd3-f47a-4265-bbeb-f5d79e7a630f",
       "name": "Token Check"
     },
     {
       "parameters": {
         "operation": "executeQuery",
         "query": "SELECT id FROM clients WHERE primary_contact_email = '{{ $json.body.agent_email }}' LIMIT 1",
-        "options": {
-          "alwaysOutputData": true
-        }
+        "options": {}
       },
-      "onError": "continueRegularOutput",
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.5,
-      "position": [448, 0],
-      "id": "wos-003-lookup-client",
+      "position": [
+        1920,
+        160
+      ],
+      "id": "e994798f-0f15-4585-be5f-1535104bf84e",
       "name": "Lookup Client",
-      "continueOnFail": true,
       "credentials": {
         "postgres": {
-          "id": "NEON_CREDENTIAL_ID",
-          "name": "Neon Postgres"
+          "id": "2DDeKGMIP9Ijbd9R",
+          "name": "Postgres account"
         }
-      }
+      },
+      "continueOnFail": true,
+      "onError": "continueRegularOutput"
     },
     {
       "parameters": {
@@ -73,19 +87,22 @@
         "query": "INSERT INTO workflow_events (client_id, workflow_name, event_type, payload)\nVALUES (\n  '{{ $json.id || \"e2f9934c-4d28-4bb4-ac90-4284c1123517\" }}',\n  'weichert_offer_submit',\n  'triggered',\n  json_build_object(\n    'agent_email',      '{{ $('Receive Offer').first().json.body.agent_email }}',\n    'property_address', '{{ $('Receive Offer').first().json.body.property_address }}'\n  )::jsonb\n)",
         "options": {}
       },
-      "onError": "continueRegularOutput",
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.5,
-      "position": [672, 0],
-      "id": "wos-004-log-triggered",
+      "position": [
+        2144,
+        160
+      ],
+      "id": "42a36e55-8ced-41c1-a591-b7cc8c6f9291",
       "name": "Log Triggered",
-      "continueOnFail": true,
       "credentials": {
         "postgres": {
-          "id": "NEON_CREDENTIAL_ID",
-          "name": "Neon Postgres"
+          "id": "2DDeKGMIP9Ijbd9R",
+          "name": "Postgres account"
         }
-      }
+      },
+      "continueOnFail": true,
+      "onError": "continueRegularOutput"
     },
     {
       "parameters": {
@@ -93,8 +110,11 @@
       },
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
-      "position": [896, 0],
-      "id": "wos-005-build-email",
+      "position": [
+        2368,
+        160
+      ],
+      "id": "a8ac6747-77c9-45be-851b-6fb549ba7e08",
       "name": "Build Notification Email"
     },
     {
@@ -119,8 +139,11 @@
       },
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.4,
-      "position": [1120, 0],
-      "id": "wos-006-send-email",
+      "position": [
+        2592,
+        160
+      ],
+      "id": "ce64f8ef-48c0-40c9-932b-b97deaacbccf",
       "name": "Email Agent",
       "credentials": {
         "httpHeaderAuth": {
@@ -132,75 +155,110 @@
     {
       "parameters": {
         "operation": "executeQuery",
-        "query": "INSERT INTO workflow_events (client_id, workflow_name, event_type, payload)\nVALUES (\n  '{{ $('Lookup Client').first().json.id || \"e2f9934c-4d28-4bb4-ac90-4284c1123517\" }}',\n  'weichert_offer_submit',\n  'completed',\n  json_build_object(\n    'buyer_email',      '{{ $('Build Notification Email').first().json.buyer_email }}',\n    'property_address', '{{ $('Build Notification Email').first().json.property_address }}',\n    'offer_amount',     '{{ $('Build Notification Email').first().json.offer_amount }}'\n  )::jsonb\n)",
+        "query": "INSERT INTO workflow_events (client_id, workflow_name, event_type, payload)\nVALUES (\n  (SELECT id FROM clients WHERE primary_contact_email = '{{ $('Receive Offer').first().json.body.agent_email }}' LIMIT 1),\n  'weichert_offer_submit',\n  'completed',\n  json_build_object(\n    'buyer_email',      '{{ $('Build Notification Email').first().json.buyer_email }}',\n    'property_address', '{{ $('Build Notification Email').first().json.property_address }}',\n    'offer_amount',     '{{ $('Build Notification Email').first().json.offer_amount }}'\n  )::jsonb\n)",
         "options": {}
       },
-      "onError": "continueRegularOutput",
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.5,
-      "position": [1344, 0],
-      "id": "wos-007-log-completed",
+      "position": [
+        2816,
+        160
+      ],
+      "id": "6bc1aeb6-8bb8-4394-96e8-1b09e6c6b4f4",
       "name": "Log Completed",
-      "continueOnFail": true,
       "credentials": {
         "postgres": {
-          "id": "NEON_CREDENTIAL_ID",
-          "name": "Neon Postgres"
+          "id": "2DDeKGMIP9Ijbd9R",
+          "name": "Postgres account"
         }
-      }
+      },
+      "continueOnFail": true,
+      "onError": "continueRegularOutput"
     }
   ],
-  "pinData": {},
   "connections": {
     "Receive Offer": {
       "main": [
-        [{ "node": "Token Check", "type": "main", "index": 0 }]
+        [
+          {
+            "node": "Token Check",
+            "type": "main",
+            "index": 0
+          }
+        ]
       ]
     },
     "Token Check": {
       "main": [
-        [{ "node": "Lookup Client", "type": "main", "index": 0 }],
-        []
+        [
+          {
+            "node": "Lookup Client",
+            "type": "main",
+            "index": 0
+          }
+        ]
       ]
     },
     "Lookup Client": {
       "main": [
-        [{ "node": "Log Triggered", "type": "main", "index": 0 }]
+        [
+          {
+            "node": "Log Triggered",
+            "type": "main",
+            "index": 0
+          }
+        ]
       ]
     },
     "Log Triggered": {
       "main": [
-        [{ "node": "Build Notification Email", "type": "main", "index": 0 }]
+        [
+          {
+            "node": "Build Notification Email",
+            "type": "main",
+            "index": 0
+          }
+        ]
       ]
     },
     "Build Notification Email": {
       "main": [
-        [{ "node": "Email Agent", "type": "main", "index": 0 }]
+        [
+          {
+            "node": "Email Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
       ]
     },
     "Email Agent": {
       "main": [
-        [{ "node": "Log Completed", "type": "main", "index": 0 }]
+        [
+          {
+            "node": "Log Completed",
+            "type": "main",
+            "index": 0
+          }
+        ]
       ]
     }
   },
-  "active": true,
   "settings": {
     "executionOrder": "v1",
     "binaryMode": "separate",
-    "errorWorkflow": "Norr AI Workflow Error Logger"
+    "timeSavedMode": "fixed",
+    "errorWorkflow": "Al6gagYmiq1feOWq",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": true
   },
-  "versionId": "weichert-offer-submit-v1-001",
-  "meta": {
-    "instanceId": "0d4efb408d47ca7fe5f9bfa9b6b5b1a6e6f8fcb31cb2584a172b735d47653914"
-  },
-  "id": "",
+  "pinData": {},
   "tags": [
     {
-      "updatedAt": "2026-05-01T01:39:33.838Z",
-      "createdAt": "2026-05-01T01:39:33.838Z",
       "id": "hF4YeAdcnZuVMhqJ",
-      "name": "real estate"
+      "name": "real estate",
+      "createdAt": "2026-05-01T01:39:33.838Z",
+      "updatedAt": "2026-05-01T01:39:33.838Z"
     }
   ]
 }

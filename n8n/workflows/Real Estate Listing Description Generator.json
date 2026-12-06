@@ -1,10 +1,12 @@
 {
-  "updatedAt": "2026-06-25T01:33:54.939Z",
-  "createdAt": "2026-04-19T02:07:18.687Z",
   "id": "nkkl9KmX7zMGuhvE",
   "name": "Real Estate Listing Description Generator",
   "active": true,
+  "activeVersionId": "0d7a516e-a841-4a18-b8f4-78350ff5d573",
+  "createdAt": "2026-04-19T02:07:18.687Z",
+  "updatedAt": "2026-12-04T19:48:37.093Z",
   "isArchived": false,
+  "versionId": "0d7a516e-a841-4a18-b8f4-78350ff5d573",
   "nodes": [
     {
       "parameters": {
@@ -35,7 +37,7 @@
             {
               "id": "09c9c0dc-11bd-431f-93fe-eda5e92be7a6",
               "leftValue": "={{ $json.headers[\"x-norr-token\"] }}",
-              "rightValue": "=8F68D963-7060-4033-BD04-7593E4B203CB",
+              "rightValue": "=<LEGACY_TOKEN_REDACTED>",
               "operator": {
                 "type": "string",
                 "operation": "equals"
@@ -326,23 +328,15 @@
     "timeSavedMode": "fixed",
     "errorWorkflow": "Al6gagYmiq1feOWq",
     "callerPolicy": "workflowsFromSameOwner",
-    "availableInMCP": false
-  },
-  "staticData": null,
-  "meta": {
-    "templateCredsSetupCompleted": true
+    "availableInMCP": true
   },
   "pinData": {},
-  "versionId": "0d7a516e-a841-4a18-b8f4-78350ff5d573",
-  "activeVersionId": "0d7a516e-a841-4a18-b8f4-78350ff5d573",
-  "versionCounter": 413,
-  "triggerCount": 1,
   "tags": [
     {
-      "updatedAt": "2026-05-01T01:39:33.838Z",
-      "createdAt": "2026-05-01T01:39:33.838Z",
       "id": "hF4YeAdcnZuVMhqJ",
-      "name": "real estate"
+      "name": "real estate",
+      "createdAt": "2026-05-01T01:39:33.838Z",
+      "updatedAt": "2026-05-01T01:39:33.838Z"
     }
   ]
 }

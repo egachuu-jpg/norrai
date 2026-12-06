@@ -1,76 +1,98 @@
 {
+  "id": "lwmEVWmud3iSispB",
   "name": "PropertyBoost Parser",
+  "active": true,
+  "activeVersionId": "13f3cdfa-e237-490e-9dd9-552f8bd16a47",
+  "createdAt": "2026-06-07T01:19:12.584Z",
+  "updatedAt": "2026-12-04T19:48:37.093Z",
+  "isArchived": false,
+  "versionId": "13f3cdfa-e237-490e-9dd9-552f8bd16a47",
   "nodes": [
     {
       "parameters": {
         "httpMethod": "POST",
         "path": "property-boost-parser",
-        "responseMode": "onReceived",
         "options": {}
       },
-      "type": "n8n-nodes-base.webhook",
-      "typeVersion": 2.1,
-      "position": [240, 300],
       "id": "pbp00001-0001-4000-8000-000000000001",
       "name": "Receive HTML Email",
-      "webhookId": "property-boost-parser-webhook-001"
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        240,
+        288
+      ],
+      "webhookId": "bc076b34-ad27-4cf0-927b-042c92cb7264"
     },
     {
       "parameters": {
         "jsCode": "const b = $input.first().json.body || {};\nconst clientId = (b.client_id || '').replace(/'/g, \"''\");\nreturn [{\n  json: {\n    query: `SELECT id, token, primary_contact_name, primary_contact_phone, business_name FROM clients WHERE id = '${clientId}'`,\n    client_id: b.client_id || '',\n    agent_email: b.agent_email || '',\n    html_body: b.html_body || ''\n  }\n}];"
       },
+      "id": "pbp00001-0002-4000-8000-000000000002",
+      "name": "Build Lookup Query",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
-      "position": [440, 300],
-      "id": "pbp00001-0002-4000-8000-000000000002",
-      "name": "Build Lookup Query"
+      "position": [
+        464,
+        288
+      ]
     },
     {
       "parameters": {
         "operation": "executeQuery",
-        "query": "={{ $json.query }}",
-        "continueOnFail": true
+        "query": "{{ $json.query }}",
+        "options": {}
       },
-      "type": "n8n-nodes-base.postgres",
-      "typeVersion": 2.5,
-      "position": [640, 300],
       "id": "pbp00001-0003-4000-8000-000000000003",
       "name": "Lookup Client",
-      "continueOnFail": true,
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        688,
+        288
+      ],
       "credentials": {
         "postgres": {
-          "id": "NEON_CREDENTIAL_ID",
-          "name": "Neon account"
+          "id": "2DDeKGMIP9Ijbd9R",
+          "name": "Postgres account"
         }
-      }
+      },
+      "continueOnFail": true
     },
     {
       "parameters": {
         "operation": "executeQuery",
-        "query": "INSERT INTO workflow_events (client_id, workflow_name, event_type, payload) VALUES ('{{ $('Receive HTML Email').first().json.body.client_id }}', 'property_boost_parser', 'triggered', '{\"execution_id\": \"{{ $execution.id }}\", \"agent_email\": \"{{ $('Receive HTML Email').first().json.body.agent_email }}\"}'::jsonb)"
+        "query": "INSERT INTO workflow_events (client_id, workflow_name, event_type, payload) VALUES ('{{ $('Receive HTML Email').first().json.body.client_id }}', 'property_boost_parser', 'triggered', json_build_object('execution_id', '{{ $execution.id }}', 'agent_email', '{{ $('Receive HTML Email').first().json.body.agent_email }}')::jsonb)",
+        "options": {}
       },
-      "type": "n8n-nodes-base.postgres",
-      "typeVersion": 2.5,
-      "position": [840, 300],
       "id": "pbp00001-0004-4000-8000-000000000004",
       "name": "Log Triggered",
-      "continueOnFail": true,
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        912,
+        288
+      ],
       "credentials": {
         "postgres": {
-          "id": "NEON_CREDENTIAL_ID",
-          "name": "Neon account"
+          "id": "2DDeKGMIP9Ijbd9R",
+          "name": "Postgres account"
         }
-      }
+      },
+      "continueOnFail": true
     },
     {
       "parameters": {
         "jsCode": "const lookup = $('Lookup Client').first().json;\nconst ctx = $('Build Lookup Query').first().json;\n\nconst prompt = 'Extract the following fields from this BoldTrail New Lead Notification HTML email.\\nReturn valid JSON only. No explanation.\\n\\nFields:\\n- lead_name (string)\\n- phone (string, digits only, no formatting)\\n- email (string)\\n- property_interest (string — city, price, beds, baths as-is)\\n- source (string)\\n- referrer (string)\\n- listing_url (string — the URL from the Notes field, or null if absent)\\n\\nHTML:\\n' + ctx.html_body;\n\nreturn [{\n  json: {\n    prompt,\n    client_id: ctx.client_id,\n    agent_email: ctx.agent_email,\n    agent_name: lookup.primary_contact_name || '',\n    agent_phone: lookup.primary_contact_phone || '',\n    agent_token: lookup.token || '',\n    brokerage: lookup.business_name || '',\n    db_client_id: lookup.id || ctx.client_id\n  }\n}];"
       },
+      "id": "pbp00001-0005-4000-8000-000000000005",
+      "name": "Build Prompt",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
-      "position": [1040, 300],
-      "id": "pbp00001-0005-4000-8000-000000000005",
-      "name": "Build Prompt"
+      "position": [
+        1136,
+        288
+      ]
     },
     {
       "parameters": {
@@ -81,8 +103,14 @@
         "sendHeaders": true,
         "headerParameters": {
           "parameters": [
-            {"name": "anthropic-version", "value": "2023-06-01"},
-            {"name": "content-type", "value": "application/json"}
+            {
+              "name": "anthropic-version",
+              "value": "2023-06-01"
+            },
+            {
+              "name": "content-type",
+              "value": "application/json"
+            }
           ]
         },
         "sendBody": true,
@@ -90,11 +118,14 @@
         "jsonBody": "={\n  \"model\": \"claude-haiku-4-5-20251001\",\n  \"max_tokens\": 512,\n  \"messages\": [{\"role\": \"user\", \"content\": {{ JSON.stringify($json.prompt) }}}]\n}",
         "options": {}
       },
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.4,
-      "position": [1240, 300],
       "id": "pbp00001-0006-4000-8000-000000000006",
       "name": "Call Claude Haiku",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        1360,
+        288
+      ],
       "retryOnFail": true,
       "maxTries": 3,
       "waitBetweenTries": 5000,
@@ -109,74 +140,70 @@
       "parameters": {
         "jsCode": "const response = $input.first().json;\nconst text = response.content[0].text.trim();\nconst ctx = $('Build Prompt').first().json;\n\nlet parsed;\ntry {\n  const fenceMatch = text.match(/```(?:json)?\\s*([\\s\\S]+?)```/);\n  const objMatch = text.match(/(\\{[\\s\\S]+\\})/);\n  parsed = JSON.parse(fenceMatch ? fenceMatch[1] : objMatch ? objMatch[1] : text);\n} catch(e) {\n  parsed = {};\n}\n\nreturn [{\n  json: {\n    lead_name: parsed.lead_name || '',\n    phone: (parsed.phone || '').replace(/\\D/g, ''),\n    email: parsed.email || '',\n    property_interest: parsed.property_interest || '',\n    source: parsed.source || 'property_boost',\n    referrer: parsed.referrer || '',\n    listing_url: parsed.listing_url || null,\n    client_id: ctx.client_id,\n    agent_email: ctx.agent_email,\n    agent_name: ctx.agent_name,\n    agent_phone: ctx.agent_phone,\n    brokerage: ctx.brokerage,\n    db_client_id: ctx.db_client_id\n  }\n}];"
       },
-      "type": "n8n-nodes-base.code",
-      "typeVersion": 2,
-      "position": [1440, 300],
       "id": "pbp00001-0007-4000-8000-000000000007",
-      "name": "Parse Haiku Response"
-    },
-    {
-      "parameters": {
-        "method": "GET",
-        "url": "={{ $json.listing_url }}",
-        "options": {}
-      },
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.4,
-      "position": [1540, 500],
-      "id": "pbp-fetch-listing-0001",
-      "name": "Fetch Listing Page",
-      "continueOnFail": true
-    },
-    {
-      "parameters": {
-        "jsCode": "const parsed = $('Parse Haiku Response').first().json;\nlet property_address = '';\n\ntry {\n  const res = $input.first().json;\n  const html = typeof res.data === 'string' ? res.data\n             : typeof res.body === 'string' ? res.body\n             : '';\n  if (html) {\n    const ldMatch = html.match(/<script type=[\"']?application\\/ld\\+json[\"']?>([\\s\\S]*?)<\\/script>/);\n    if (ldMatch) {\n      const ld = JSON.parse(ldMatch[1]);\n      const addr = ld.address || {};\n      const candidate = [addr.streetAddress, addr.addressLocality, addr.addressRegion, addr.postalCode]\n        .filter(Boolean).join(', ');\n      if (/^\\d/.test(candidate) && candidate.length > 8) {\n        property_address = candidate;\n      }\n    }\n  }\n} catch(e) {\n  property_address = '';\n}\n\nreturn [{ json: { ...parsed, property_address } }];"
-      },
+      "name": "Parse Haiku Response",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
-      "position": [1740, 500],
-      "id": "pbp-extract-addr-0001",
-      "name": "Extract Property Address"
+      "position": [
+        1584,
+        288
+      ]
     },
     {
       "parameters": {
         "jsCode": "const d = $input.first().json;\nconst email = (d.email || '').trim().replace(/'/g, \"''\");\nconst phone = (d.phone || '').trim().replace(/'/g, \"''\");\nconst clientId = (d.db_client_id || '').replace(/'/g, \"''\");\n// Only match on non-empty identity keys — a blank email/phone must never be a dedupe key,\n// or it matches every existing lead with a blank value (false duplicate). Both blank => match nothing.\nconst orClauses = [];\nif (email) orClauses.push(`email = '${email}'`);\nif (phone) orClauses.push(`phone = '${phone}'`);\nconst matchClause = orClauses.length ? `(${orClauses.join(' OR ')})` : 'false';\nreturn [{\n  json: {\n    query: `SELECT id FROM leads WHERE client_id = '${clientId}' AND ${matchClause} LIMIT 1`,\n    ...d\n  }\n}];"
       },
+      "id": "pbp00001-0008-4000-8000-000000000008",
+      "name": "Build Dedupe Query",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
-      "position": [1640, 300],
-      "id": "pbp00001-0008-4000-8000-000000000008",
-      "name": "Build Dedupe Query"
+      "position": [
+        2256,
+        288
+      ]
     },
     {
       "parameters": {
         "operation": "executeQuery",
-        "query": "={{ $json.query }}"
+        "query": "{{ $json.query }}",
+        "options": {}
       },
-      "type": "n8n-nodes-base.postgres",
-      "typeVersion": 2.5,
-      "position": [1840, 300],
       "id": "pbp00001-0009-4000-8000-000000000009",
       "name": "Dedupe Check",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        2480,
+        288
+      ],
       "alwaysOutputData": true,
-      "continueOnFail": true,
       "credentials": {
         "postgres": {
-          "id": "NEON_CREDENTIAL_ID",
-          "name": "Neon account"
+          "id": "2DDeKGMIP9Ijbd9R",
+          "name": "Postgres account"
         }
-      }
+      },
+      "continueOnFail": true
     },
     {
       "parameters": {
         "conditions": {
-          "options": {"caseSensitive": true, "leftValue": "", "typeValidation": "loose", "version": 3},
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 3
+          },
           "conditions": [
             {
               "id": "lead-exists-pbp-001",
               "leftValue": "={{ $json.id }}",
               "rightValue": "",
-              "operator": {"type": "string", "operation": "notEmpty"}
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
             }
           ],
           "combinator": "and"
@@ -184,67 +211,84 @@
         "looseTypeValidation": true,
         "options": {}
       },
+      "id": "pbp00001-0010-4000-8000-000000000010",
+      "name": "Lead Exists?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.3,
-      "position": [2040, 300],
-      "id": "pbp00001-0010-4000-8000-000000000010",
-      "name": "Lead Exists?"
+      "position": [
+        2704,
+        288
+      ]
     },
     {
       "parameters": {
         "operation": "executeQuery",
-        "query": "INSERT INTO workflow_events (client_id, workflow_name, event_type, payload) VALUES ('{{ $('Receive HTML Email').first().json.body.client_id }}', 'property_boost_parser', 'skipped', '{\"execution_id\": \"{{ $execution.id }}\", \"reason\": \"duplicate\", \"email\": \"{{ $('Build Dedupe Query').first().json.email }}\"}'::jsonb)"
+        "query": "INSERT INTO workflow_events (client_id, workflow_name, event_type, payload) VALUES ('{{ $('Receive HTML Email').first().json.body.client_id }}', 'property_boost_parser', 'skipped', json_build_object('execution_id', '{{ $execution.id }}', 'reason', 'duplicate', 'email', '{{ $('Build Dedupe Query').first().json.email }}')::jsonb)",
+        "options": {}
       },
-      "type": "n8n-nodes-base.postgres",
-      "typeVersion": 2.5,
-      "position": [2240, 180],
       "id": "pbp00001-0011-4000-8000-000000000011",
       "name": "Log Duplicate",
-      "continueOnFail": true,
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        2928,
+        192
+      ],
       "credentials": {
         "postgres": {
-          "id": "NEON_CREDENTIAL_ID",
-          "name": "Neon account"
+          "id": "2DDeKGMIP9Ijbd9R",
+          "name": "Postgres account"
         }
-      }
+      },
+      "continueOnFail": true
     },
     {
       "parameters": {
         "jsCode": "const ctx = $('Build Dedupe Query').first().json;\nconst esc = v => (v || '').toString().replace(/'/g, \"''\");\n\nconst metadata = JSON.stringify({\n  listing_url: ctx.listing_url || null,\n  referrer: ctx.referrer || null,\n  property_address: ctx.property_address || null\n}).replace(/'/g, \"''\");\n\nreturn [{\n  json: {\n    query: `INSERT INTO leads (client_id, lead_name, email, phone, source, lead_message, status, metadata) VALUES ('${esc(ctx.db_client_id)}', '${esc(ctx.lead_name)}', '${esc(ctx.email)}', '${esc(ctx.phone)}', 'property_boost', '${esc(ctx.property_interest)}', 'new', '${metadata}'::jsonb) RETURNING id`,\n    ctx\n  }\n}];"
       },
+      "id": "pbp00001-0012-4000-8000-000000000012",
+      "name": "Build Insert Query",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
-      "position": [2240, 420],
-      "id": "pbp00001-0012-4000-8000-000000000012",
-      "name": "Build Insert Query"
+      "position": [
+        2928,
+        384
+      ]
     },
     {
       "parameters": {
         "operation": "executeQuery",
-        "query": "={{ $json.query }}"
+        "query": "{{ $json.query }}",
+        "options": {}
       },
-      "type": "n8n-nodes-base.postgres",
-      "typeVersion": 2.5,
-      "position": [2440, 420],
       "id": "pbp00001-0013-4000-8000-000000000013",
       "name": "Insert Lead",
-      "continueOnFail": true,
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        3152,
+        384
+      ],
       "credentials": {
         "postgres": {
-          "id": "NEON_CREDENTIAL_ID",
-          "name": "Neon account"
+          "id": "2DDeKGMIP9Ijbd9R",
+          "name": "Postgres account"
         }
-      }
+      },
+      "continueOnFail": true
     },
     {
       "parameters": {
         "jsCode": "const insertResult = $input.first().json;\nconst ctx = $('Build Dedupe Query').first().json;\nconst lookup = $('Lookup Client').first().json;\n\nreturn [{\n  json: {\n    lead_id: insertResult.id,\n    lead_name: ctx.lead_name,\n    email: ctx.email,\n    phone: ctx.phone,\n    source: ctx.source || 'property_boost',\n    lead_message: ctx.property_interest || 'PropertyBoost Facebook Lead Ad inquiry',\n    property_address: ctx.property_address || '',\n    agent_name: ctx.agent_name,\n    agent_email: ctx.agent_email,\n    agent_phone: ctx.agent_phone || '',\n    agent_token: lookup.token || '',\n    brokerage: ctx.brokerage || ''\n  }\n}];"
       },
+      "id": "pbp00001-0014-4000-8000-000000000014",
+      "name": "Build ILR Payload",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
-      "position": [2640, 420],
-      "id": "pbp00001-0014-4000-8000-000000000014",
-      "name": "Build ILR Payload"
+      "position": [
+        3376,
+        384
+      ]
     },
     {
       "parameters": {
@@ -253,8 +297,14 @@
         "sendHeaders": true,
         "headerParameters": {
           "parameters": [
-            {"name": "x-norr-token", "value": "8F68D963-7060-4033-BD04-7593E4B203CB"},
-            {"name": "Content-Type", "value": "application/json"}
+            {
+              "name": "x-norr-token",
+              "value": "<LEGACY_TOKEN_REDACTED>"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
           ]
         },
         "sendBody": true,
@@ -262,65 +312,264 @@
         "jsonBody": "={{ JSON.stringify($json) }}",
         "options": {}
       },
+      "id": "pbp00001-0015-4000-8000-000000000015",
+      "name": "Fire Instant Lead Response",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.4,
-      "position": [2840, 420],
-      "id": "pbp00001-0015-4000-8000-000000000015",
-      "name": "Fire Instant Lead Response"
+      "position": [
+        3600,
+        384
+      ]
     },
     {
       "parameters": {
         "operation": "executeQuery",
-        "query": "INSERT INTO workflow_events (client_id, workflow_name, event_type, payload) VALUES ('{{ $('Receive HTML Email').first().json.body.client_id }}', 'property_boost_parser', 'completed', '{\"execution_id\": \"{{ $execution.id }}\"}'::jsonb)"
+        "query": "INSERT INTO workflow_events (client_id, workflow_name, event_type, payload) VALUES ('{{ $('Receive HTML Email').first().json.body.client_id }}', 'property_boost_parser', 'completed', json_build_object('execution_id', '{{ $execution.id }}')::jsonb)",
+        "options": {}
       },
-      "type": "n8n-nodes-base.postgres",
-      "typeVersion": 2.5,
-      "position": [3040, 420],
       "id": "pbp00001-0016-4000-8000-000000000016",
       "name": "Log Completed",
-      "continueOnFail": true,
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        3824,
+        384
+      ],
       "credentials": {
         "postgres": {
-          "id": "NEON_CREDENTIAL_ID",
-          "name": "Neon account"
+          "id": "2DDeKGMIP9Ijbd9R",
+          "name": "Postgres account"
         }
-      }
+      },
+      "continueOnFail": true
+    },
+    {
+      "parameters": {
+        "url": "={{ $json.listing_url }}",
+        "options": {}
+      },
+      "id": "pbp-fetch-listing-0001",
+      "name": "Fetch Listing Page",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        1808,
+        288
+      ],
+      "continueOnFail": true
+    },
+    {
+      "parameters": {
+        "jsCode": "const parsed = $('Parse Haiku Response').first().json;\nlet property_address = '';\n\ntry {\n  const res = $input.first().json;\n  const html = typeof res.data === 'string' ? res.data\n             : typeof res.body === 'string' ? res.body\n             : '';\n  if (html) {\n    const ldMatch = html.match(/<script type=[\"']?application\\/ld\\+json[\"']?>([\\s\\S]*?)<\\/script>/);\n    if (ldMatch) {\n      const ld = JSON.parse(ldMatch[1]);\n      const addr = ld.address || {};\n      const candidate = [addr.streetAddress, addr.addressLocality, addr.addressRegion, addr.postalCode]\n        .filter(Boolean).join(', ');\n      if (/^\\d/.test(candidate) && candidate.length > 8) {\n        property_address = candidate;\n      }\n    }\n  }\n} catch(e) {\n  property_address = '';\n}\n\nreturn [{ json: { ...parsed, property_address } }];"
+      },
+      "id": "pbp-extract-addr-0001",
+      "name": "Extract Property Address",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2032,
+        288
+      ]
     }
   ],
-  "pinData": {},
   "connections": {
-    "Receive HTML Email": {"main": [[{"node": "Build Lookup Query", "type": "main", "index": 0}]]},
-    "Build Lookup Query": {"main": [[{"node": "Lookup Client", "type": "main", "index": 0}]]},
-    "Lookup Client": {"main": [[{"node": "Log Triggered", "type": "main", "index": 0}]]},
-    "Log Triggered": {"main": [[{"node": "Build Prompt", "type": "main", "index": 0}]]},
-    "Build Prompt": {"main": [[{"node": "Call Claude Haiku", "type": "main", "index": 0}]]},
-    "Call Claude Haiku": {"main": [[{"node": "Parse Haiku Response", "type": "main", "index": 0}]]},
-    "Parse Haiku Response": {"main": [[{"node": "Fetch Listing Page", "type": "main", "index": 0}]]},
-    "Fetch Listing Page": {"main": [[{"node": "Extract Property Address", "type": "main", "index": 0}]]},
-    "Extract Property Address": {"main": [[{"node": "Build Dedupe Query", "type": "main", "index": 0}]]},
-    "Build Dedupe Query": {"main": [[{"node": "Dedupe Check", "type": "main", "index": 0}]]},
-    "Dedupe Check": {"main": [[{"node": "Lead Exists?", "type": "main", "index": 0}]]},
-    "Lead Exists?": {
+    "Receive HTML Email": {
       "main": [
-        [{"node": "Log Duplicate", "type": "main", "index": 0}],
-        [{"node": "Build Insert Query", "type": "main", "index": 0}]
+        [
+          {
+            "node": "Build Lookup Query",
+            "type": "main",
+            "index": 0
+          }
+        ]
       ]
     },
-    "Build Insert Query": {"main": [[{"node": "Insert Lead", "type": "main", "index": 0}]]},
-    "Insert Lead": {"main": [[{"node": "Build ILR Payload", "type": "main", "index": 0}]]},
-    "Build ILR Payload": {"main": [[{"node": "Fire Instant Lead Response", "type": "main", "index": 0}]]},
-    "Fire Instant Lead Response": {"main": [[{"node": "Log Completed", "type": "main", "index": 0}]]}
+    "Build Lookup Query": {
+      "main": [
+        [
+          {
+            "node": "Lookup Client",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Lookup Client": {
+      "main": [
+        [
+          {
+            "node": "Log Triggered",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Log Triggered": {
+      "main": [
+        [
+          {
+            "node": "Build Prompt",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Prompt": {
+      "main": [
+        [
+          {
+            "node": "Call Claude Haiku",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Call Claude Haiku": {
+      "main": [
+        [
+          {
+            "node": "Parse Haiku Response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Dedupe Query": {
+      "main": [
+        [
+          {
+            "node": "Dedupe Check",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Dedupe Check": {
+      "main": [
+        [
+          {
+            "node": "Lead Exists?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Lead Exists?": {
+      "main": [
+        [
+          {
+            "node": "Log Duplicate",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Build Insert Query",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Insert Query": {
+      "main": [
+        [
+          {
+            "node": "Insert Lead",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Insert Lead": {
+      "main": [
+        [
+          {
+            "node": "Build ILR Payload",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build ILR Payload": {
+      "main": [
+        [
+          {
+            "node": "Fire Instant Lead Response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fire Instant Lead Response": {
+      "main": [
+        [
+          {
+            "node": "Log Completed",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse Haiku Response": {
+      "main": [
+        [
+          {
+            "node": "Fetch Listing Page",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch Listing Page": {
+      "main": [
+        [
+          {
+            "node": "Extract Property Address",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract Property Address": {
+      "main": [
+        [
+          {
+            "node": "Build Dedupe Query",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
   },
-  "active": false,
   "settings": {
     "executionOrder": "v1",
-    "errorWorkflow": "Norr AI Workflow Error Logger"
+    "errorWorkflow": "Al6gagYmiq1feOWq",
+    "binaryMode": "separate",
+    "availableInMCP": true
   },
-  "versionId": "property-boost-parser-v1-001",
-  "meta": {
-    "templateCredsSetupCompleted": false,
-    "instanceId": "0d4efb408d47ca7fe5f9bfa9b6b5b1a6e6f8fcb31cb2584a172b735d47653914"
-  },
-  "id": "",
-  "tags": []
+  "pinData": {},
+  "tags": [
+    {
+      "id": "hF4YeAdcnZuVMhqJ",
+      "name": "real estate",
+      "createdAt": "2026-05-01T01:39:33.838Z",
+      "updatedAt": "2026-05-01T01:39:33.838Z"
+    }
+  ]
 }

@@ -1,14 +1,12 @@
 {
   "id": "Oefs1c47JtXBzVUY",
   "name": "Real Estate Lead Cleanser",
-  "description": null,
   "active": true,
   "activeVersionId": "d6cd0029-ce98-42eb-b6b6-f7c7766f4533",
   "createdAt": "2026-05-14T12:28:00.661Z",
   "updatedAt": "2026-12-04T20:08:57.333Z",
   "isArchived": false,
   "versionId": "d6cd0029-ce98-42eb-b6b6-f7c7766f4533",
-  "sourceWorkflowId": null,
   "nodes": [
     {
       "id": "df80fe34-370d-4256-abe2-1136aec1504e",

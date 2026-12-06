@@ -1,10 +1,12 @@
 {
-  "updatedAt": "2026-07-20T01:45:37.482Z",
-  "createdAt": "2026-06-04T02:05:48.275Z",
   "id": "LNVSsULAW1WrIHz1",
   "name": "Real Estate 7-Touch Cold Nurture",
   "active": true,
+  "activeVersionId": "853cf110-13e1-4fe8-9e86-1d78da12eeff",
+  "createdAt": "2026-06-04T02:05:48.275Z",
+  "updatedAt": "2026-12-04T19:48:37.093Z",
   "isArchived": false,
+  "versionId": "853cf110-13e1-4fe8-9e86-1d78da12eeff",
   "nodes": [
     {
       "parameters": {
@@ -35,7 +37,7 @@
             {
               "id": "token-check-nurture-001",
               "leftValue": "={{ $json.headers[\"x-norr-token\"] }}",
-              "rightValue": "=8F68D963-7060-4033-BD04-7593E4B203CB",
+              "rightValue": "=<LEGACY_TOKEN_REDACTED>",
               "operator": {
                 "type": "string",
                 "operation": "startsWith"
@@ -288,7 +290,7 @@
     },
     {
       "parameters": {
-        "jsCode": "const text = $input.first().json.content[0].text.trim();\nconst subjectMatch = text.split('SUBJECT:')[1];\nconst bodyMatch = text.split('BODY:')[1];\nconst subject = subjectMatch ? subjectMatch.split('BODY:')[0].trim() : 'Following up';\nconst body = bodyMatch ? bodyMatch.trim() : text;\nconst p = $('Prep Fields').first().json;\nconst lead_id = $('Check Enrolled T1').first().json.lead_id || '';\nconst sig = p.business_name ? '<p style=\"font-size:13px;color:#3A3F48;font-family:Inter,sans-serif;margin-top:16px;margin-bottom:0;\">' + p.business_name + '</p>' : '';\nconst html_body = '<p style=\"font-family:Inter,sans-serif;color:#3A3F48;line-height:1.6;\">' + body.replace(/\\n/g, '<br>') + '</p>' + sig + '<p style=\"font-size:12px;color:#9EA3AA;border-top:1px solid #E5E4DE;padding-top:16px;margin-top:24px;\">To stop receiving these emails, <a href=\"https://norrai.app.n8n.cloud/webhook/nurture-deenroll-confirm?lead_id=' + lead_id + '&amp;token=8F68D963-7060-4033-BD04-7593E4B203CB\" style=\"color:#9EA3AA;\">click here</a>.</p>';\nreturn [{ json: { subject, body, html_body, ...p } }];"
+        "jsCode": "const text = $input.first().json.content[0].text.trim();\nconst subjectMatch = text.split('SUBJECT:')[1];\nconst bodyMatch = text.split('BODY:')[1];\nconst subject = subjectMatch ? subjectMatch.split('BODY:')[0].trim() : 'Following up';\nconst body = bodyMatch ? bodyMatch.trim() : text;\nconst p = $('Prep Fields').first().json;\nconst lead_id = $('Check Enrolled T1').first().json.lead_id || '';\nconst sig = p.business_name ? '<p style=\"font-size:13px;color:#3A3F48;font-family:Inter,sans-serif;margin-top:16px;margin-bottom:0;\">' + p.business_name + '</p>' : '';\nconst html_body = '<p style=\"font-family:Inter,sans-serif;color:#3A3F48;line-height:1.6;\">' + body.replace(/\\n/g, '<br>') + '</p>' + sig + '<p style=\"font-size:12px;color:#9EA3AA;border-top:1px solid #E5E4DE;padding-top:16px;margin-top:24px;\">To stop receiving these emails, <a href=\"https://norrai.app.n8n.cloud/webhook/nurture-deenroll-confirm?lead_id=' + lead_id + '&amp;token=<LEGACY_TOKEN_REDACTED>\" style=\"color:#9EA3AA;\">click here</a>.</p>';\nreturn [{ json: { subject, body, html_body, ...p } }];"
       },
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -474,7 +476,7 @@
     },
     {
       "parameters": {
-        "jsCode": "const text = $input.first().json.content[0].text.trim();\nconst subjectMatch = text.split('SUBJECT:')[1];\nconst bodyMatch = text.split('BODY:')[1];\nconst subject = subjectMatch ? subjectMatch.split('BODY:')[0].trim() : 'Quick thought';\nconst body = bodyMatch ? bodyMatch.trim() : text;\nconst p = $('Prep Fields').first().json;\nconst lead_id = $('Check Enrolled T2').first().json.lead_id || '';\nconst sig = p.business_name ? '<p style=\"font-size:13px;color:#3A3F48;font-family:Inter,sans-serif;margin-top:16px;margin-bottom:0;\">' + p.business_name + '</p>' : '';\nconst html_body = '<p style=\"font-family:Inter,sans-serif;color:#3A3F48;line-height:1.6;\">' + body.replace(/\\n/g, '<br>') + '</p>' + sig + '<p style=\"font-size:12px;color:#9EA3AA;border-top:1px solid #E5E4DE;padding-top:16px;margin-top:24px;\">To stop receiving these emails, <a href=\"https://norrai.app.n8n.cloud/webhook/nurture-deenroll-confirm?lead_id=' + lead_id + '&amp;token=8F68D963-7060-4033-BD04-7593E4B203CB\" style=\"color:#9EA3AA;\">click here</a>.</p>';\nreturn [{ json: { subject, body, html_body, ...p } }];"
+        "jsCode": "const text = $input.first().json.content[0].text.trim();\nconst subjectMatch = text.split('SUBJECT:')[1];\nconst bodyMatch = text.split('BODY:')[1];\nconst subject = subjectMatch ? subjectMatch.split('BODY:')[0].trim() : 'Quick thought';\nconst body = bodyMatch ? bodyMatch.trim() : text;\nconst p = $('Prep Fields').first().json;\nconst lead_id = $('Check Enrolled T2').first().json.lead_id || '';\nconst sig = p.business_name ? '<p style=\"font-size:13px;color:#3A3F48;font-family:Inter,sans-serif;margin-top:16px;margin-bottom:0;\">' + p.business_name + '</p>' : '';\nconst html_body = '<p style=\"font-family:Inter,sans-serif;color:#3A3F48;line-height:1.6;\">' + body.replace(/\\n/g, '<br>') + '</p>' + sig + '<p style=\"font-size:12px;color:#9EA3AA;border-top:1px solid #E5E4DE;padding-top:16px;margin-top:24px;\">To stop receiving these emails, <a href=\"https://norrai.app.n8n.cloud/webhook/nurture-deenroll-confirm?lead_id=' + lead_id + '&amp;token=<LEGACY_TOKEN_REDACTED>\" style=\"color:#9EA3AA;\">click here</a>.</p>';\nreturn [{ json: { subject, body, html_body, ...p } }];"
       },
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -660,7 +662,7 @@
     },
     {
       "parameters": {
-        "jsCode": "const text = $input.first().json.content[0].text.trim();\nconst subjectMatch = text.split('SUBJECT:')[1];\nconst bodyMatch = text.split('BODY:')[1];\nconst subject = subjectMatch ? subjectMatch.split('BODY:')[0].trim() : 'Market update';\nconst body = bodyMatch ? bodyMatch.trim() : text;\nconst p = $('Prep Fields').first().json;\nconst lead_id = $('Check Enrolled T3').first().json.lead_id || '';\nconst sig = p.business_name ? '<p style=\"font-size:13px;color:#3A3F48;font-family:Inter,sans-serif;margin-top:16px;margin-bottom:0;\">' + p.business_name + '</p>' : '';\nconst html_body = '<p style=\"font-family:Inter,sans-serif;color:#3A3F48;line-height:1.6;\">' + body.replace(/\\n/g, '<br>') + '</p>' + sig + '<p style=\"font-size:12px;color:#9EA3AA;border-top:1px solid #E5E4DE;padding-top:16px;margin-top:24px;\">To stop receiving these emails, <a href=\"https://norrai.app.n8n.cloud/webhook/nurture-deenroll-confirm?lead_id=' + lead_id + '&amp;token=8F68D963-7060-4033-BD04-7593E4B203CB\" style=\"color:#9EA3AA;\">click here</a>.</p>';\nreturn [{ json: { subject, body, html_body, ...p } }];"
+        "jsCode": "const text = $input.first().json.content[0].text.trim();\nconst subjectMatch = text.split('SUBJECT:')[1];\nconst bodyMatch = text.split('BODY:')[1];\nconst subject = subjectMatch ? subjectMatch.split('BODY:')[0].trim() : 'Market update';\nconst body = bodyMatch ? bodyMatch.trim() : text;\nconst p = $('Prep Fields').first().json;\nconst lead_id = $('Check Enrolled T3').first().json.lead_id || '';\nconst sig = p.business_name ? '<p style=\"font-size:13px;color:#3A3F48;font-family:Inter,sans-serif;margin-top:16px;margin-bottom:0;\">' + p.business_name + '</p>' : '';\nconst html_body = '<p style=\"font-family:Inter,sans-serif;color:#3A3F48;line-height:1.6;\">' + body.replace(/\\n/g, '<br>') + '</p>' + sig + '<p style=\"font-size:12px;color:#9EA3AA;border-top:1px solid #E5E4DE;padding-top:16px;margin-top:24px;\">To stop receiving these emails, <a href=\"https://norrai.app.n8n.cloud/webhook/nurture-deenroll-confirm?lead_id=' + lead_id + '&amp;token=<LEGACY_TOKEN_REDACTED>\" style=\"color:#9EA3AA;\">click here</a>.</p>';\nreturn [{ json: { subject, body, html_body, ...p } }];"
       },
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -846,7 +848,7 @@
     },
     {
       "parameters": {
-        "jsCode": "const text = $input.first().json.content[0].text.trim();\nconst subjectMatch = text.split('SUBJECT:')[1];\nconst bodyMatch = text.split('BODY:')[1];\nconst subject = subjectMatch ? subjectMatch.split('BODY:')[0].trim() : 'Still here';\nconst body = bodyMatch ? bodyMatch.trim() : text;\nconst p = $('Prep Fields').first().json;\nconst lead_id = $('Check Enrolled T4').first().json.lead_id || '';\nconst sig = p.business_name ? '<p style=\"font-size:13px;color:#3A3F48;font-family:Inter,sans-serif;margin-top:16px;margin-bottom:0;\">' + p.business_name + '</p>' : '';\nconst html_body = '<p style=\"font-family:Inter,sans-serif;color:#3A3F48;line-height:1.6;\">' + body.replace(/\\n/g, '<br>') + '</p>' + sig + '<p style=\"font-size:12px;color:#9EA3AA;border-top:1px solid #E5E4DE;padding-top:16px;margin-top:24px;\">To stop receiving these emails, <a href=\"https://norrai.app.n8n.cloud/webhook/nurture-deenroll-confirm?lead_id=' + lead_id + '&amp;token=8F68D963-7060-4033-BD04-7593E4B203CB\" style=\"color:#9EA3AA;\">click here</a>.</p>';\nreturn [{ json: { subject, body, html_body, ...p } }];"
+        "jsCode": "const text = $input.first().json.content[0].text.trim();\nconst subjectMatch = text.split('SUBJECT:')[1];\nconst bodyMatch = text.split('BODY:')[1];\nconst subject = subjectMatch ? subjectMatch.split('BODY:')[0].trim() : 'Still here';\nconst body = bodyMatch ? bodyMatch.trim() : text;\nconst p = $('Prep Fields').first().json;\nconst lead_id = $('Check Enrolled T4').first().json.lead_id || '';\nconst sig = p.business_name ? '<p style=\"font-size:13px;color:#3A3F48;font-family:Inter,sans-serif;margin-top:16px;margin-bottom:0;\">' + p.business_name + '</p>' : '';\nconst html_body = '<p style=\"font-family:Inter,sans-serif;color:#3A3F48;line-height:1.6;\">' + body.replace(/\\n/g, '<br>') + '</p>' + sig + '<p style=\"font-size:12px;color:#9EA3AA;border-top:1px solid #E5E4DE;padding-top:16px;margin-top:24px;\">To stop receiving these emails, <a href=\"https://norrai.app.n8n.cloud/webhook/nurture-deenroll-confirm?lead_id=' + lead_id + '&amp;token=<LEGACY_TOKEN_REDACTED>\" style=\"color:#9EA3AA;\">click here</a>.</p>';\nreturn [{ json: { subject, body, html_body, ...p } }];"
       },
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -1032,7 +1034,7 @@
     },
     {
       "parameters": {
-        "jsCode": "const text = $input.first().json.content[0].text.trim();\nconst subjectMatch = text.split('SUBJECT:')[1];\nconst bodyMatch = text.split('BODY:')[1];\nconst subject = subjectMatch ? subjectMatch.split('BODY:')[0].trim() : 'No rush';\nconst body = bodyMatch ? bodyMatch.trim() : text;\nconst p = $('Prep Fields').first().json;\nconst lead_id = $('Check Enrolled T5').first().json.lead_id || '';\nconst sig = p.business_name ? '<p style=\"font-size:13px;color:#3A3F48;font-family:Inter,sans-serif;margin-top:16px;margin-bottom:0;\">' + p.business_name + '</p>' : '';\nconst html_body = '<p style=\"font-family:Inter,sans-serif;color:#3A3F48;line-height:1.6;\">' + body.replace(/\\n/g, '<br>') + '</p>' + sig + '<p style=\"font-size:12px;color:#9EA3AA;border-top:1px solid #E5E4DE;padding-top:16px;margin-top:24px;\">To stop receiving these emails, <a href=\"https://norrai.app.n8n.cloud/webhook/nurture-deenroll-confirm?lead_id=' + lead_id + '&amp;token=8F68D963-7060-4033-BD04-7593E4B203CB\" style=\"color:#9EA3AA;\">click here</a>.</p>';\nreturn [{ json: { subject, body, html_body, ...p } }];"
+        "jsCode": "const text = $input.first().json.content[0].text.trim();\nconst subjectMatch = text.split('SUBJECT:')[1];\nconst bodyMatch = text.split('BODY:')[1];\nconst subject = subjectMatch ? subjectMatch.split('BODY:')[0].trim() : 'No rush';\nconst body = bodyMatch ? bodyMatch.trim() : text;\nconst p = $('Prep Fields').first().json;\nconst lead_id = $('Check Enrolled T5').first().json.lead_id || '';\nconst sig = p.business_name ? '<p style=\"font-size:13px;color:#3A3F48;font-family:Inter,sans-serif;margin-top:16px;margin-bottom:0;\">' + p.business_name + '</p>' : '';\nconst html_body = '<p style=\"font-family:Inter,sans-serif;color:#3A3F48;line-height:1.6;\">' + body.replace(/\\n/g, '<br>') + '</p>' + sig + '<p style=\"font-size:12px;color:#9EA3AA;border-top:1px solid #E5E4DE;padding-top:16px;margin-top:24px;\">To stop receiving these emails, <a href=\"https://norrai.app.n8n.cloud/webhook/nurture-deenroll-confirm?lead_id=' + lead_id + '&amp;token=<LEGACY_TOKEN_REDACTED>\" style=\"color:#9EA3AA;\">click here</a>.</p>';\nreturn [{ json: { subject, body, html_body, ...p } }];"
       },
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -1218,7 +1220,7 @@
     },
     {
       "parameters": {
-        "jsCode": "const text = $input.first().json.content[0].text.trim();\nconst subjectMatch = text.split('SUBJECT:')[1];\nconst bodyMatch = text.split('BODY:')[1];\nconst subject = subjectMatch ? subjectMatch.split('BODY:')[0].trim() : 'Take care';\nconst body = bodyMatch ? bodyMatch.trim() : text;\nconst p = $('Prep Fields').first().json;\nconst lead_id = $('Check Enrolled T6').first().json.lead_id || '';\nconst sig = p.business_name ? '<p style=\"font-size:13px;color:#3A3F48;font-family:Inter,sans-serif;margin-top:16px;margin-bottom:0;\">' + p.business_name + '</p>' : '';\nconst html_body = '<p style=\"font-family:Inter,sans-serif;color:#3A3F48;line-height:1.6;\">' + body.replace(/\\n/g, '<br>') + '</p>' + sig + '<p style=\"font-size:12px;color:#9EA3AA;border-top:1px solid #E5E4DE;padding-top:16px;margin-top:24px;\">To stop receiving these emails, <a href=\"https://norrai.app.n8n.cloud/webhook/nurture-deenroll-confirm?lead_id=' + lead_id + '&amp;token=8F68D963-7060-4033-BD04-7593E4B203CB\" style=\"color:#9EA3AA;\">click here</a>.</p>';\nreturn [{ json: { subject, body, html_body, ...p } }];"
+        "jsCode": "const text = $input.first().json.content[0].text.trim();\nconst subjectMatch = text.split('SUBJECT:')[1];\nconst bodyMatch = text.split('BODY:')[1];\nconst subject = subjectMatch ? subjectMatch.split('BODY:')[0].trim() : 'Take care';\nconst body = bodyMatch ? bodyMatch.trim() : text;\nconst p = $('Prep Fields').first().json;\nconst lead_id = $('Check Enrolled T6').first().json.lead_id || '';\nconst sig = p.business_name ? '<p style=\"font-size:13px;color:#3A3F48;font-family:Inter,sans-serif;margin-top:16px;margin-bottom:0;\">' + p.business_name + '</p>' : '';\nconst html_body = '<p style=\"font-family:Inter,sans-serif;color:#3A3F48;line-height:1.6;\">' + body.replace(/\\n/g, '<br>') + '</p>' + sig + '<p style=\"font-size:12px;color:#9EA3AA;border-top:1px solid #E5E4DE;padding-top:16px;margin-top:24px;\">To stop receiving these emails, <a href=\"https://norrai.app.n8n.cloud/webhook/nurture-deenroll-confirm?lead_id=' + lead_id + '&amp;token=<LEGACY_TOKEN_REDACTED>\" style=\"color:#9EA3AA;\">click here</a>.</p>';\nreturn [{ json: { subject, body, html_body, ...p } }];"
       },
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -2166,23 +2168,15 @@
     "timeSavedMode": "fixed",
     "errorWorkflow": "Al6gagYmiq1feOWq",
     "callerPolicy": "workflowsFromSameOwner",
-    "availableInMCP": false
-  },
-  "staticData": null,
-  "meta": {
-    "templateCredsSetupCompleted": true
+    "availableInMCP": true
   },
   "pinData": {},
-  "versionId": "853cf110-13e1-4fe8-9e86-1d78da12eeff",
-  "activeVersionId": "853cf110-13e1-4fe8-9e86-1d78da12eeff",
-  "versionCounter": 148,
-  "triggerCount": 1,
   "tags": [
     {
-      "updatedAt": "2026-05-01T01:39:33.838Z",
-      "createdAt": "2026-05-01T01:39:33.838Z",
       "id": "hF4YeAdcnZuVMhqJ",
-      "name": "real estate"
+      "name": "real estate",
+      "createdAt": "2026-05-01T01:39:33.838Z",
+      "updatedAt": "2026-05-01T01:39:33.838Z"
     }
   ]
 }

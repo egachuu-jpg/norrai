@@ -36,7 +36,7 @@ secretGroup = 1
 [[allowlists]]
 description = "Dummy values used by tests and .dev.vars.example"
 paths = ['''\.dev\.vars\.example$''']
-regexes = ['''test-dummy''', '''1x0000000000000000000000000000000AA''']
+regexes = ['''test-dummy''', '''1x0000000000000000000000000000000AA''', '''<LEGACY_TOKEN_REDACTED>''']
 
 [[allowlists]]
 description = "Identifiers that look like keys but aren't secrets"
