@@ -238,6 +238,6 @@ When the user says **"donezo"** or **"wrap up"**, run the `/session-end` skill. 
 
 **Additional step — update Neon tasks (before committing):**
 - Review what was completed this session.
-- `UPDATE tasks SET status = 'completed', updated_at = NOW() WHERE title = '...'` for each finished task.
+- `UPDATE tasks SET status = 'done', updated_at = NOW() WHERE title = '...'` for each finished task — the `tasks` CHECK constraint is `backlog｜ready｜in_progress｜agent_working｜review｜done`; it rejects `completed`.
 - If a story's tasks are all done: `UPDATE stories SET status = 'done' WHERE id = '...'` — the `stories` CHECK constraint is `active｜paused｜done｜cancelled`; it rejects `completed`.
 - Use the Neon MCP tool to execute these directly.

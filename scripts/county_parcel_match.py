@@ -75,12 +75,13 @@ CITY_LINE = re.compile(r"^\s*(.*?)[\s,]+([A-Za-z]{2})\s+(\d{5})(?:-\d{4})?\s*$")
 
 
 # ── download ───────────────────────────────────────────────────────────────────
-def fetch(county, cache_dir):
-    path = os.path.join(cache_dir, f"parcels_{county.lower()}.json")
+def fetch(county, cache_dir, src=None, name="parcels"):
+    """Download one county's parcels (src defaults to SOURCES[county]); cached as <name>_<county>.json."""
+    path = os.path.join(cache_dir, f"{name}_{county.lower()}.json")
     if os.path.exists(path) and time.time() - os.path.getmtime(path) < 7 * 86400:
         with open(path) as f:
             return json.load(f)
-    src, rows, offset = SOURCES[county], [], 0
+    src, rows, offset = src or SOURCES[county], [], 0
     while True:
         q = urllib.parse.urlencode({
             "where": src["where"], "outFields": ",".join(src["fields"]), "returnGeometry": "false",
