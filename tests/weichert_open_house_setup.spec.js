@@ -427,7 +427,7 @@ test.describe('Returning agent and home screen', () => {
 
   test('apple-touch-icon and app icons are served', async ({ page, request }) => {
     await page.goto(FORM_URL);
-    for (const path of ['/norr_ai_apple_touch_180.png', '/norr_ai_app_192.png', '/norr_ai_app_512.png']) {
+    for (const path of ['/open_house_icon_180.png', '/open_house_icon_192.png', '/open_house_icon_512.png']) {
       const res = await request.get(path);
       expect(res.ok(), path).toBeTruthy();
     }
