@@ -49,6 +49,7 @@
 - Switching a webhook to `responseMode: responseNode` means EVERY branch needs its own Respond to Webhook (token fail, unknown client, success) — a branch that ends without one leaves the caller hanging. With the default `onReceived`, a false IF branch silently returns 200 and the form shows "success" while nothing happened (the open house setup did this on a bad agent_token)
 - When moving SQL to query parameters, also remove any upstream `.replace(/'/g, "''")` escaping (Code/Set nodes that pre-build `_sql` fields) — a parameter binds the value as-is, so leftover escaping stores `O''Brien` with doubled quotes
 - `$json.id || "x" ?? ''` is a JS SyntaxError (`??` can't mix with `||`/`&&` without parentheses) — n8n just fails the node. Wrap: `String(($json.id || "x") ?? '')`
+- **A Postgres `executeQuery` that returns 0 rows emits 0 items — the next IF never runs.** With `responseMode: responseNode`, the webhook then answers an empty **200** instead of reaching the 403 branch (Open House Setup unknown `agent_token`). Set `alwaysOutputData: true` on lookup nodes that feed a validity IF.
 
 ## n8n — Workflow Management
 - After editing a workflow JSON file locally, re-import is required in n8n — it does not auto-sync from the file
@@ -91,6 +92,8 @@
 - **One n8n workflow calling another: use Execute Workflow → Execute Workflow Trigger (`inputSource: passthrough`), never an HTTP call to its webhook** — a webhook is a public, unauthenticated entry point (Lead Response Auto's was an open email relay). With passthrough, the sub-workflow reads `$json.field`, not `$json.body.field`
 - n8n now has draft/publish: public API `PUT /workflows/{id}` saves a draft only — `POST /workflows/{id}/activate` publishes it. Before a PUT, check `versionId == activeVersionId` (otherwise someone has unpublished UI edits you'd overwrite), and verify against `activeVersion.nodes`, not top-level `nodes`
 - n8n API keys expire. The n8n MCP server reads its key from `~/.claude.json` → `projects["<repo path>"].mcpServers["n8n-mcp"].env.N8N_API_KEY` (not `.env`); after changing it, run `/mcp` to reconnect. A stale entry under another project path can hold an old key
+- The repo export can be *ahead* of live, not just behind: Open House Setup's Respond to Webhook nodes merged in PR #42 but were never imported, and a Neon task said its logging was done when neither copy had it. Diff live (`mode='active'`) vs repo before trusting either or a task status.
+- `n8n_update_partial_workflow` on an active workflow changed live webhook behavior on the next call — confirm with a curl against `/webhook/...`, not just the tool's success ack.
 
 ## SendGrid
 - HTML email arriving as a Gmail attachment = unescaped `&` in HTML attribute values inside the email body; fix with `&amp;`
@@ -124,11 +127,13 @@
 - When splitting a combined address string is required, 4 separate form fields is more reliable than parsing — comma placement is not enforced by users
 
 ## Cloudflare Access
-- To add a new client: Zero Trust → Access Groups → `clients` → add email — grants access to all `/clients/*` pages automatically
+- Access is granted by **individual emails on each app's policy, not Access Groups**. To add a client user: Zero Trust → Access → Applications → `tools Norr AI Clients` → policy `Client Access` → add their email — grants all `/clients/*` pages. Admins go on `tools Norr AI Internal` → `Norr AI Internal`.
 - `open_house.html` stays at root (public, QR code on door) — Cloudflare Access only covers `/clients/*` and `/internal/*`
-- Session durations: clients group = 7 days, internal group = 1 day
+- Session durations (as of 2026-12-06): Clients app = 730h (1 month, so agents' home-screen app isn't re-prompted weekly); Internal app = 24h; agent-mcp = 730h via its policy. **A policy-level session duration overrides the app's** — check both when changing it.
+- Cloudflare API token for Access changes: `CLOUDFLARE_API_TOKEN` in the main repo `.env` (account `9c58d48d8abc2dcc5a3c807f10cc5b6f`). Editing apps needs **Access: Apps and Policies → Edit**; a Read token returns `auth.forbidden` (code 1010) on PUT.
 - **An Access app in front of a Worker-backed OAuth/MCP server must be path-scoped to the login path (`/authorize`) only.** The MCP/token/register/`.well-known/*` endpoints must stay public — Claude's connector calls them with the OAuth token (no Access cookie), so gating the whole host bounces them to the Access login and breaks the connector. Verified by curl: `/authorize` → 302 to `…cloudflareaccess.com`, everything else our Worker.
 - **Don't trust the `Cf-Access-Authenticated-User-Email` header alone.** Cloudflare only strips/injects `Cf-Access-*` on *protected* routes; any non-protected route (e.g. a left-on `*.workers.dev`) lets a client spoof the email and mint a token for someone else's data. Verify the `Cf-Access-Jwt-Assertion` JWT (`jose`: team JWKS via `…/cdn-cgi/access/certs` + `aud` = the app's Application Audience tag + `iss` = `https://<team>.cloudflareaccess.com`), fail closed, AND set `workers_dev: false`. The AUD tag is an identifier, not a secret.
+- Access app API has no PATCH: `PUT /accounts/{id}/access/apps/{app}` needs the full body — GET it, drop `id`, `uid`, `aud`, `created_at`, `updated_at`, `policies`, change the field, PUT it back. Re-read to confirm.
 
 ## Cloudflare Workers / MCP
 - **A Claude custom connector requires OAuth (dynamic client registration + PKCE).** Pointing it at a bare n8n MCP webhook fails: n8n Cloud serves its OWN OAuth AS metadata at the domain root (`/.well-known/oauth-authorization-server`), so Claude auto-discovers n8n's AS and authorizes against it → `invalid_target`. A no-auth secret URL can't dodge this (Claude bails at discovery). Fix: serve the connector from your own subdomain with its own OAuth AS — a Cloudflare Worker using `@cloudflare/workers-oauth-provider` (AS) + the `agents` SDK (MCP).
@@ -166,6 +171,10 @@
 - Home-screen (PWA) install of a per-agent tokenized page: build the manifest at runtime as a Blob with `start_url: location.href` so `?agent_token` survives the install — a static manifest can't carry per-agent tokens, and a Blob also avoids the credentialed fetch an Access-protected manifest URL would need. Still verify on a real iPhone
 - Photos for a printable flyer: downscale on-device with a canvas (`toDataURL('image/jpeg', 0.82)`, max 1400px) and keep them out of the webhook payload entirely; design the flyer at 816×1056 CSS px, `transform: scale()` it for the on-screen preview, and reset the transform under `@media print` with `@page { size: letter; margin: 0 }`
 - Chrome only allows an automatic `a.click()` download shortly after a user gesture — a console script that runs ~30s will finish without saving the file. Render a click-to-download button instead (and keep the data on `window.__csv` so `copy(__csv)` works as a fallback)
+- **iOS ignores `window.print()` in a home-screen (standalone) web app** — the button silently does nothing. Render to a canvas → JPEG → one-page PDF and hand it to `navigator.share({ files: [pdf] })` (share sheet has Print / Save to Files). Build the PDF *before* the tap: `share()` needs the tap's transient activation and fails after a long await.
+- **CSS grid `1fr` rows are `minmax(auto, 1fr)`** — a tall portrait `<img>` grows its row past a fixed-height grid and spills over the content below. Use `minmax(0, 1fr)` tracks + `min-height: 0` on the images.
+- Drawing a cross-origin image onto a canvas taints it (`toBlob` throws) — set `img.crossOrigin = 'anonymous'` *before* `src`. api.qrserver.com sends `Access-Control-Allow-Origin: *`; Playwright route mocks of it must send that header too or the image fails to load.
+- A single-image PDF needs no library: ~25 lines writing catalog/pages/page/content + one `/DCTDecode` image XObject and the xref (`jpegPdf()` in `weichert_open_house_setup.html`). 2448×3168 (816×1056 CSS px × 3) ≈ 300dpi on Letter, under iOS's canvas size cap.
 
 ## Playwright / Testing
 - `npx serve` strips `.html` extension AND drops query params in clean-URL redirects — always navigate to the clean path (no `.html`) in Playwright tests when query params are needed
@@ -175,6 +184,8 @@
 - One test that loops `page.goto()` over every page blows the 30s per-test timeout on a slow `npx serve` — put per-page assertions inside the existing `for (const page of PAGES)` describe block so each page gets its own timeout budget
 - Adding a second `<script type="application/ld+json">` block (e.g. a `FAQPage` alongside the business schema) breaks any existing test doing `.textContent()` on that locator — it becomes a strict-mode multi-match. Scope to `.first()`/`.nth(i)` and assert `@type` to disambiguate the blocks
 - A test that clicks submit, waits only for the webhook *request*, then navigates away races any work the page does after the *response* (e.g. saving to localStorage) — wait for the result UI and `expect.poll` the storage value before `page.goto`. It passed by luck on a faster server and failed under `npx serve`
+- Layout bugs driven by image size don't reproduce with the 1×1 test PNG — generate a tall canvas PNG in `page.evaluate()` and feed it to `setInputFiles`.
+- Test a mobile-only share path by setting an iPhone `userAgent` and stubbing `navigator.canShare` / `navigator.share` (and `window.print`) in `page.addInitScript`; capture the shared `File` on `window` and assert type, name and the `%PDF` header.
 
 ## BoldTrail / kvCORE
 - Lead Dropbox API key is inbound-only — `GET /contacts` returns 401; it pushes leads into BoldTrail, not out; Zapier uses OAuth separately
@@ -281,6 +292,8 @@
 - Client PII never goes in the repo: every script takes file paths / reads Neon and writes outputs to `~/Downloads` or a scratch dir; `.gitignore` covers contracts, `docs/*.eml`, `docs/clients/*.csv`
 - First mailing goes only to households with a confirmed-or-likely address; households with no current address go to the agent as a fill-in spreadsheet (and stay `needs_lookup` + `address_requested_from_agent`) rather than being guessed
 - All webhook-facing n8n SQL uses `$n` query parameters (PR #46); `'{{ }}'` interpolation of request data into SQL is not allowed. Secrets never go in repo files — exports carry placeholders, and gitleaks + `scripts/check-n8n-export.py` run in pre-commit and CI
+- **Open house flyer description is a soft limit, not a `maxlength`** — the flyer fits ~330 chars with photos (1,100 without), but the full MLS text feeds Claude's highlight extraction for follow-ups, so the form shows a live counter instead of truncating input.
+- **Flyer street address is forced to one line (auto-shrinks to 28px min)** — a wrapped address halved the description space (336 → 167 chars); fixing it makes the counter's 330 limit dependable.
 
 ## Hermes / Decisions Pending
 - **The Hermes terminal subprocess does NOT inherit `~/.hermes/.env`** — even on the `local` backend. Env vars set in that file (`COS_API_TOKEN`, `COS_API_BASE`) are empty in the tool's shell, so any `curl` using them silently fails (and the agent then hallucinates a success). Fix: prefix every command in the skill with `source /root/.hermes/.env &&`. Symptom to watch for: the bot reports a task "tracked" but the DB row never appears.

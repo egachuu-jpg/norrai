@@ -32,7 +32,7 @@ Norr AI is an AI automation agency targeting local businesses in Faribault and s
 | Claude Code | Custom Tier 3 builds |
 | Cloudflare Workers (static assets) | Main site hosting for `tools.norrai.co` — Worker `norrai`, config `website/wrangler.jsonc` (`assets.directory: "."`); Workers Builds deploys on merge to `main`. `website/.assetsignore` keeps config/docs/env files from being served |
 | Cloudflare Workers | Per-client static sites — one Worker per client under `client-sites/<slug>/`, deployed with `npx wrangler deploy` (config in that dir's `wrangler.jsonc`) |
-| Cloudflare Access | Auth for agent-facing forms (`clients` group 7-day session, `internal` group 1-day) |
+| Cloudflare Access | Auth for agent-facing forms — per-email policies on the `tools Norr AI Clients` app (1-month session) and `tools Norr AI Internal` app (24h); see `docs/lessons-learned.md § Cloudflare Access` |
 
 ---
 
