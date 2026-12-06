@@ -124,9 +124,10 @@
 - When splitting a combined address string is required, 4 separate form fields is more reliable than parsing — comma placement is not enforced by users
 
 ## Cloudflare Access
-- To add a new client: Zero Trust → Access Groups → `clients` → add email — grants access to all `/clients/*` pages automatically
+- Access is granted by **individual emails on each app's policy, not Access Groups**. To add a client user: Zero Trust → Access → Applications → `tools Norr AI Clients` → policy `Client Access` → add their email — grants all `/clients/*` pages. Admins go on `tools Norr AI Internal` → `Norr AI Internal`.
 - `open_house.html` stays at root (public, QR code on door) — Cloudflare Access only covers `/clients/*` and `/internal/*`
-- Session durations: clients group = 7 days, internal group = 1 day
+- Session durations (as of 2026-12-06): Clients app = 730h (1 month, so agents' home-screen app isn't re-prompted weekly); Internal app = 24h; agent-mcp = 730h via its policy. **A policy-level session duration overrides the app's** — check both when changing it.
+- Cloudflare API token for Access changes: `CLOUDFLARE_API_TOKEN` in the main repo `.env` (account `9c58d48d8abc2dcc5a3c807f10cc5b6f`). Editing apps needs **Access: Apps and Policies → Edit**; a Read token returns `auth.forbidden` (code 1010) on PUT.
 - **An Access app in front of a Worker-backed OAuth/MCP server must be path-scoped to the login path (`/authorize`) only.** The MCP/token/register/`.well-known/*` endpoints must stay public — Claude's connector calls them with the OAuth token (no Access cookie), so gating the whole host bounces them to the Access login and breaks the connector. Verified by curl: `/authorize` → 302 to `…cloudflareaccess.com`, everything else our Worker.
 - **Don't trust the `Cf-Access-Authenticated-User-Email` header alone.** Cloudflare only strips/injects `Cf-Access-*` on *protected* routes; any non-protected route (e.g. a left-on `*.workers.dev`) lets a client spoof the email and mint a token for someone else's data. Verify the `Cf-Access-Jwt-Assertion` JWT (`jose`: team JWKS via `…/cdn-cgi/access/certs` + `aud` = the app's Application Audience tag + `iss` = `https://<team>.cloudflareaccess.com`), fail closed, AND set `workers_dev: false`. The AUD tag is an identifier, not a secret.
 
