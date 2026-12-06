@@ -134,6 +134,8 @@
     color: var(--muted);
     line-height: 1.5;
   }
+  .hint.count { margin-top: 4px; font-family: var(--font-mono); }
+  .hint.count.over { color: var(--error); }
 
   /* ── Submit ── */
   button[type="submit"] {
@@ -240,22 +242,25 @@
     transform-origin: top left;
     overflow: hidden;
   }
-  .fl-top { background: var(--ink); color: var(--bone); padding: 36px 48px 30px; }
+  .fl-top { background: var(--ink); color: var(--bone); padding: 34px 48px 30px; flex: none; }
   .fl-eyebrow { font-family: var(--font-mono); font-size: 14px; letter-spacing: 0.28em; text-transform: uppercase; color: var(--glacial); }
   .fl-when { font-family: var(--font-display); font-weight: 600; font-size: 26px; margin-top: 10px; }
-  .fl-address { font-family: var(--font-display); font-weight: 700; font-size: 44px; letter-spacing: -0.03em; line-height: 1.05; margin-top: 12px; }
-  .fl-photos { display: grid; gap: 6px; padding: 18px 48px 0; }
-  .fl-photos.n1 { grid-template-columns: 1fr; }
-  .fl-photos.n2 { grid-template-columns: 1fr 1fr; }
-  .fl-photos.n3 { grid-template-columns: 2fr 1fr; grid-template-rows: 1fr 1fr; }
+  /* One line always (fitAddress shrinks long streets) so the description's space is predictable. */
+  .fl-address { font-family: var(--font-display); font-weight: 700; font-size: 46px; letter-spacing: -0.03em; line-height: 1.05; margin-top: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .fl-city { font-family: var(--font-display); font-weight: 500; font-size: 22px; color: var(--muted); margin-top: 8px; }
+  /* minmax(0, …) tracks: a plain 1fr row grows to the photo's natural height and spills over the text below. */
+  .fl-photos { display: grid; gap: 6px; margin: 20px 48px 0; height: 360px; flex: none; }
+  .fl-photos.n1 { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); }
+  .fl-photos.n2 { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: minmax(0, 1fr); }
+  .fl-photos.n3 { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); grid-template-rows: repeat(2, minmax(0, 1fr)); }
   .fl-photos.n3 .p0 { grid-row: 1 / span 2; }
-  .fl-photos.n4 { grid-template-columns: 2fr 1fr; grid-template-rows: 1fr 1fr 1fr; }
+  .fl-photos.n4 { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); grid-template-rows: repeat(3, minmax(0, 1fr)); }
   .fl-photos.n4 .p0 { grid-row: 1 / span 3; }
-  .fl-photos img { width: 100%; height: 100%; object-fit: cover; display: block; }
-  .fl-photos { height: 400px; box-sizing: content-box; }
+  .fl-photos img { width: 100%; height: 100%; min-width: 0; min-height: 0; object-fit: cover; display: block; }
   .fl-photos.n0 { display: none; }
-  .fl-desc { padding: 22px 48px 0; font-size: 17px; line-height: 1.55; color: var(--graphite); flex: 1; overflow: hidden; }
-  .fl-bottom { display: flex; align-items: center; gap: 22px; padding: 22px 0 34px; border-top: 1px solid var(--border); margin: 18px 48px 0; }
+  .fl-about { font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--glacial); margin: 24px 48px 0; flex: none; }
+  .fl-desc { margin: 10px 48px 0; font-size: 18px; line-height: 1.55; color: var(--graphite); flex: 1 1 0; min-height: 0; overflow: hidden; }
+  .fl-bottom { display: flex; align-items: center; gap: 22px; padding: 18px 0 26px; border-top: 1px solid var(--border); margin: 16px 48px 0; flex: none; }
   .fl-agent { display: flex; align-items: center; gap: 18px; flex: 1; min-width: 0; }
   .fl-headshot { width: 118px; height: 118px; border-radius: 50%; object-fit: cover; border: 3px solid var(--glacial); flex: none; }
   .fl-headshot.none { display: none; }
@@ -263,7 +268,7 @@
   .fl-line { font-size: 17px; color: var(--secondary); margin-top: 3px; overflow-wrap: anywhere; }
   .fl-co { font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); margin-top: 8px; }
   .fl-qr { text-align: center; flex: none; }
-  .fl-qr img { width: 190px; height: 190px; display: block; }
+  .fl-qr img { width: 176px; height: 176px; display: block; }
   .fl-qr div { font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink); margin-top: 6px; }
 
   @media print {
@@ -352,7 +357,8 @@
     <div class="field">
       <label for="listing_description">MLS description <span class="req">*</span></label>
       <textarea id="listing_description" name="listing_description" placeholder="Paste your MLS listing description here. Claude will extract the key highlights and weave them into each attendee's follow-up message." required></textarea>
-      <div class="hint">The full description — the more detail, the better the follow-up.</div>
+      <div class="hint">Paste the full description — the more detail, the better the follow-up. Only the first part fits on the printed flyer.</div>
+      <div class="hint count" id="desc-count" aria-live="polite"></div>
     </div>
 
     <div class="field">
@@ -508,7 +514,28 @@
         thumbs.appendChild(t);
       } catch (_) { /* skip unreadable file */ }
     }
+    updateDescCount();
   });
+
+  // ── Description length ──────────────────────────────────────────────────────
+  // Measured on the Letter layout: with photos and an open house time, ~336 chars
+  // of typical MLS prose fit; with no photos, ~1,400. The field isn't capped
+  // because the full text still feeds the follow-up emails.
+  const DESC_FIT_PHOTOS    = 330;
+  const DESC_FIT_NO_PHOTOS = 1100;
+  const descInput = document.getElementById('listing_description');
+  const descCount = document.getElementById('desc-count');
+
+  function updateDescCount() {
+    const limit = photoData.length ? DESC_FIT_PHOTOS : DESC_FIT_NO_PHOTOS;
+    const n = descInput.value.replace(/\s+/g, ' ').trim().length;
+    descCount.classList.toggle('over', n > limit);
+    descCount.textContent = n > limit
+      ? `${n} / ${limit} — too long for the flyer. It will end at the last full sentence that fits; follow-ups still use all of it.`
+      : `${n} / ${limit} characters fit on the flyer${photoData.length ? '' : ' (no photos)'}.`;
+  }
+  descInput.addEventListener('input', updateDescCount);
+  updateDescCount();
 
   let headshotData = store.get(HEADSHOT_KEY) || '';
   document.getElementById('headshot').addEventListener('change', async (e) => {
@@ -536,13 +563,42 @@
     return n;
   }
 
+  function fitAddress() {
+    const a = flyer.querySelector('.fl-address');
+    if (!a || !a.clientWidth) return;
+    let size = parseFloat(getComputedStyle(a).fontSize);
+    while (a.scrollWidth > a.clientWidth + 1 && size > 28) {
+      size -= 2;
+      a.style.fontSize = size + 'px';
+    }
+  }
+
+  // Trim the description at a sentence (then a word) until it fits its box on the page.
+  function fitDescription() {
+    fitAddress();
+    const desc = flyer.querySelector('.fl-desc');
+    if (!desc || !desc.clientHeight) return;
+    const overflows = () => desc.scrollHeight > desc.clientHeight + 1;
+    let text = desc.textContent;
+    while (overflows() && /[.!?]\s+\S/.test(text)) {
+      text = text.replace(/[.!?]\s+[^.!?]*[.!?…]?\s*$/, m => m[0]);
+      desc.textContent = text;
+    }
+    while (overflows() && text.includes(' ')) {
+      text = text.replace(/\s+\S+$/, '').replace(/[,;:\s…]+$/, '');
+      desc.textContent = text + '…';
+    }
+  }
+
   function buildFlyer(d) {
     flyer.textContent = '';
+    flyerPdf = null;
 
     const top = el('div', 'fl-top');
     top.append(el('div', 'fl-eyebrow', 'Open House'));
     if (d.when) top.append(el('div', 'fl-when', d.when));
-    top.append(el('div', 'fl-address', d.property_address));
+    top.append(el('div', 'fl-address', d.street || d.property_address));
+    if (d.street && d.city_line) top.append(el('div', 'fl-city', d.city_line));
     flyer.append(top);
 
     const photos = el('div', 'fl-photos n' + d.photos.length);
@@ -552,6 +608,7 @@
     });
     flyer.append(photos);
 
+    flyer.append(el('div', 'fl-about', 'About this home'));
     flyer.append(el('div', 'fl-desc', clampDescription(d.listing_description, d.photos.length ? 620 : 1100)));
 
     const bottom = el('div', 'fl-bottom');
@@ -567,7 +624,13 @@
 
     const qr = el('div', 'fl-qr');
     const qrImg = el('img'); qrImg.alt = 'Sign-in QR code';
-    qrImg.addEventListener('load', () => { printBtn.disabled = false; });
+    qrImg.crossOrigin = 'anonymous'; // lets the PDF canvas draw it without tainting
+    qrImg.addEventListener('load', async () => {
+      if (USE_PDF) {
+        try { flyerPdf = await buildFlyerPdf(); } catch (_) { flyerPdf = null; }
+      }
+      printBtn.disabled = false;
+    });
     qrImg.addEventListener('error', () => {
       printBtn.disabled = true;
       resultMsg.textContent = 'The QR image could not load. Check your connection and tap Create Flyer again — the QR is also in your email.';
@@ -587,7 +650,156 @@
   }
   window.addEventListener('resize', fitFlyer);
 
-  printBtn.addEventListener('click', () => window.print());
+  // ── Print / PDF ─────────────────────────────────────────────────────────────
+  // iOS ignores window.print() in a home-screen app, so phones get a Letter PDF
+  // through the share sheet (Print, Save to Files, AirDrop). It is built before
+  // the tap because the share sheet needs the tap's user gesture.
+  const IS_MOBILE = /iPhone|iPad|Android/i.test(navigator.userAgent) ||
+    (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+  const USE_PDF = IS_MOBILE && typeof navigator.share === 'function';
+  let flyerPdf = null;
+
+  function drawCover(ctx, img, b) {
+    const iw = img.naturalWidth, ih = img.naturalHeight;
+    if (!iw || !ih) return;
+    const s = Math.max(b.w / iw, b.h / ih);
+    const sw = b.w / s, sh = b.h / s;
+    ctx.drawImage(img, (iw - sw) / 2, (ih - sh) / 2, sw, sh, b.x, b.y, b.w, b.h);
+  }
+
+  function drawText(ctx, node, b) {
+    const cs = getComputedStyle(node);
+    const size = parseFloat(cs.fontSize);
+    const ls = parseFloat(cs.letterSpacing) || 0;
+    const lh = parseFloat(cs.lineHeight) || size * 1.2;
+    ctx.font = `${cs.fontStyle} ${cs.fontWeight} ${size}px ${cs.fontFamily}`;
+    ctx.fillStyle = cs.color;
+    ctx.textBaseline = 'middle';
+    let text = node.textContent;
+    if (cs.textTransform === 'uppercase') text = text.toUpperCase();
+    const width = s => ctx.measureText(s).width + ls * s.length;
+
+    const lines = [];
+    let line = '';
+    text.split(/\s+/).filter(Boolean).forEach(word => {
+      const next = line ? line + ' ' + word : word;
+      if (line && width(next) > b.w + 0.5) { lines.push(line); line = word; } else line = next;
+    });
+    if (line) lines.push(line);
+
+    const maxLines = Math.max(1, Math.floor((b.h + 1) / lh));
+    lines.slice(0, maxLines).forEach((ln, i) => {
+      let x = cs.textAlign === 'center' ? b.x + (b.w - width(ln)) / 2 : b.x;
+      const y = b.y + i * lh + lh / 2;
+      if (!ls) { ctx.fillText(ln, x, y); return; }
+      for (const ch of ln) { ctx.fillText(ch, x, y); x += ctx.measureText(ch).width + ls; }
+    });
+  }
+
+  // Redraws the on-screen flyer onto a ~300dpi Letter canvas, using the preview's layout.
+  async function renderFlyer() {
+    await document.fonts.ready;
+    fitDescription();
+    await Promise.all(Array.from(flyer.querySelectorAll('img[src]')).map(i => i.decode().catch(() => {})));
+
+    const S = 3;
+    const base = flyer.getBoundingClientRect();
+    const k = base.width / 816 || 1;
+    const box = n => {
+      const r = n.getBoundingClientRect();
+      return { x: (r.left - base.left) / k, y: (r.top - base.top) / k, w: r.width / k, h: r.height / k };
+    };
+    const canvas = document.createElement('canvas');
+    canvas.width = 816 * S;
+    canvas.height = 1056 * S;
+    const ctx = canvas.getContext('2d');
+    ctx.scale(S, S);
+    ctx.fillStyle = '#fff';
+    ctx.fillRect(0, 0, 816, 1056);
+
+    const top = flyer.querySelector('.fl-top');
+    const tb = box(top);
+    ctx.fillStyle = getComputedStyle(top).backgroundColor;
+    ctx.fillRect(tb.x, tb.y, tb.w, tb.h);
+
+    flyer.querySelectorAll('.fl-photos img').forEach(im => drawCover(ctx, im, box(im)));
+
+    const hs = flyer.querySelector('.fl-headshot:not(.none)');
+    if (hs && hs.naturalWidth) {
+      const hb = box(hs);
+      const r = hb.w / 2, cx = hb.x + r, cy = hb.y + r;
+      const bw = parseFloat(getComputedStyle(hs).borderTopWidth) || 0;
+      ctx.fillStyle = getComputedStyle(hs).borderTopColor;
+      ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.fill();
+      ctx.save();
+      ctx.beginPath(); ctx.arc(cx, cy, r - bw, 0, Math.PI * 2); ctx.clip();
+      drawCover(ctx, hs, { x: hb.x + bw, y: hb.y + bw, w: hb.w - 2 * bw, h: hb.h - 2 * bw });
+      ctx.restore();
+    }
+
+    const qr = flyer.querySelector('.fl-qr img');
+    const qb = box(qr);
+    ctx.drawImage(qr, qb.x, qb.y, qb.w, qb.h);
+
+    const bottom = flyer.querySelector('.fl-bottom');
+    const bb = box(bottom);
+    ctx.fillStyle = getComputedStyle(bottom).borderTopColor;
+    ctx.fillRect(bb.x, bb.y, bb.w, 1);
+
+    flyer.querySelectorAll('.fl-eyebrow, .fl-when, .fl-address, .fl-city, .fl-about, .fl-desc, .fl-name, .fl-line, .fl-co, .fl-qr div')
+      .forEach(n => drawText(ctx, n, box(n)));
+    return canvas;
+  }
+
+  // One Letter page (612x792pt) filled by a JPEG: the smallest valid PDF, no library needed.
+  function jpegPdf(jpeg, w, h) {
+    const enc = new TextEncoder();
+    const chunks = [];
+    const offsets = [];
+    let len = 0;
+    const add = x => { const b = typeof x === 'string' ? enc.encode(x) : x; chunks.push(b); len += b.length; };
+    const obj = (n, ...body) => { offsets[n] = len; add(n + ' 0 obj\n'); body.forEach(add); add('\nendobj\n'); };
+    const content = 'q 612 0 0 792 0 0 cm /Im0 Do Q';
+
+    add('%PDF-1.4\n');
+    obj(1, '<< /Type /Catalog /Pages 2 0 R >>');
+    obj(2, '<< /Type /Pages /Kids [3 0 R] /Count 1 >>');
+    obj(3, '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /XObject << /Im0 5 0 R >> >> /Contents 4 0 R >>');
+    obj(4, '<< /Length ' + content.length + ' >>\nstream\n' + content + '\nendstream');
+    obj(5, '<< /Type /XObject /Subtype /Image /Width ' + w + ' /Height ' + h +
+      ' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ' + jpeg.length + ' >>\nstream\n', jpeg, '\nendstream');
+    const xref = len;
+    add('xref\n0 6\n0000000000 65535 f \n' + offsets.slice(1).map(o => String(o).padStart(10, '0') + ' 00000 n \n').join(''));
+    add('trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n' + xref + '\n%%EOF\n');
+    return new Blob(chunks, { type: 'application/pdf' });
+  }
+
+  async function buildFlyerPdf() {
+    const canvas = await renderFlyer();
+    const blob = await new Promise((resolve, reject) =>
+      canvas.toBlob(b => (b ? resolve(b) : reject(new Error('render failed'))), 'image/jpeg', 0.9));
+    const jpeg = new Uint8Array(await blob.arrayBuffer());
+    const street = (flyer.querySelector('.fl-address') || {}).textContent || 'flyer';
+    const name = 'Open House - ' + street.replace(/[^\w\s-]/g, '').trim() + '.pdf';
+    return new File([jpegPdf(jpeg, canvas.width, canvas.height)], name, { type: 'application/pdf' });
+  }
+
+  printBtn.addEventListener('click', async () => {
+    if (!flyerPdf) { window.print(); return; }
+    if (navigator.canShare && navigator.canShare({ files: [flyerPdf] })) {
+      try {
+        await navigator.share({ files: [flyerPdf], title: flyerPdf.name });
+        return;
+      } catch (err) {
+        if (err && err.name === 'AbortError') return;
+      }
+    }
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(flyerPdf);
+    a.download = flyerPdf.name;
+    a.target = '_blank';
+    a.click();
+  });
   document.getElementById('another-btn').addEventListener('click', () => {
     result.classList.remove('show');
     form.style.display = '';
@@ -597,6 +809,7 @@
     document.getElementById('photos').value = '';
     photoData = [];
     thumbs.textContent = '';
+    updateDescCount();
     window.scrollTo(0, 0);
   });
 
@@ -663,6 +876,8 @@
         printBtn.style.display = '';
         buildFlyer({
           property_address:    propertyAddress,
+          street,
+          city_line:           [city, [state, zip].filter(Boolean).join(' ')].filter(Boolean).join(', '),
           listing_description: payload.listing_description,
           agent_name:          payload.agent_name,
           agent_phone:         payload.agent_phone,
@@ -676,6 +891,8 @@
         resultMsg.append(el('strong', null, 'Your flyer is ready.'), ' Tap Print flyer below. A copy of the QR code was also emailed to ', el('strong', null, payload.agent_email), '.');
         document.getElementById('flyer-stage').style.display = '';
         fitFlyer();
+        fitDescription();
+        document.fonts.ready.then(fitDescription);
       } else {
         // Workflow replied without a link — the emailed QR still works.
         document.getElementById('flyer-stage').style.display = 'none';
