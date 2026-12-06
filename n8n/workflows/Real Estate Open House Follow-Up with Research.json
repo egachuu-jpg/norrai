@@ -11,7 +11,10 @@
       },
       "type": "n8n-nodes-base.webhook",
       "typeVersion": 2.1,
-      "position": [-1600, 368],
+      "position": [
+        -1600,
+        368
+      ],
       "id": "5aea2812-8c82-4e4b-b0fd-5c7ca7c8f436",
       "name": "Receive Sign-In",
       "webhookId": "open-house-signin-research-001"
@@ -29,7 +32,7 @@
             {
               "id": "token-check-oh-001",
               "leftValue": "={{ $json.headers[\"x-norr-token\"] }}",
-              "rightValue": "=8F68D963-7060-4033-BD04-7593E4B203CB",
+              "rightValue": "=<LEGACY_TOKEN_REDACTED>",
               "operator": {
                 "type": "string",
                 "operation": "startsWith"
@@ -43,7 +46,10 @@
       },
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.3,
-      "position": [-1376, 368],
+      "position": [
+        -1376,
+        368
+      ],
       "id": "44ac7d9b-7232-4e44-9bb4-b0d982eeebb0",
       "name": "Token Check"
     },
@@ -55,7 +61,10 @@
       },
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.5,
-      "position": [-1152, 568],
+      "position": [
+        -1152,
+        568
+      ],
       "id": "lookup-client-oh-followup-001",
       "name": "Lookup Client",
       "credentials": {
@@ -74,7 +83,10 @@
       },
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.5,
-      "position": [-928, 568],
+      "position": [
+        -928,
+        568
+      ],
       "id": "log-triggered-oh-followup-001",
       "name": "Log Triggered",
       "credentials": {
@@ -91,7 +103,10 @@
       },
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
-      "position": [-1152, 368],
+      "position": [
+        -1152,
+        368
+      ],
       "id": "885900cb-201f-4d68-8739-64a848301c37",
       "name": "Prep Wait Time"
     },
@@ -102,7 +117,10 @@
       },
       "type": "n8n-nodes-base.wait",
       "typeVersion": 1.1,
-      "position": [-928, 368],
+      "position": [
+        -928,
+        368
+      ],
       "id": "5f57ec46-1180-4528-837b-6b0cbb05d9a7",
       "name": "Wait Until 9am CT",
       "webhookId": "74b13078-183e-448f-ae98-d920873a4441"
@@ -114,8 +132,14 @@
         "sendHeaders": true,
         "headerParameters": {
           "parameters": [
-            { "name": "x-norr-token", "value": "8F68D963-7060-4033-BD04-7593E4B203CB" },
-            { "name": "Content-Type", "value": "application/json" }
+            {
+              "name": "x-norr-token",
+              "value": "<LEGACY_TOKEN_REDACTED>"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
           ]
         },
         "sendBody": true,
@@ -125,7 +149,10 @@
       },
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.4,
-      "position": [-704, 368],
+      "position": [
+        -704,
+        368
+      ],
       "id": "37818e8d-0525-4899-ba5b-030d4f86c21f",
       "name": "Call Research Agent",
       "continueOnFail": true
@@ -136,7 +163,10 @@
       },
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
-      "position": [-480, 368],
+      "position": [
+        -480,
+        368
+      ],
       "id": "f64a1ba8-0a86-4ca7-92cd-d8075ceefb77",
       "name": "Enrich with Research",
       "continueOnFail": true
@@ -157,7 +187,10 @@
       },
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
-      "position": [-256, 368],
+      "position": [
+        -256,
+        368
+      ],
       "id": "f7da6478-0cfe-44e0-a003-36157ace2d66",
       "name": "Build Prompt"
     },
@@ -170,8 +203,14 @@
         "sendHeaders": true,
         "headerParameters": {
           "parameters": [
-            { "name": "anthropic-version", "value": "2023-06-01" },
-            { "name": "content-type", "value": "application/json" }
+            {
+              "name": "anthropic-version",
+              "value": "2023-06-01"
+            },
+            {
+              "name": "content-type",
+              "value": "application/json"
+            }
           ]
         },
         "sendBody": true,
@@ -181,7 +220,10 @@
       },
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.4,
-      "position": [-32, 368],
+      "position": [
+        -32,
+        368
+      ],
       "id": "ccfa4752-dec8-4b3c-a930-6fd72e815978",
       "name": "Draft Follow-Up (Claude)",
       "credentials": {
@@ -197,7 +239,10 @@
       },
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
-      "position": [192, 368],
+      "position": [
+        192,
+        368
+      ],
       "id": "fa8ac653-95a2-442b-b663-0db86dc8bee9",
       "name": "Extract Message"
     },
@@ -210,7 +255,10 @@
       },
       "type": "n8n-nodes-base.twilio",
       "typeVersion": 1,
-      "position": [416, 272],
+      "position": [
+        416,
+        272
+      ],
       "id": "91f34f91-d06e-4da5-bcd0-9dc3eb4f5aa4",
       "name": "SMS to Attendee",
       "disabled": true
@@ -223,7 +271,10 @@
       },
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.5,
-      "position": [416, 464],
+      "position": [
+        416,
+        464
+      ],
       "id": "check-email-opt-out-oh-001",
       "name": "Check Email Opt-Out",
       "credentials": {
@@ -262,7 +313,10 @@
       },
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.3,
-      "position": [640, 464],
+      "position": [
+        640,
+        464
+      ],
       "id": "email-opted-out-oh-001",
       "name": "Email Opted Out?"
     },
@@ -293,7 +347,10 @@
       },
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.3,
-      "position": [864, 464],
+      "position": [
+        864,
+        464
+      ],
       "id": "f3988263-869c-49f3-a733-7312869a1656",
       "name": "Has Email?"
     },
@@ -306,7 +363,10 @@
         "sendHeaders": true,
         "headerParameters": {
           "parameters": [
-            { "name": "Content-Type", "value": "application/json" }
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
           ]
         },
         "sendBody": true,
@@ -316,7 +376,10 @@
       },
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.4,
-      "position": [1088, 464],
+      "position": [
+        1088,
+        464
+      ],
       "id": "a7e08156-16d1-479d-b2a5-f2b65f5e6963",
       "name": "Email to Attendee",
       "credentials": {
@@ -334,7 +397,10 @@
       },
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.5,
-      "position": [1312, 464],
+      "position": [
+        1312,
+        464
+      ],
       "id": "log-completed-oh-followup-001",
       "name": "Log Completed",
       "credentials": {
@@ -348,55 +414,169 @@
   ],
   "connections": {
     "Receive Sign-In": {
-      "main": [[{ "node": "Token Check", "type": "main", "index": 0 }]]
+      "main": [
+        [
+          {
+            "node": "Token Check",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     },
     "Token Check": {
-      "main": [[
-        { "node": "Prep Wait Time", "type": "main", "index": 0 },
-        { "node": "Lookup Client", "type": "main", "index": 0 }
-      ]]
+      "main": [
+        [
+          {
+            "node": "Prep Wait Time",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Lookup Client",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     },
     "Lookup Client": {
-      "main": [[{ "node": "Log Triggered", "type": "main", "index": 0 }]]
+      "main": [
+        [
+          {
+            "node": "Log Triggered",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     },
     "Prep Wait Time": {
-      "main": [[{ "node": "Wait Until 9am CT", "type": "main", "index": 0 }]]
+      "main": [
+        [
+          {
+            "node": "Wait Until 9am CT",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     },
     "Wait Until 9am CT": {
-      "main": [[{ "node": "Call Research Agent", "type": "main", "index": 0 }]]
+      "main": [
+        [
+          {
+            "node": "Call Research Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     },
     "Call Research Agent": {
-      "main": [[{ "node": "Enrich with Research", "type": "main", "index": 0 }]]
+      "main": [
+        [
+          {
+            "node": "Enrich with Research",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     },
     "Enrich with Research": {
-      "main": [[{ "node": "Build Prompt", "type": "main", "index": 0 }]]
+      "main": [
+        [
+          {
+            "node": "Build Prompt",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     },
     "Build Prompt": {
-      "main": [[{ "node": "Draft Follow-Up (Claude)", "type": "main", "index": 0 }]]
+      "main": [
+        [
+          {
+            "node": "Draft Follow-Up (Claude)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     },
     "Draft Follow-Up (Claude)": {
-      "main": [[{ "node": "Extract Message", "type": "main", "index": 0 }]]
+      "main": [
+        [
+          {
+            "node": "Extract Message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     },
     "Extract Message": {
-      "main": [[
-        { "node": "SMS to Attendee", "type": "main", "index": 0 },
-        { "node": "Check Email Opt-Out", "type": "main", "index": 0 }
-      ]]
+      "main": [
+        [
+          {
+            "node": "SMS to Attendee",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Check Email Opt-Out",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     },
     "Check Email Opt-Out": {
-      "main": [[{ "node": "Email Opted Out?", "type": "main", "index": 0 }]]
+      "main": [
+        [
+          {
+            "node": "Email Opted Out?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     },
     "Email Opted Out?": {
       "main": [
         [],
-        [{ "node": "Has Email?", "type": "main", "index": 0 }]
+        [
+          {
+            "node": "Has Email?",
+            "type": "main",
+            "index": 0
+          }
+        ]
       ]
     },
     "Has Email?": {
-      "main": [[{ "node": "Email to Attendee", "type": "main", "index": 0 }]]
+      "main": [
+        [
+          {
+            "node": "Email to Attendee",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     },
     "Email to Attendee": {
-      "main": [[{ "node": "Log Completed", "type": "main", "index": 0 }]]
+      "main": [
+        [
+          {
+            "node": "Log Completed",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     }
   },
   "settings": {
@@ -404,5 +584,9 @@
     "binaryMode": "separate",
     "errorWorkflow": "Al6gagYmiq1feOWq"
   },
-  "tags": [{ "name": "real estate" }]
+  "tags": [
+    {
+      "name": "real estate"
+    }
+  ]
 }

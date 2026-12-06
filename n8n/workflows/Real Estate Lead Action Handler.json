@@ -10,7 +10,10 @@
       },
       "type": "n8n-nodes-base.webhook",
       "typeVersion": 2.1,
-      "position": [240, 300],
+      "position": [
+        240,
+        300
+      ],
       "id": "ah000001-0001-4000-8000-000000000001",
       "name": "Receive Action Click",
       "webhookId": "lead-action-webhook-001"
@@ -21,7 +24,10 @@
       },
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
-      "position": [440, 300],
+      "position": [
+        440,
+        300
+      ],
       "id": "ah000001-0002-4000-8000-000000000002",
       "name": "Build Token Lookup"
     },
@@ -32,7 +38,10 @@
       },
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.5,
-      "position": [640, 300],
+      "position": [
+        640,
+        300
+      ],
       "id": "ah000001-0003-4000-8000-000000000003",
       "name": "Lookup Token",
       "continueOnFail": true,
@@ -46,13 +55,21 @@
     {
       "parameters": {
         "conditions": {
-          "options": {"caseSensitive": true, "leftValue": "", "typeValidation": "loose", "version": 3},
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 3
+          },
           "conditions": [
             {
               "id": "valid-001",
               "leftValue": "={{ $json.id && !$json.used_at && new Date($json.expires_at) > new Date() ? 'valid' : '' }}",
               "rightValue": "valid",
-              "operator": {"type": "string", "operation": "equals"}
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
             }
           ],
           "combinator": "and"
@@ -62,7 +79,10 @@
       },
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.3,
-      "position": [840, 300],
+      "position": [
+        840,
+        300
+      ],
       "id": "ah000001-0004-4000-8000-000000000004",
       "name": "Token Valid?"
     },
@@ -70,11 +90,16 @@
       "parameters": {
         "respondWith": "html",
         "responseBody": "<!DOCTYPE html><html><body style=\"font-family:Arial,sans-serif;max-width:500px;margin:80px auto;text-align:center;background:#FAFAF7\"><h2 style=\"color:#0A0F1A\">Link expired</h2><p style=\"color:#6A6F78\">This action link has already been used or has expired. Check your email for a fresh set of options.</p></body></html>",
-        "options": {"responseCode": 200}
+        "options": {
+          "responseCode": 200
+        }
       },
       "type": "n8n-nodes-base.respondToWebhook",
       "typeVersion": 1.1,
-      "position": [1040, 420],
+      "position": [
+        1040,
+        420
+      ],
       "id": "ah000001-0005-4000-8000-000000000005",
       "name": "Respond Expired"
     },
@@ -84,20 +109,31 @@
       },
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
-      "position": [1040, 220],
+      "position": [
+        1040,
+        220
+      ],
       "id": "ah000001-0006-4000-8000-000000000006",
       "name": "Route Action"
     },
     {
       "parameters": {
         "conditions": {
-          "options": {"caseSensitive": true, "leftValue": "", "typeValidation": "loose", "version": 3},
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 3
+          },
           "conditions": [
             {
               "id": "is-sms-001",
               "leftValue": "={{ $json.action }}",
               "rightValue": "send_sms",
-              "operator": {"type": "string", "operation": "equals"}
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
             }
           ],
           "combinator": "and"
@@ -107,7 +143,10 @@
       },
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.3,
-      "position": [1240, 220],
+      "position": [
+        1240,
+        220
+      ],
       "id": "ah000001-0007-4000-8000-000000000007",
       "name": "Send SMS?"
     },
@@ -119,7 +158,10 @@
       },
       "type": "n8n-nodes-base.twilio",
       "typeVersion": 1,
-      "position": [1440, 140],
+      "position": [
+        1440,
+        140
+      ],
       "id": "ah000001-0008-4000-8000-000000000008",
       "name": "Send SMS",
       "credentials": {
@@ -136,7 +178,10 @@
       },
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.5,
-      "position": [1640, 140],
+      "position": [
+        1640,
+        140
+      ],
       "id": "ah000001-0009-4000-8000-000000000009",
       "name": "Mark Sent + Update Lead",
       "continueOnFail": true,
@@ -151,24 +196,37 @@
       "parameters": {
         "respondWith": "html",
         "responseBody": "<!DOCTYPE html><html><body style=\"font-family:Arial,sans-serif;max-width:500px;margin:80px auto;text-align:center;background:#FAFAF7\"><h2 style=\"color:#0A0F1A\">Sent!</h2><p style=\"color:#6A6F78\">Your message to <strong>{{ $('Route Action').first().json.lead_name }}</strong> has been sent. You're done here.</p></body></html>",
-        "options": {"responseCode": 200}
+        "options": {
+          "responseCode": 200
+        }
       },
       "type": "n8n-nodes-base.respondToWebhook",
       "typeVersion": 1.1,
-      "position": [1840, 140],
+      "position": [
+        1840,
+        140
+      ],
       "id": "ah000001-0010-4000-8000-000000000010",
       "name": "Respond SMS Sent"
     },
     {
       "parameters": {
         "conditions": {
-          "options": {"caseSensitive": true, "leftValue": "", "typeValidation": "loose", "version": 3},
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 3
+          },
           "conditions": [
             {
               "id": "is-email-001",
               "leftValue": "={{ $json.action }}",
               "rightValue": "send_email",
-              "operator": {"type": "string", "operation": "equals"}
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
             }
           ],
           "combinator": "and"
@@ -178,7 +236,10 @@
       },
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.3,
-      "position": [1440, 300],
+      "position": [
+        1440,
+        300
+      ],
       "id": "ah000001-0011-4000-8000-000000000011",
       "name": "Send Email?"
     },
@@ -186,11 +247,16 @@
       "parameters": {
         "operation": "executeQuery",
         "query": "SELECT sms_opt_out FROM leads WHERE REGEXP_REPLACE(phone, '[^0-9]', '', 'g') = REGEXP_REPLACE('{{ $json.lead_phone }}', '[^0-9]', '', 'g') LIMIT 1",
-        "options": { "alwaysOutputData": true }
+        "options": {
+          "alwaysOutputData": true
+        }
       },
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.5,
-      "position": [1440, 60],
+      "position": [
+        1440,
+        60
+      ],
       "id": "ah-sms-optout-01-4000-8000-000000000001",
       "name": "Check SMS Opt-Out",
       "continueOnFail": true,
@@ -204,15 +270,34 @@
     {
       "parameters": {
         "conditions": {
-          "options": { "caseSensitive": true, "leftValue": "", "typeValidation": "loose", "version": 3 },
-          "conditions": [{ "id": "ah-sms-optout-cond", "leftValue": "={{ ($input.first().json.sms_opt_out || false) }}", "rightValue": true, "operator": { "type": "boolean", "operation": "true" } }],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "ah-sms-optout-cond",
+              "leftValue": "={{ ($input.first().json.sms_opt_out || false) }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true"
+              }
+            }
+          ],
           "combinator": "and"
         },
-        "looseTypeValidation": true, "options": {}
+        "looseTypeValidation": true,
+        "options": {}
       },
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.3,
-      "position": [1640, 60],
+      "position": [
+        1640,
+        60
+      ],
       "id": "ah-sms-optout-02-4000-8000-000000000002",
       "name": "SMS Opted Out?"
     },
@@ -220,11 +305,16 @@
       "parameters": {
         "operation": "executeQuery",
         "query": "SELECT email_opt_out FROM leads WHERE LOWER(email) = LOWER('{{ $json.lead_email }}') LIMIT 1",
-        "options": { "alwaysOutputData": true }
+        "options": {
+          "alwaysOutputData": true
+        }
       },
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.5,
-      "position": [1640, 300],
+      "position": [
+        1640,
+        300
+      ],
       "id": "ah-email-optout-01-4000-8000-000000000001",
       "name": "Check Email Opt-Out",
       "continueOnFail": true,
@@ -238,15 +328,34 @@
     {
       "parameters": {
         "conditions": {
-          "options": { "caseSensitive": true, "leftValue": "", "typeValidation": "loose", "version": 3 },
-          "conditions": [{ "id": "ah-email-optout-cond", "leftValue": "={{ ($input.first().json.email_opt_out || false) }}", "rightValue": true, "operator": { "type": "boolean", "operation": "true" } }],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "ah-email-optout-cond",
+              "leftValue": "={{ ($input.first().json.email_opt_out || false) }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true"
+              }
+            }
+          ],
           "combinator": "and"
         },
-        "looseTypeValidation": true, "options": {}
+        "looseTypeValidation": true,
+        "options": {}
       },
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.3,
-      "position": [1840, 300],
+      "position": [
+        1840,
+        300
+      ],
       "id": "ah-email-optout-02-4000-8000-000000000002",
       "name": "Email Opted Out?"
     },
@@ -262,7 +371,10 @@
       },
       "type": "n8n-nodes-base.sendGrid",
       "typeVersion": 1,
-      "position": [2040, 300],
+      "position": [
+        2040,
+        300
+      ],
       "id": "ah000001-0012-4000-8000-000000000012",
       "name": "Send Email to Lead",
       "credentials": {
@@ -279,7 +391,10 @@
       },
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.5,
-      "position": [1840, 300],
+      "position": [
+        1840,
+        300
+      ],
       "id": "ah000001-0013-4000-8000-000000000013",
       "name": "Mark Email Sent",
       "continueOnFail": true,
@@ -294,11 +409,16 @@
       "parameters": {
         "respondWith": "html",
         "responseBody": "<!DOCTYPE html><html><body style=\"font-family:Arial,sans-serif;max-width:500px;margin:80px auto;text-align:center;background:#FAFAF7\"><h2 style=\"color:#0A0F1A\">Email Sent!</h2><p style=\"color:#6A6F78\">Your email to <strong>{{ $('Route Action').first().json.lead_name }}</strong> has been sent.</p></body></html>",
-        "options": {"responseCode": 200}
+        "options": {
+          "responseCode": 200
+        }
       },
       "type": "n8n-nodes-base.respondToWebhook",
       "typeVersion": 1.1,
-      "position": [2040, 300],
+      "position": [
+        2040,
+        300
+      ],
       "id": "ah000001-0014-4000-8000-000000000014",
       "name": "Respond Email Sent"
     },
@@ -309,7 +429,10 @@
       },
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.5,
-      "position": [1640, 460],
+      "position": [
+        1640,
+        460
+      ],
       "id": "ah000001-0015-4000-8000-000000000015",
       "name": "Bump Next Action Due",
       "continueOnFail": true,
@@ -324,61 +447,226 @@
       "parameters": {
         "respondWith": "html",
         "responseBody": "<!DOCTYPE html><html><body style=\"font-family:Arial,sans-serif;max-width:500px;margin:80px auto;text-align:center;background:#FAFAF7\"><h2 style=\"color:#0A0F1A\">Skipped</h2><p style=\"color:#6A6F78\">Got it. <strong>{{ $('Route Action').first().json.lead_name }}</strong> will reappear in your queue in 3 days.</p></body></html>",
-        "options": {"responseCode": 200}
+        "options": {
+          "responseCode": 200
+        }
       },
       "type": "n8n-nodes-base.respondToWebhook",
       "typeVersion": 1.1,
-      "position": [1840, 460],
+      "position": [
+        1840,
+        460
+      ],
       "id": "ah000001-0016-4000-8000-000000000016",
       "name": "Respond Skipped"
     }
   ],
   "pinData": {},
   "connections": {
-    "Receive Action Click": {"main": [[{"node": "Build Token Lookup", "type": "main", "index": 0}]]},
-    "Build Token Lookup": {"main": [[{"node": "Lookup Token", "type": "main", "index": 0}]]},
-    "Lookup Token": {"main": [[{"node": "Token Valid?", "type": "main", "index": 0}]]},
+    "Receive Action Click": {
+      "main": [
+        [
+          {
+            "node": "Build Token Lookup",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Token Lookup": {
+      "main": [
+        [
+          {
+            "node": "Lookup Token",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Lookup Token": {
+      "main": [
+        [
+          {
+            "node": "Token Valid?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
     "Token Valid?": {
       "main": [
-        [{"node": "Route Action", "type": "main", "index": 0}],
-        [{"node": "Respond Expired", "type": "main", "index": 0}]
+        [
+          {
+            "node": "Route Action",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond Expired",
+            "type": "main",
+            "index": 0
+          }
+        ]
       ]
     },
-    "Route Action": {"main": [[{"node": "Send SMS?", "type": "main", "index": 0}]]},
+    "Route Action": {
+      "main": [
+        [
+          {
+            "node": "Send SMS?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
     "Send SMS?": {
       "main": [
-        [{"node": "Check SMS Opt-Out", "type": "main", "index": 0}],
-        [{"node": "Send Email?", "type": "main", "index": 0}]
+        [
+          {
+            "node": "Check SMS Opt-Out",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send Email?",
+            "type": "main",
+            "index": 0
+          }
+        ]
       ]
     },
-    "Check SMS Opt-Out": {"main": [[{"node": "SMS Opted Out?", "type": "main", "index": 0}]]},
+    "Check SMS Opt-Out": {
+      "main": [
+        [
+          {
+            "node": "SMS Opted Out?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
     "SMS Opted Out?": {
       "main": [
         [],
-        [{"node": "Send SMS", "type": "main", "index": 0}]
+        [
+          {
+            "node": "Send SMS",
+            "type": "main",
+            "index": 0
+          }
+        ]
       ]
     },
-    "Send SMS": {"main": [[{"node": "Mark Sent + Update Lead", "type": "main", "index": 0}]]},
-    "Mark Sent + Update Lead": {"main": [[{"node": "Respond SMS Sent", "type": "main", "index": 0}]]},
+    "Send SMS": {
+      "main": [
+        [
+          {
+            "node": "Mark Sent + Update Lead",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mark Sent + Update Lead": {
+      "main": [
+        [
+          {
+            "node": "Respond SMS Sent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
     "Send Email?": {
       "main": [
-        [{"node": "Check Email Opt-Out", "type": "main", "index": 0}],
-        [{"node": "Bump Next Action Due", "type": "main", "index": 0}]
+        [
+          {
+            "node": "Check Email Opt-Out",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Bump Next Action Due",
+            "type": "main",
+            "index": 0
+          }
+        ]
       ]
     },
-    "Check Email Opt-Out": {"main": [[{"node": "Email Opted Out?", "type": "main", "index": 0}]]},
+    "Check Email Opt-Out": {
+      "main": [
+        [
+          {
+            "node": "Email Opted Out?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
     "Email Opted Out?": {
       "main": [
         [],
-        [{"node": "Send Email to Lead", "type": "main", "index": 0}]
+        [
+          {
+            "node": "Send Email to Lead",
+            "type": "main",
+            "index": 0
+          }
+        ]
       ]
     },
-    "Send Email to Lead": {"main": [[{"node": "Mark Email Sent", "type": "main", "index": 0}]]},
-    "Mark Email Sent": {"main": [[{"node": "Respond Email Sent", "type": "main", "index": 0}]]},
-    "Bump Next Action Due": {"main": [[{"node": "Respond Skipped", "type": "main", "index": 0}]]}
+    "Send Email to Lead": {
+      "main": [
+        [
+          {
+            "node": "Mark Email Sent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mark Email Sent": {
+      "main": [
+        [
+          {
+            "node": "Respond Email Sent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Bump Next Action Due": {
+      "main": [
+        [
+          {
+            "node": "Respond Skipped",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
   },
   "active": false,
-  "settings": {"executionOrder": "v1"},
+  "settings": {
+    "executionOrder": "v1"
+  },
   "versionId": "lead-action-handler-v1-001",
   "meta": {
     "templateCredsSetupCompleted": false,
