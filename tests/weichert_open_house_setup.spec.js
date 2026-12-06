@@ -28,7 +28,22 @@ function mockWebhookJson(page, { status = 200, body = { ok: true, signin_url: SI
 }
 
 function mockQr(page) {
-  return page.route('https://api.qrserver.com/**', route => route.fulfill({ status: 200, body: PNG, contentType: 'image/png' }));
+  // The real QR API sends ACAO: * — the flyer loads the QR with crossOrigin so the PDF canvas can draw it.
+  return page.route('https://api.qrserver.com/**', route => route.fulfill({
+    status: 200, body: PNG, contentType: 'image/png', headers: { 'Access-Control-Allow-Origin': '*' },
+  }));
+}
+
+// A tall portrait photo, like a phone camera shot (the 1x1 PNG can't reproduce grid overflow).
+async function tallPhoto(page) {
+  const b64 = await page.evaluate(() => {
+    const c = document.createElement('canvas');
+    c.width = 600; c.height = 2400;
+    const ctx = c.getContext('2d');
+    ctx.fillStyle = '#7FA9B8'; ctx.fillRect(0, 0, 600, 2400);
+    return c.toDataURL('image/png').split(',')[1];
+  });
+  return Buffer.from(b64, 'base64');
 }
 
 async function submit(page) {
@@ -69,6 +84,31 @@ test.describe('Validation', () => {
       await expect(page.locator('#result.show')).not.toBeVisible();
     });
   }
+
+  test('description counter shows how much fits on the flyer, tighter with photos', async ({ page }) => {
+    await page.goto(FORM_URL);
+    const count = page.locator('#desc-count');
+    await expect(count).toContainText('0 / 1100');
+    await page.fill('#listing_description', 'x'.repeat(400));
+    await expect(count).toContainText('400 / 1100');
+    await expect(count).not.toHaveClass(/over/);
+
+    await page.setInputFiles('#photos', [{ name: 'a.png', mimeType: 'image/png', buffer: PNG }]);
+    await expect(count).toContainText('400 / 330');
+    await expect(count).toHaveClass(/over/);
+    await expect(count).toContainText('follow-ups still use all of it');
+  });
+
+  test('a long description is still allowed (full text feeds the follow-ups)', async ({ page }) => {
+    await mockWebhookJson(page);
+    await mockQr(page);
+    await page.goto(FORM_URL);
+    await fillRequired(page);
+    const long = 'Lovely home with room to grow. '.repeat(60).trim();
+    await page.fill('#listing_description', long);
+    const req = await submit(page);
+    expect(JSON.parse(req.postData()).listing_description).toBe(long);
+  });
 
   test('rejects invalid agent email format', async ({ page }) => {
     await mockWebhookJson(page);
@@ -146,7 +186,8 @@ test.describe('Flyer', () => {
     await submit(page);
 
     const flyer = page.locator('#flyer');
-    await expect(flyer).toContainText('123 Maple St, Faribault, MN');
+    await expect(flyer.locator('.fl-address')).toHaveText('123 Maple St');
+    await expect(flyer.locator('.fl-city')).toHaveText('Faribault, MN');
     await expect(flyer).toContainText('Jane Smith');
     await expect(flyer).toContainText('5071234567');
     await expect(flyer).toContainText('Sat, Nov 22 · 1–3 PM');
@@ -227,6 +268,62 @@ test.describe('Flyer', () => {
     await submit(page);
     const len = (await page.locator('.fl-desc').innerText()).length;
     expect(len).toBeLessThan(1200);
+  });
+
+  test('city line reads "City, ST ZIP"', async ({ page }) => {
+    await mockWebhookJson(page);
+    await mockQr(page);
+    await page.goto(FORM_URL);
+    await fillRequired(page);
+    await page.fill('#zip', '55021');
+    await submit(page);
+    await expect(page.locator('.fl-city')).toHaveText('Faribault, MN 55021');
+  });
+
+  test('a long street address shrinks to stay on one line', async ({ page }) => {
+    await mockWebhookJson(page);
+    await mockQr(page);
+    await page.goto(FORM_URL);
+    await fillRequired(page);
+    await page.fill('#street_address', '20450 Prairie Creek Boulevard North');
+    await submit(page);
+    const addr = page.locator('.fl-address');
+    await expect(addr).toHaveText('20450 Prairie Creek Boulevard North');
+    await expect.poll(() => addr.evaluate(a => a.scrollWidth <= a.clientWidth + 1)).toBe(true);
+    expect(await addr.evaluate(a => parseFloat(getComputedStyle(a).fontSize))).toBeLessThan(46);
+  });
+
+  test('tall portrait photos stay inside the photo block and never cover the description', async ({ page }) => {
+    await mockWebhookJson(page);
+    await mockQr(page);
+    await page.goto(FORM_URL);
+    await fillRequired(page);
+    const tall = await tallPhoto(page);
+    await page.setInputFiles('#photos', [0, 1, 2].map(i => ({ name: `t${i}.png`, mimeType: 'image/png', buffer: tall })));
+    await expect(page.locator('#photo-thumbs img')).toHaveCount(3);
+    await submit(page);
+    await expect(page.locator('.fl-photos img')).toHaveCount(3);
+
+    const block = await page.locator('.fl-photos').boundingBox();
+    for (const im of await page.locator('.fl-photos img').all()) {
+      const b = await im.boundingBox();
+      expect(b.y + b.height).toBeLessThanOrEqual(block.y + block.height + 1);
+    }
+    const desc = await page.locator('.fl-desc').boundingBox();
+    expect(desc.y).toBeGreaterThanOrEqual(block.y + block.height);
+  });
+
+  test('description is trimmed to fit its box, not cut off mid-line', async ({ page }) => {
+    await mockWebhookJson(page);
+    await mockQr(page);
+    await page.goto(FORM_URL);
+    await fillRequired(page);
+    await page.fill('#listing_description', 'Spacious rambler close to trails with a fenced yard and room to grow. '.repeat(20));
+    await page.setInputFiles('#photos', [{ name: 'a.png', mimeType: 'image/png', buffer: PNG }]);
+    await expect(page.locator('#photo-thumbs img')).toHaveCount(1);
+    await submit(page);
+    await expect(page.locator('.fl-desc')).toBeVisible();
+    await expect.poll(() => page.locator('.fl-desc').evaluate(d => d.scrollHeight <= d.clientHeight + 1)).toBe(true);
   });
 
   test('print view shows only the flyer', async ({ page }) => {
@@ -339,6 +436,33 @@ test.describe('Returning agent and home screen', () => {
 
   test.describe('on a phone', () => {
     test.use({ userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148 Safari/604.1' });
+
+    test('Print flyer shares a Letter PDF instead of calling window.print()', async ({ page }) => {
+      await page.addInitScript(() => {
+        window.__printed = false;
+        window.print = () => { window.__printed = true; };
+        navigator.canShare = () => true;
+        navigator.share = async (data) => {
+          const f = data.files[0];
+          const head = new TextDecoder().decode(new Uint8Array(await f.slice(0, 8).arrayBuffer()));
+          window.__shared = { name: f.name, type: f.type, size: f.size, head };
+        };
+      });
+      await mockWebhookJson(page);
+      await mockQr(page);
+      await page.goto(FORM_URL);
+      await fillRequired(page);
+      await submit(page);
+      await expect(page.locator('#print-btn')).toBeEnabled();
+      await page.click('#print-btn');
+      await expect.poll(() => page.evaluate(() => window.__shared)).toBeTruthy();
+      const shared = await page.evaluate(() => window.__shared);
+      expect(shared.type).toBe('application/pdf');
+      expect(shared.name).toBe('Open House - 123 Maple St.pdf');
+      expect(shared.head).toBe('%PDF-1.4');
+      expect(shared.size).toBeGreaterThan(10000);
+      expect(await page.evaluate(() => window.__printed)).toBe(false);
+    });
 
     test('shows the add-to-home-screen tip and remembers dismissal', async ({ page }) => {
       await page.goto(FORM_URL);
