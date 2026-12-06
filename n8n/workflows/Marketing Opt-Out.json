@@ -53,7 +53,7 @@
         "operation": "executeQuery",
         "query": "=SELECT encode(hmac($1, '<LEGACY_TOKEN_REDACTED>', 'sha256'), 'hex') AS expected_token",
         "options": {
-          "queryReplacement": "={{ [ String($('Prep').first().json.lead_id ?? '') ] }}"
+          "queryReplacement": "={{ [ String(($('Prep').first().json.lead_id) ?? '') ] }}"
         }
       },
       "credentials": {
@@ -146,7 +146,7 @@
         "operation": "executeQuery",
         "query": "=INSERT INTO workflow_events (client_id, workflow_name, event_type, payload) VALUES ('e2f9934c-4d28-4bb4-ac90-4284c1123517'::uuid, 'marketing_opt_out', 'triggered', json_build_object('execution_id', '{{ $execution.id }}', 'lead_id', $1::text)::jsonb)",
         "options": {
-          "queryReplacement": "={{ [ String($('Prep').first().json.lead_id ?? '') ] }}"
+          "queryReplacement": "={{ [ String(($('Prep').first().json.lead_id) ?? '') ] }}"
         }
       },
       "credentials": {
@@ -170,7 +170,7 @@
         "operation": "executeQuery",
         "query": "=SELECT l.id, l.lead_name, l.communication_opted_out FROM (SELECT $1::uuid AS qid) q LEFT JOIN leads l ON l.id = q.qid",
         "options": {
-          "queryReplacement": "={{ [ String($('Prep').first().json.lead_id ?? '') ] }}"
+          "queryReplacement": "={{ [ String(($('Prep').first().json.lead_id) ?? '') ] }}"
         }
       },
       "credentials": {
@@ -314,7 +314,7 @@
         "operation": "executeQuery",
         "query": "=UPDATE leads SET communication_opted_out = true, opted_out_at = now() WHERE id = $1",
         "options": {
-          "queryReplacement": "={{ [ String($('Lookup Lead').first().json.id ?? '') ] }}"
+          "queryReplacement": "={{ [ String(($('Lookup Lead').first().json.id) ?? '') ] }}"
         }
       },
       "credentials": {
@@ -376,7 +376,7 @@
         "operation": "executeQuery",
         "query": "=INSERT INTO workflow_events (client_id, workflow_name, event_type, payload) VALUES ('e2f9934c-4d28-4bb4-ac90-4284c1123517'::uuid, 'marketing_opt_out', 'completed', json_build_object('lead_id', $1::text)::jsonb)",
         "options": {
-          "queryReplacement": "={{ [ String($('Prep Success').first().json.lead_id ?? '') ] }}"
+          "queryReplacement": "={{ [ String(($('Prep Success').first().json.lead_id) ?? '') ] }}"
         }
       },
       "credentials": {
@@ -400,7 +400,7 @@
         "operation": "executeQuery",
         "query": "=INSERT INTO workflow_events (client_id, workflow_name, event_type, payload) VALUES ('e2f9934c-4d28-4bb4-ac90-4284c1123517'::uuid, 'marketing_opt_out', 'completed', json_build_object('execution_id', '{{ $execution.id }}', 'lead_id', $1::text, 'already_opted_out', true)::jsonb)",
         "options": {
-          "queryReplacement": "={{ [ String($('Lookup Lead').first().json.id ?? '') ] }}"
+          "queryReplacement": "={{ [ String(($('Lookup Lead').first().json.id) ?? '') ] }}"
         }
       },
       "credentials": {

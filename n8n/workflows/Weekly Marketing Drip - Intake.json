@@ -109,7 +109,7 @@
         200
       ],
       "parameters": {
-        "jsCode": "const root = $('Receive Intake').first().json;\nconst body = root.body || root;\nconst str = (v, max) => (v == null || String(v).trim() === '') ? null : String(v).trim().slice(0, max);\nconst httpsUrl = (v) => { const s = str(v, 500); return s && /^https:\\/\\//i.test(s) ? s : null; };\nconst seen = new Set();\nconst listings = (Array.isArray(body.listings) ? body.listings : [])\n  .filter(l => l && /^\\d{4,12}$/.test(String(l.mls_id || '').trim()))\n  .map(l => ({\n    mls_id: String(l.mls_id).trim(),\n    address: str(l.address, 200),\n    price: str(l.price, 40),\n    beds: str(l.beds, 10),\n    baths: str(l.baths, 10),\n    sqft: str(l.sqft, 20),\n    url: httpsUrl(l.url),\n    photo_thumb_url: httpsUrl(l.photo_thumb_url),\n  }))\n  .filter(l => l.url && !seen.has(l.mls_id) && seen.add(l.mls_id)) // drip de-dupes on mls_id and needs a link\n  .slice(0, 20);\nconst valid = listings.length > 0;\nconst listings_json = JSON.stringify(listings).replace(/'/g, \"''\");\nreturn [{ json: { valid, count: listings.length, listings, listings_json } }];"
+        "jsCode": "const root = $('Receive Intake').first().json;\nconst body = root.body || root;\nconst str = (v, max) => (v == null || String(v).trim() === '') ? null : String(v).trim().slice(0, max);\nconst httpsUrl = (v) => { const s = str(v, 500); return s && /^https:\\/\\//i.test(s) ? s : null; };\nconst seen = new Set();\nconst listings = (Array.isArray(body.listings) ? body.listings : [])\n  .filter(l => l && /^\\d{4,12}$/.test(String(l.mls_id || '').trim()))\n  .map(l => ({\n    mls_id: String(l.mls_id).trim(),\n    address: str(l.address, 200),\n    price: str(l.price, 40),\n    beds: str(l.beds, 10),\n    baths: str(l.baths, 10),\n    sqft: str(l.sqft, 20),\n    url: httpsUrl(l.url),\n    photo_thumb_url: httpsUrl(l.photo_thumb_url),\n  }))\n  .filter(l => l.url && !seen.has(l.mls_id) && seen.add(l.mls_id)) // drip de-dupes on mls_id and needs a link\n  .slice(0, 20);\nconst valid = listings.length > 0;\n// Insert Queue passes this as a query parameter, so no quote escaping here.\nconst listings_json = JSON.stringify(listings);\nreturn [{ json: { valid, count: listings.length, listings, listings_json } }];"
       }
     },
     {
@@ -178,7 +178,7 @@
         "operation": "executeQuery",
         "query": "=WITH superseded AS (UPDATE listing_queue SET status = 'cancelled' WHERE status = 'pending' RETURNING id) INSERT INTO listing_queue (listings, status) VALUES ($1::jsonb, 'pending') RETURNING id, (SELECT COUNT(*) FROM superseded) AS superseded",
         "options": {
-          "queryReplacement": "={{ [ String($('Validate').first().json.listings_json.replace(/''/g, \"'\") ?? '') ] }}"
+          "queryReplacement": "={{ [ String(($('Validate').first().json.listings_json) ?? '') ] }}"
         }
       },
       "credentials": {
@@ -219,7 +219,7 @@
         "operation": "executeQuery",
         "query": "=INSERT INTO workflow_events (client_id, workflow_name, event_type, payload) VALUES ('e2f9934c-4d28-4bb4-ac90-4284c1123517'::uuid, 'weekly_marketing_drip_intake', 'completed', json_build_object('execution_id', '{{ $execution.id }}', 'queue_id', $1::text, 'count', $2::numeric)::jsonb)",
         "options": {
-          "queryReplacement": "={{ [ String($('Insert Queue').first().json.id ?? ''), $('Validate').first().json.count ] }}"
+          "queryReplacement": "={{ [ String(($('Insert Queue').first().json.id) ?? ''), $('Validate').first().json.count ] }}"
         }
       },
       "credentials": {

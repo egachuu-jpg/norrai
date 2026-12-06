@@ -325,7 +325,7 @@
         "operation": "executeQuery",
         "query": "INSERT INTO workflow_events (client_id, workflow_name, event_type, payload)\nVALUES (\n  $1,\n  'lead_cleanser',\n  'triggered',\n  json_build_object('execution_id', '{{ $execution.id }}')::jsonb\n)",
         "options": {
-          "queryReplacement": "={{ [ String($json.id ?? '') ] }}"
+          "queryReplacement": "={{ [ String(($json.id) ?? '') ] }}"
         }
       },
       "credentials": {
@@ -349,7 +349,7 @@
         "operation": "executeQuery",
         "query": "INSERT INTO workflow_events (client_id, workflow_name, event_type, payload)\nVALUES (\n  COALESCE(NULLIF(NULLIF($1, ''), 'null'), 'e2f9934c-4d28-4bb4-ac90-4284c1123517')::uuid,\n  'lead_cleanser',\n  'completed',\n  json_build_object('execution_id', '{{ $execution.id }}')::jsonb\n)",
         "options": {
-          "queryReplacement": "={{ [ String($(\"Resolve Token\").first().json.id ?? '') ] }}"
+          "queryReplacement": "={{ [ String(($(\"Resolve Token\").first().json.id) ?? '') ] }}"
         }
       },
       "credentials": {
@@ -373,7 +373,7 @@
         "operation": "executeQuery",
         "query": "INSERT INTO workflow_events (client_id, workflow_name, event_type, payload)\nVALUES (\n  COALESCE(NULLIF(NULLIF($1, ''), 'null'), 'e2f9934c-4d28-4bb4-ac90-4284c1123517')::uuid,\n  'lead_cleanser',\n  'completed',\n  json_build_object('execution_id', '{{ $execution.id }}', 'result', 'duplicate_updated')::jsonb\n)",
         "options": {
-          "queryReplacement": "={{ [ String($(\"Resolve Token\").first().json.id ?? '') ] }}"
+          "queryReplacement": "={{ [ String(($(\"Resolve Token\").first().json.id) ?? '') ] }}"
         }
       },
       "credentials": {

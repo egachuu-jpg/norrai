@@ -64,7 +64,7 @@
         "operation": "executeQuery",
         "query": "INSERT INTO workflow_events (client_id, workflow_name, event_type, payload) VALUES ($1, 'property_boost_parser', 'triggered', json_build_object('execution_id', '{{ $execution.id }}', 'agent_email', $2::text)::jsonb)",
         "options": {
-          "queryReplacement": "={{ [ String($('Receive HTML Email').first().json.body.client_id ?? ''), String($('Receive HTML Email').first().json.body.agent_email ?? '') ] }}"
+          "queryReplacement": "={{ [ String(($('Receive HTML Email').first().json.body.client_id) ?? ''), String(($('Receive HTML Email').first().json.body.agent_email) ?? '') ] }}"
         }
       },
       "id": "pbp00001-0004-4000-8000-000000000004",
@@ -227,7 +227,7 @@
         "operation": "executeQuery",
         "query": "INSERT INTO workflow_events (client_id, workflow_name, event_type, payload) VALUES ($1, 'property_boost_parser', 'skipped', json_build_object('execution_id', '{{ $execution.id }}', 'reason', 'duplicate', 'email', $2::text)::jsonb)",
         "options": {
-          "queryReplacement": "={{ [ String($('Receive HTML Email').first().json.body.client_id ?? ''), String($('Build Dedupe Query').first().json.email.replace(/''/g, \"'\") ?? '') ] }}"
+          "queryReplacement": "={{ [ String(($('Receive HTML Email').first().json.body.client_id) ?? ''), String(($('Build Dedupe Query').first().json.email) ?? '') ] }}"
         }
       },
       "id": "pbp00001-0011-4000-8000-000000000011",
@@ -330,7 +330,7 @@
         "operation": "executeQuery",
         "query": "INSERT INTO workflow_events (client_id, workflow_name, event_type, payload) VALUES ($1, 'property_boost_parser', 'completed', json_build_object('execution_id', '{{ $execution.id }}')::jsonb)",
         "options": {
-          "queryReplacement": "={{ [ String($('Receive HTML Email').first().json.body.client_id ?? '') ] }}"
+          "queryReplacement": "={{ [ String(($('Receive HTML Email').first().json.body.client_id) ?? '') ] }}"
         }
       },
       "id": "pbp00001-0016-4000-8000-000000000016",

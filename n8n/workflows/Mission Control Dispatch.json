@@ -64,7 +64,7 @@
         "operation": "executeQuery",
         "query": "SELECT t.*, s.title as story_title, s.description as story_description\nFROM tasks t\nLEFT JOIN stories s ON s.id = t.story_id\nWHERE t.id = $1",
         "options": {
-          "queryReplacement": "={{ [ String($json.body.task_id ?? '') ] }}"
+          "queryReplacement": "={{ [ String(($json.body.task_id) ?? '') ] }}"
         }
       },
       "type": "n8n-nodes-base.postgres",

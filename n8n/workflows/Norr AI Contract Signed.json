@@ -76,7 +76,7 @@
         "operation": "executeQuery",
         "query": "WITH existing AS (\n  SELECT id FROM clients\n  WHERE primary_contact_email = $1\n  LIMIT 1\n),\ninserted AS (\n  INSERT INTO clients (business_name, vertical, tier, status, primary_contact_name, primary_contact_email)\n  SELECT $2, 'tbd', 'starter', 'active', $3, $1\n  WHERE NOT EXISTS (SELECT 1 FROM existing)\n  RETURNING id\n)\nSELECT COALESCE((SELECT id FROM existing), (SELECT id FROM inserted)) AS client_id",
         "options": {
-          "queryReplacement": "={{ [ String($json.contact_email ?? ''), String($json.business_name ?? ''), String($json.contact_name ?? '') ] }}"
+          "queryReplacement": "={{ [ String(($json.contact_email) ?? ''), String(($json.business_name) ?? ''), String(($json.contact_name) ?? '') ] }}"
         }
       },
       "id": "4e1ba1b4-8c2c-43c3-807a-f3314d696057",
@@ -100,7 +100,7 @@
         "operation": "executeQuery",
         "query": "INSERT INTO workflow_events (client_id, workflow_name, event_type, payload)\nVALUES (\n  $1::uuid,\n  'contract_signed',\n  'triggered',\n  json_build_object('execution_id', '{{ $execution.id }}')\n)",
         "options": {
-          "queryReplacement": "={{ [ String($('Upsert Client').first().json.client_id ?? '') ] }}"
+          "queryReplacement": "={{ [ String(($('Upsert Client').first().json.client_id) ?? '') ] }}"
         }
       },
       "id": "28dc18a2-e002-4240-944f-0e9a60a5c9db",
@@ -148,7 +148,7 @@
         "operation": "executeQuery",
         "query": "INSERT INTO workflow_events (client_id, workflow_name, event_type, payload)\nVALUES (\n  $1::uuid,\n  'contract_signed',\n  'completed',\n  json_build_object('execution_id', '{{ $execution.id }}')\n)",
         "options": {
-          "queryReplacement": "={{ [ String($('Upsert Client').first().json.client_id ?? '') ] }}"
+          "queryReplacement": "={{ [ String(($('Upsert Client').first().json.client_id) ?? '') ] }}"
         }
       },
       "id": "4820ee9e-71b4-4e69-a6cd-2190bfce49ed",

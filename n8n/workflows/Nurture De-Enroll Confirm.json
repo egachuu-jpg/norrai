@@ -88,7 +88,7 @@
         "operation": "executeQuery",
         "query": "INSERT INTO workflow_events (client_id, workflow_name, event_type, payload) VALUES ('e2f9934c-4d28-4bb4-ac90-4284c1123517'::uuid, 'nurture_deenroll_confirm', 'triggered', json_build_object('execution_id', '{{ $execution.id }}', 'lead_id', $1::text)::jsonb)",
         "options": {
-          "queryReplacement": "={{ [ String($json.query.lead_id ?? '') ] }}"
+          "queryReplacement": "={{ [ String(($json.query.lead_id) ?? '') ] }}"
         }
       },
       "type": "n8n-nodes-base.postgres",
@@ -267,7 +267,7 @@
         "operation": "executeQuery",
         "query": "UPDATE leads SET status = 'unenrolled', updated_at = now() WHERE id = $1",
         "options": {
-          "queryReplacement": "={{ [ String($json.id ?? '') ] }}"
+          "queryReplacement": "={{ [ String(($json.id) ?? '') ] }}"
         }
       },
       "type": "n8n-nodes-base.postgres",
@@ -330,7 +330,7 @@
         "operation": "executeQuery",
         "query": "INSERT INTO workflow_events (client_id, workflow_name, event_type, payload) VALUES ($1::uuid, 'nurture_deenroll_confirm', 'completed', json_build_object('lead_id', $2::text)::jsonb)",
         "options": {
-          "queryReplacement": "={{ [ String($json.client_id ?? ''), String($json.lead_id ?? '') ] }}"
+          "queryReplacement": "={{ [ String(($json.client_id) ?? ''), String(($json.lead_id) ?? '') ] }}"
         }
       },
       "type": "n8n-nodes-base.postgres",

@@ -90,7 +90,7 @@
         "operation": "executeQuery",
         "query": "UPDATE tasks SET\n  status      = COALESCE(NULLIF(NULLIF($1, ''), 'undefined'), status),\n  priority    = COALESCE(NULLIF(NULLIF($2, ''), 'undefined'), priority),\n  description = COALESCE(NULLIF(NULLIF($3, ''), 'undefined'), description),\n  context     = COALESCE(NULLIF(NULLIF($4, ''), 'undefined'), context),\n  output      = COALESCE(NULLIF(NULLIF($5, ''), 'undefined'), output),\n  assigned_to = COALESCE(NULLIF(NULLIF($6, ''), 'undefined'), assigned_to),\n  updated_at  = now()\nWHERE id = $7",
         "options": {
-          "queryReplacement": "={{ [ String($json.body.status ?? ''), String($json.body.priority ?? ''), String($json.body.description ?? ''), String($json.body.context ?? ''), String($json.body.output ?? ''), String($json.body.assigned_to ?? ''), String($json.body.task_id ?? '') ] }}"
+          "queryReplacement": "={{ [ String(($json.body.status) ?? ''), String(($json.body.priority) ?? ''), String(($json.body.description) ?? ''), String(($json.body.context) ?? ''), String(($json.body.output) ?? ''), String(($json.body.assigned_to) ?? ''), String(($json.body.task_id) ?? '') ] }}"
         }
       },
       "type": "n8n-nodes-base.postgres",
@@ -113,7 +113,7 @@
         "operation": "executeQuery",
         "query": "INSERT INTO tasks (title, category, priority, status, description, context, story_id)\nVALUES (\n  $1,\n  $2,\n  COALESCE(NULLIF(NULLIF($3, ''), 'undefined'), 'medium'),\n  COALESCE(NULLIF(NULLIF($4, ''), 'undefined'), 'backlog'),\n  NULLIF(NULLIF($5, ''), 'undefined'),\n  NULLIF(NULLIF($6, ''), 'undefined'),\n  NULLIF(NULLIF($7, ''), 'undefined')::uuid\n)\nRETURNING *",
         "options": {
-          "queryReplacement": "={{ [ String($json.body.title ?? ''), String($json.body.category ?? ''), String($json.body.priority ?? ''), String($json.body.status ?? ''), String($json.body.description ?? ''), String($json.body.context ?? ''), String($json.body.story_id ?? '') ] }}"
+          "queryReplacement": "={{ [ String(($json.body.title) ?? ''), String(($json.body.category) ?? ''), String(($json.body.priority) ?? ''), String(($json.body.status) ?? ''), String(($json.body.description) ?? ''), String(($json.body.context) ?? ''), String(($json.body.story_id) ?? '') ] }}"
         }
       },
       "type": "n8n-nodes-base.postgres",
@@ -136,7 +136,7 @@
         "operation": "executeQuery",
         "query": "INSERT INTO stories (title, description, outcome, priority)\nVALUES (\n  $1,\n  NULLIF(NULLIF($2, ''), 'undefined'),\n  NULLIF(NULLIF($3, ''), 'undefined'),\n  COALESCE(NULLIF(NULLIF($4, ''), 'undefined'), 'medium')\n)\nRETURNING *",
         "options": {
-          "queryReplacement": "={{ [ String($json.body.title ?? ''), String($json.body.description ?? ''), String($json.body.outcome ?? ''), String($json.body.priority ?? '') ] }}"
+          "queryReplacement": "={{ [ String(($json.body.title) ?? ''), String(($json.body.description) ?? ''), String(($json.body.outcome) ?? ''), String(($json.body.priority) ?? '') ] }}"
         }
       },
       "type": "n8n-nodes-base.postgres",

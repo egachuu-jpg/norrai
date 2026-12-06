@@ -63,7 +63,7 @@
         "operation": "executeQuery",
         "query": "SELECT id FROM clients WHERE primary_contact_email = $1 LIMIT 1",
         "options": {
-          "queryReplacement": "={{ [ String($json.body.agent_email ?? '') ] }}"
+          "queryReplacement": "={{ [ String(($json.body.agent_email) ?? '') ] }}"
         }
       },
       "type": "n8n-nodes-base.postgres",
@@ -88,7 +88,7 @@
         "operation": "executeQuery",
         "query": "INSERT INTO workflow_events (client_id, workflow_name, event_type, payload)\nVALUES (\n  $1,\n  'open_house_follow_up_weichert',\n  'triggered',\n  json_build_object('agent_email', $2::text  )::jsonb\n)",
         "options": {
-          "queryReplacement": "={{ [ String($json.id || \"e2f9934c-4d28-4bb4-ac90-4284c1123517\" ?? ''), String($('Receive Sign-In').first().json.body.agent_email ?? '') ] }}"
+          "queryReplacement": "={{ [ String(($json.id || \"e2f9934c-4d28-4bb4-ac90-4284c1123517\") ?? ''), String(($('Receive Sign-In').first().json.body.agent_email) ?? '') ] }}"
         }
       },
       "type": "n8n-nodes-base.postgres",
@@ -160,7 +160,7 @@
         "operation": "executeQuery",
         "query": "SELECT id FROM leads\nWHERE email = NULLIF(trim($1), '')\n  AND client_id = (SELECT id FROM clients WHERE primary_contact_email = $2 LIMIT 1)\nLIMIT 1",
         "options": {
-          "queryReplacement": "={{ [ String($json.email ?? ''), String($json.agent_email ?? '') ] }}"
+          "queryReplacement": "={{ [ String(($json.email) ?? ''), String(($json.agent_email) ?? '') ] }}"
         }
       },
       "type": "n8n-nodes-base.postgres",
@@ -332,7 +332,7 @@
         "operation": "executeQuery",
         "query": "SELECT email_opt_out FROM leads WHERE LOWER(email) = LOWER($1) LIMIT 1",
         "options": {
-          "queryReplacement": "={{ [ String($json.email ?? '') ] }}"
+          "queryReplacement": "={{ [ String(($json.email) ?? '') ] }}"
         }
       },
       "type": "n8n-nodes-base.postgres",
@@ -461,7 +461,7 @@
         "operation": "executeQuery",
         "query": "INSERT INTO workflow_events (client_id, workflow_name, event_type, payload)\nVALUES (\n  (SELECT id FROM clients WHERE primary_contact_email = $1 LIMIT 1),\n  'open_house_follow_up_weichert',\n  'completed',\n  json_build_object('attendee_email', $2::text  )::jsonb\n)",
         "options": {
-          "queryReplacement": "={{ [ String($('Prep Wait Time').first().json.agent_email ?? ''), String($('Extract Message').first().json.email ?? '') ] }}"
+          "queryReplacement": "={{ [ String(($('Prep Wait Time').first().json.agent_email) ?? ''), String(($('Extract Message').first().json.email) ?? '') ] }}"
         }
       },
       "type": "n8n-nodes-base.postgres",
@@ -534,7 +534,7 @@
         "operation": "executeQuery",
         "query": "INSERT INTO workflow_events (client_id, workflow_name, event_type, payload)\nVALUES (\n  (SELECT id FROM clients WHERE primary_contact_email = $1 LIMIT 1),\n  'open_house_follow_up_weichert',\n  'completed',\n  json_build_object('path', 'represented_buyer', 'attendee_email', $2::text)::jsonb\n)",
         "options": {
-          "queryReplacement": "={{ [ String($('Prep Wait Time').first().json.agent_email ?? ''), String($('Prep Wait Time').first().json.email ?? '') ] }}"
+          "queryReplacement": "={{ [ String(($('Prep Wait Time').first().json.agent_email) ?? ''), String(($('Prep Wait Time').first().json.email) ?? '') ] }}"
         }
       },
       "type": "n8n-nodes-base.postgres",

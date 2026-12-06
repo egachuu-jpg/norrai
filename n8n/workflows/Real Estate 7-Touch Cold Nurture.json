@@ -76,7 +76,7 @@
         "operation": "executeQuery",
         "query": "UPDATE leads SET nurture_enrolled_at = now(), updated_at = now() WHERE email = NULLIF(trim($1), '') AND nurture_enrolled_at IS NULL",
         "options": {
-          "queryReplacement": "={{ [ String($json.email ?? '') ] }}"
+          "queryReplacement": "={{ [ String(($json.email) ?? '') ] }}"
         }
       },
       "type": "n8n-nodes-base.postgres",
@@ -101,7 +101,7 @@
         "operation": "executeQuery",
         "query": "SELECT email_opt_out FROM leads WHERE LOWER(email) = LOWER(NULLIF(trim($1), '')) LIMIT 1",
         "options": {
-          "queryReplacement": "={{ [ String($('Prep Fields').item.json.email ?? '') ] }}"
+          "queryReplacement": "={{ [ String(($('Prep Fields').item.json.email) ?? '') ] }}"
         }
       },
       "type": "n8n-nodes-base.postgres",
@@ -175,7 +175,7 @@
         "operation": "executeQuery",
         "query": "SELECT l.status, l.id AS lead_id FROM leads l JOIN clients c ON l.client_id = c.id WHERE l.email = NULLIF(trim($1), '') AND c.primary_contact_email = $2 LIMIT 1",
         "options": {
-          "queryReplacement": "={{ [ String($('Prep Fields').first().json.email ?? ''), String($('Prep Fields').first().json.agent_email ?? '') ] }}"
+          "queryReplacement": "={{ [ String(($('Prep Fields').first().json.email) ?? ''), String(($('Prep Fields').first().json.agent_email) ?? '') ] }}"
         }
       },
       "type": "n8n-nodes-base.postgres",
@@ -363,7 +363,7 @@
         "operation": "executeQuery",
         "query": "SELECT l.status, l.id AS lead_id FROM leads l JOIN clients c ON l.client_id = c.id WHERE l.email = NULLIF(trim($1), '') AND c.primary_contact_email = $2 LIMIT 1",
         "options": {
-          "queryReplacement": "={{ [ String($('Prep Fields').first().json.email ?? ''), String($('Prep Fields').first().json.agent_email ?? '') ] }}"
+          "queryReplacement": "={{ [ String(($('Prep Fields').first().json.email) ?? ''), String(($('Prep Fields').first().json.agent_email) ?? '') ] }}"
         }
       },
       "type": "n8n-nodes-base.postgres",
@@ -551,7 +551,7 @@
         "operation": "executeQuery",
         "query": "SELECT l.status, l.id AS lead_id FROM leads l JOIN clients c ON l.client_id = c.id WHERE l.email = NULLIF(trim($1), '') AND c.primary_contact_email = $2 LIMIT 1",
         "options": {
-          "queryReplacement": "={{ [ String($('Prep Fields').first().json.email ?? ''), String($('Prep Fields').first().json.agent_email ?? '') ] }}"
+          "queryReplacement": "={{ [ String(($('Prep Fields').first().json.email) ?? ''), String(($('Prep Fields').first().json.agent_email) ?? '') ] }}"
         }
       },
       "type": "n8n-nodes-base.postgres",
@@ -739,7 +739,7 @@
         "operation": "executeQuery",
         "query": "SELECT l.status, l.id AS lead_id FROM leads l JOIN clients c ON l.client_id = c.id WHERE l.email = NULLIF(trim($1), '') AND c.primary_contact_email = $2 LIMIT 1",
         "options": {
-          "queryReplacement": "={{ [ String($('Prep Fields').first().json.email ?? ''), String($('Prep Fields').first().json.agent_email ?? '') ] }}"
+          "queryReplacement": "={{ [ String(($('Prep Fields').first().json.email) ?? ''), String(($('Prep Fields').first().json.agent_email) ?? '') ] }}"
         }
       },
       "type": "n8n-nodes-base.postgres",
@@ -927,7 +927,7 @@
         "operation": "executeQuery",
         "query": "SELECT l.status, l.id AS lead_id FROM leads l JOIN clients c ON l.client_id = c.id WHERE l.email = NULLIF(trim($1), '') AND c.primary_contact_email = $2 LIMIT 1",
         "options": {
-          "queryReplacement": "={{ [ String($('Prep Fields').first().json.email ?? ''), String($('Prep Fields').first().json.agent_email ?? '') ] }}"
+          "queryReplacement": "={{ [ String(($('Prep Fields').first().json.email) ?? ''), String(($('Prep Fields').first().json.agent_email) ?? '') ] }}"
         }
       },
       "type": "n8n-nodes-base.postgres",
@@ -1115,7 +1115,7 @@
         "operation": "executeQuery",
         "query": "SELECT l.status, l.id AS lead_id FROM leads l JOIN clients c ON l.client_id = c.id WHERE l.email = NULLIF(trim($1), '') AND c.primary_contact_email = $2 LIMIT 1",
         "options": {
-          "queryReplacement": "={{ [ String($('Prep Fields').first().json.email ?? ''), String($('Prep Fields').first().json.agent_email ?? '') ] }}"
+          "queryReplacement": "={{ [ String(($('Prep Fields').first().json.email) ?? ''), String(($('Prep Fields').first().json.agent_email) ?? '') ] }}"
         }
       },
       "type": "n8n-nodes-base.postgres",
@@ -1365,7 +1365,7 @@
         "operation": "executeQuery",
         "query": "=UPDATE leads SET last_contacted_at = now(), updated_at = now() WHERE email = NULLIF(trim($1), '') AND client_id = (SELECT id FROM clients WHERE primary_contact_email = $2)",
         "options": {
-          "queryReplacement": "={{ [ String($('Prep Fields').first().json.email ?? ''), String($('Prep Fields').first().json.agent_email ?? '') ] }}"
+          "queryReplacement": "={{ [ String(($('Prep Fields').first().json.email) ?? ''), String(($('Prep Fields').first().json.agent_email) ?? '') ] }}"
         }
       },
       "credentials": {
@@ -1390,7 +1390,7 @@
         "operation": "executeQuery",
         "query": "=UPDATE leads SET last_contacted_at = now(), updated_at = now() WHERE email = NULLIF(trim($1), '') AND client_id = (SELECT id FROM clients WHERE primary_contact_email = $2)",
         "options": {
-          "queryReplacement": "={{ [ String($('Prep Fields').first().json.email ?? ''), String($('Prep Fields').first().json.agent_email ?? '') ] }}"
+          "queryReplacement": "={{ [ String(($('Prep Fields').first().json.email) ?? ''), String(($('Prep Fields').first().json.agent_email) ?? '') ] }}"
         }
       },
       "credentials": {
@@ -1415,7 +1415,7 @@
         "operation": "executeQuery",
         "query": "=UPDATE leads SET last_contacted_at = now(), updated_at = now() WHERE email = NULLIF(trim($1), '') AND client_id = (SELECT id FROM clients WHERE primary_contact_email = $2)",
         "options": {
-          "queryReplacement": "={{ [ String($('Prep Fields').first().json.email ?? ''), String($('Prep Fields').first().json.agent_email ?? '') ] }}"
+          "queryReplacement": "={{ [ String(($('Prep Fields').first().json.email) ?? ''), String(($('Prep Fields').first().json.agent_email) ?? '') ] }}"
         }
       },
       "credentials": {
@@ -1440,7 +1440,7 @@
         "operation": "executeQuery",
         "query": "=UPDATE leads SET last_contacted_at = now(), updated_at = now() WHERE email = NULLIF(trim($1), '') AND client_id = (SELECT id FROM clients WHERE primary_contact_email = $2)",
         "options": {
-          "queryReplacement": "={{ [ String($('Prep Fields').first().json.email ?? ''), String($('Prep Fields').first().json.agent_email ?? '') ] }}"
+          "queryReplacement": "={{ [ String(($('Prep Fields').first().json.email) ?? ''), String(($('Prep Fields').first().json.agent_email) ?? '') ] }}"
         }
       },
       "credentials": {
@@ -1465,7 +1465,7 @@
         "operation": "executeQuery",
         "query": "=UPDATE leads SET last_contacted_at = now(), updated_at = now() WHERE email = NULLIF(trim($1), '') AND client_id = (SELECT id FROM clients WHERE primary_contact_email = $2)",
         "options": {
-          "queryReplacement": "={{ [ String($('Prep Fields').first().json.email ?? ''), String($('Prep Fields').first().json.agent_email ?? '') ] }}"
+          "queryReplacement": "={{ [ String(($('Prep Fields').first().json.email) ?? ''), String(($('Prep Fields').first().json.agent_email) ?? '') ] }}"
         }
       },
       "credentials": {
@@ -1490,7 +1490,7 @@
         "operation": "executeQuery",
         "query": "=UPDATE leads SET last_contacted_at = now(), updated_at = now() WHERE email = NULLIF(trim($1), '') AND client_id = (SELECT id FROM clients WHERE primary_contact_email = $2)",
         "options": {
-          "queryReplacement": "={{ [ String($('Prep Fields').first().json.email ?? ''), String($('Prep Fields').first().json.agent_email ?? '') ] }}"
+          "queryReplacement": "={{ [ String(($('Prep Fields').first().json.email) ?? ''), String(($('Prep Fields').first().json.agent_email) ?? '') ] }}"
         }
       },
       "credentials": {
@@ -1515,7 +1515,7 @@
         "operation": "executeQuery",
         "query": "=INSERT INTO workflow_events (client_id, workflow_name, event_type, payload)\nVALUES (\n  $1,\n  'cold_nurture',\n  'triggered',\n  json_build_object('execution_id', '{{ $execution.id }}', 'agent_email', $2::text)::jsonb\n)",
         "options": {
-          "queryReplacement": "={{ [ String($json.id ?? ''), String($('Manual Enrollment').first().json.body.agent_email ?? '') ] }}"
+          "queryReplacement": "={{ [ String(($json.id) ?? ''), String(($('Manual Enrollment').first().json.body.agent_email) ?? '') ] }}"
         }
       },
       "credentials": {
@@ -1540,7 +1540,7 @@
         "operation": "executeQuery",
         "query": "=INSERT INTO workflow_events (client_id, workflow_name, event_type, payload)\nVALUES (\n  $1,\n  'cold_nurture',\n  'completed',\n  json_build_object('execution_id', '{{ $execution.id }}', 'touches_sent', 6)::jsonb\n)",
         "options": {
-          "queryReplacement": "={{ [ String($('Validate Client Token').first().json.id ?? '') ] }}"
+          "queryReplacement": "={{ [ String(($('Validate Client Token').first().json.id) ?? '') ] }}"
         }
       },
       "credentials": {

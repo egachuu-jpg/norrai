@@ -77,7 +77,7 @@
         "operation": "executeQuery",
         "query": "  INSERT INTO workflow_events (client_id, workflow_name, event_type, payload)\n  VALUES (\n    $1::uuid,\n    'research_agent',                                                           \n    'triggered',\n    '{\"execution_id\": \"{{ $execution.id }}\"}'::jsonb                            \n  ) ",
         "options": {
-          "queryReplacement": "={{ [ String($('Prep Input').first().json.client_id ?? '') ] }}"
+          "queryReplacement": "={{ [ String(($('Prep Input').first().json.client_id) ?? '') ] }}"
         }
       },
       "type": "n8n-nodes-base.postgres",
@@ -101,7 +101,7 @@
         "operation": "executeQuery",
         "query": "SELECT id, address, zip, result, created_at, expires_at\nFROM research_cache\nWHERE address = $1\n  AND expires_at > now()\nORDER BY created_at DESC\nLIMIT 1",
         "options": {
-          "queryReplacement": "={{ [ String($('Prep Input').first().json.full_address ?? '') ] }}"
+          "queryReplacement": "={{ [ String(($('Prep Input').first().json.full_address) ?? '') ] }}"
         }
       },
       "type": "n8n-nodes-base.postgres",
@@ -333,7 +333,7 @@
         "operation": "executeQuery",
         "query": "INSERT INTO research_cache (address, zip, result)\nVALUES (\n  $1,\n  $2,\n  $3::jsonb\n)",
         "options": {
-          "queryReplacement": "={{ [ String($('Prep Input').first().json.full_address ?? ''), String($('Prep Input').first().json.zip ?? ''), String(JSON.stringify($json) ?? '') ] }}"
+          "queryReplacement": "={{ [ String(($('Prep Input').first().json.full_address) ?? ''), String(($('Prep Input').first().json.zip) ?? ''), String((JSON.stringify($json)) ?? '') ] }}"
         }
       },
       "type": "n8n-nodes-base.postgres",
@@ -357,7 +357,7 @@
         "operation": "executeQuery",
         "query": "INSERT INTO workflow_events (client_id, workflow_name, event_type, payload)\nVALUES (\n  $1::uuid,\n  'research_agent',\n  'completed',\n  '{\"execution_id\": \"{{ $execution.id }}\"}'::jsonb\n)",
         "options": {
-          "queryReplacement": "={{ [ String($('Prep Input').first().json.client_id ?? '') ] }}"
+          "queryReplacement": "={{ [ String(($('Prep Input').first().json.client_id) ?? '') ] }}"
         }
       },
       "type": "n8n-nodes-base.postgres",
