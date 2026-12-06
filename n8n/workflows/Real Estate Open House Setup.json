@@ -207,7 +207,8 @@
           "name": "Postgres account"
         }
       },
-      "continueOnFail": true
+      "continueOnFail": true,
+      "alwaysOutputData": true
     },
     {
       "parameters": {
@@ -317,6 +318,56 @@
       ],
       "id": "ohs-respond-403-0003",
       "name": "Respond Forbidden (Client)"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "INSERT INTO workflow_events (client_id, workflow_name, event_type, payload)\nVALUES (\n  $1,\n  'open_house_setup',\n  'triggered',\n  json_build_object('execution_id', $2::text, 'agent_email', $3::text)::jsonb\n)",
+        "options": {
+          "queryReplacement": "={{ [ String($('Validate Client Token').first().json.id ?? ''), String($execution.id ?? ''), String($('Receive Setup').first().json.body.agent_email ?? '') ] }}"
+        }
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        1040,
+        256
+      ],
+      "id": "ohs-log-triggered-0004",
+      "name": "Log Triggered",
+      "credentials": {
+        "postgres": {
+          "id": "2DDeKGMIP9Ijbd9R",
+          "name": "Postgres account"
+        }
+      },
+      "continueOnFail": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "INSERT INTO workflow_events (client_id, workflow_name, event_type, payload)\nVALUES (\n  $1,\n  'open_house_setup',\n  'completed',\n  json_build_object('execution_id', $2::text, 'property_address', $3::text)::jsonb\n)",
+        "options": {
+          "queryReplacement": "={{ [ String($('Validate Client Token').first().json.id ?? ''), String($execution.id ?? ''), String($('Build QR URL').first().json.property_address ?? '') ] }}"
+        }
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        1648,
+        0
+      ],
+      "id": "ohs-log-completed-0005",
+      "name": "Log Completed",
+      "credentials": {
+        "postgres": {
+          "id": "2DDeKGMIP9Ijbd9R",
+          "name": "Postgres account"
+        }
+      },
+      "continueOnFail": true,
+      "onError": "continueRegularOutput"
     }
   ],
   "connections": {
@@ -419,7 +470,7 @@
       "main": [
         [
           {
-            "node": "Prep Fields",
+            "node": "Log Triggered",
             "type": "main",
             "index": 0
           }
@@ -438,6 +489,28 @@
         [
           {
             "node": "Respond Success",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Log Triggered": {
+      "main": [
+        [
+          {
+            "node": "Prep Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Respond Success": {
+      "main": [
+        [
+          {
+            "node": "Log Completed",
             "type": "main",
             "index": 0
           }
