@@ -505,3 +505,17 @@ _(Token-rotation plan remediation — spanned 2026-12-04 → 12-06)_
 - Set up a session-only twice-daily check of the 19 converted workflows (`check_runs.py`); first run: 0 real runs, 0 failures
 - Neon: new story **"Token Rotation Plan — follow-ups"** (7 tasks: push protection, GitHub Support purge, repo private, spend limits, delete old n8n keys + stale MCP entry, delete scratchpad backup, `sms_opt_out` decision)
 - Flagged, not fixed: `leads.sms_opt_out` doesn't exist but 3 workflows use it; Manual Opt-Out Handler isn't in live n8n (`lead_action_edit.html` posts to a 404); `weichert_guide*.html` hardcode `agent_token`; CLAUDE.md says Cloudflare Pages but `tools.norrai.co` is a Worker with static assets
+
+### 2026-12-06
+_(Open House Setup go-live)_
+- **Live n8n Open House Setup (`7qRcLtblC23cygMD`) was behind the repo:** it had no Respond to Webhook nodes and no logging, though Neon marked logging done. Added Respond Success/403 nodes + Log Triggered/Log Completed (`open_house_setup`, parameterized) live and in the repo JSON
+- Fixed: an unknown `agent_token` returned an empty 200 (0-row Postgres lookup stopped the run); `alwaysOutputData` on Validate Client Token → now 403 `unknown_client`. Smoke-tested bad header 403, unknown client 403, valid token 200 + `signin_url`, events logged
+- **Flyer fixes on `weichert_open_house_setup.html`:** Print did nothing in the iPhone home-screen app (iOS ignores `window.print()` in standalone) → phones now get a Letter PDF via the share sheet (canvas render + built-in JPEG→PDF writer); tall photos spilled over the description (`1fr` grid rows) → `minmax(0, 1fr)`; street on one auto-shrinking line, separate city line, "About this home" label, description trimmed to fit at a sentence
+- Measured description capacity (336 chars with photos, ~1,470 without; 167 when a long street wrapped) → live counter under the MLS box (330 / 1,100), soft limit because follow-ups use the full text
+- Tests: 7 new specs in `tests/weichert_open_house_setup.spec.js` (tall photos, description fit, one-line address, city line, counter, full description still sent, phone Print shares a `%PDF`); `npm test` 488 passed. **PR #47 merged** (Egan merged; `gh pr merge` was blocked for Claude)
+- Egan retested on iPhone: home-screen install, Print → share sheet, counter, QR scan → sign-in → MLS + Make an Offer — all pass
+- **Cloudflare Access:** Clients app 730h (Egan, dashboard); Internal app back to 24h via API; agent-mcp left at 730h (policy). New `CLOUDFLARE_API_TOKEN` in main `.env` (needed Account-level Access: Apps and Policies → Edit). Corrected Access notes in `CLAUDE.md` + `lessons-learned.md` (per-email policies, not groups) — **PR #48** open
+- Verified both Weichert guides link to the new setup page with each agent's own active token
+- Test data: temp client `TEST: Egan (open house setup)` created then deleted with its 10 events; today's sign-in lead + 3 events under the old connector test client deleted; October connector data kept
+- Built Claude Doc **"Open House App — Agent Setup Cheat Sheet"** (prep checklist, agent links, install, flyer fields, print, sign-in flow diagram, troubleshooting)
+- Open: walkthrough with Evan + Michelle, then mark the go-live task done; jpiller is on the Access policy but has no Neon client/token; n8n exec 3081 sends the test follow-up at 9am CT 12-07 (will log one `completed` row under the old test client); merge PR #48
