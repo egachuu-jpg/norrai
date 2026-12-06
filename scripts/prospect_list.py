@@ -43,8 +43,8 @@ import sys
 from collections import Counter
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from county_parcel_match import fetch, parse_owner_address  # noqa: E402
-from clean_contacts import clean, norm_street, title_name  # noqa: E402
+from county_parcel_match import fetch, name_tokens, parse_owner_address, person_match, site_keys  # noqa: E402
+from clean_contacts import canon_first, canon_last, clean, norm_street, title_name  # noqa: E402
 
 TOWNSHIP = " AND ".join(["{f} IS NOT NULL", "({f} LIKE '%Township%' OR {f} LIKE '%Twp%' OR {f} LIKE '%Twn%')"])
 SOURCES = {
@@ -239,13 +239,16 @@ def evaluate(p, min_acres, today):
     signals.append("acres_20" if p["acres"] >= 20 else "acres_10" if p["acres"] >= 10 else None)
     signals = [s for s in signals if s]
     name, salutation, review = label_name(p["owner"], p["county"])
-    return {"label_name": name, "salutation": salutation, "name_review": "yes" if review else "","county": p["county"], "score": sum(WEIGHTS[s] for s in signals), "signals": " ".join(signals),
-            "type": ptype, "owner_raw": p["owner"], "owner_kind": kind, "mail_street": addr["street"],
+    return {"county": p["county"], "score": sum(WEIGHTS[s] for s in signals), "signals": " ".join(signals),
+            "type": ptype, "label_name": name, "salutation": salutation, "name_review": "yes" if review else "",
+            "owner_raw": p["owner"], "owner_kind": kind, "mail_street": addr["street"],
             "mail_city": addr["city"], "mail_state": addr["state"], "mail_zip": addr["zip"],
             "site_address": norm_street(p["site"]), "township": title_name(p["township"]),
             "acres": round(p["acres"], 1), "years_owned": "" if years is None else years,
             "last_sale": p["sale_date"].isoformat() if p["sale_date"] else "", "market_value": p["value"],
-            "pin": p["pin"], "parcels": 1}, None
+            "pin": p["pin"], "parcels": 1,
+            # match keys for suppression (not written to the CSV)
+            "_owner_tokens": name_tokens(p["owner"]), "_pins": {p["pin"]}, "_sites": {site_keys(p["site"])[0]}}, None
 
 
 def dedupe(rows):
@@ -259,14 +262,82 @@ def dedupe(rows):
         keep, other = (r, best[key]) if r["score"] > best[key]["score"] else (best[key], r)
         keep["parcels"] = best[key]["parcels"] + 1
         keep["acres"] = max(keep["acres"], other["acres"])
+        keep["_pins"] = keep["_pins"] | other["_pins"]
+        keep["_sites"] = keep["_sites"] | other["_sites"]
         best[key] = keep
     return list(best.values())
+
+
+# ── suppression: the client's existing contacts ──────────────────────────────
+CONTACTS = """
+SELECT c.id::text, c.display_name, c.stage, c.do_not_mail, c.first_name, c.last_name,
+       c.second_first_name, c.second_last_name, c.mail_street, c.mail_zip, c.metadata->>'county_pin',
+       COALESCE(array_agg(t.street) FILTER (WHERE t.side = 'Buyer' AND t.deal_status = 'closed'
+                                            AND t.street IS NOT NULL), '{}')
+FROM contacts c LEFT JOIN contact_transactions t ON t.contact_id = c.id
+WHERE c.client_id = %s AND (c.stage <> 'prospect' OR c.do_not_mail)
+GROUP BY c.id
+"""
+
+
+NOT_A_SURNAME = {"trust", "trustee", "estate", "llc", "inc", "family"}  # bad contact rows: 'Steven & Rebecca Trust'
+
+
+class Suppression:
+    """Who must not get a cold prospecting letter: every past/active/sphere contact, and any contact
+    (prospects included) marked do_not_mail. Matched by, in order: county parcel number, owner mailing
+    address, a property they bought with the agent, or both names on the owner record + same ZIP."""
+
+    def __init__(self, contacts):
+        self.by_pin, self.by_mail, self.by_site, self.by_last = {}, {}, {}, {}
+        for cid, display, stage, dnm, f1, l1, f2, l2, street, zip_, pin, bought in contacts:
+            people = [(canon_first(f), canon_last(l)) for f, l in ((f1, l1), (f2, l2)) if f and l]
+            c = {"id": cid, "name": display, "reason": "do_not_mail" if dnm else stage,
+                 "people": [p for p in people if p[1] not in NOT_A_SURNAME], "zip": (zip_ or "")[:5]}
+            if pin:
+                self.by_pin[pin] = c
+            if site_keys(street)[0] and c["zip"]:  # PO boxes have no key; never match on ZIP alone
+                self.by_mail[(site_keys(street)[0], c["zip"])] = c
+            for s in bought:
+                if site_keys(s)[0]:
+                    self.by_site[site_keys(s)[0]] = c
+            for p in c["people"]:
+                self.by_last.setdefault(p[1], []).append(c)
+
+    def match(self, row):
+        """(contact, how) or (None, None)."""
+        for pin in row["_pins"]:
+            if pin in self.by_pin:
+                return self.by_pin[pin], "parcel"
+        key = site_keys(row["mail_street"])[0]
+        c = key and self.by_mail.get((key, row["mail_zip"]))
+        if c:
+            return c, "mailing_address"
+        for s in row["_sites"]:  # site keys carry no town, so the buyer must also be on the owner record
+            c = self.by_site.get(s) if s else None
+            if c and any(person_match(p, row["_owner_tokens"]) for p in c["people"]):
+                return c, "bought_with_agent"
+        for t in row["_owner_tokens"]:
+            for c in self.by_last.get(t, []):
+                if c["zip"] == row["mail_zip"] and any(person_match(p, row["_owner_tokens"]) for p in c["people"]):
+                    return c, "name_and_zip"
+        return None, None
+
+
+def load_suppression(client_id):
+    url = os.environ.get("DATABASE_URL")
+    if not url:
+        sys.exit("DATABASE_URL is not set (needed for --client-id).")
+    import psycopg
+    with psycopg.connect(url) as conn:
+        return Suppression(conn.execute(CONTACTS, (client_id,)).fetchall())
 
 
 FIELDS = ["rank", "county", "score", "signals", "type", "label_name", "salutation", "name_review",
           "owner_raw", "owner_kind", "mail_street", "mail_city",
           "mail_state", "mail_zip", "site_address", "township", "acres", "years_owned", "last_sale",
           "market_value", "parcels", "pin"]
+SUPPRESSED_FIELDS = FIELDS[1:] + ["suppressed_because", "matched_by", "contact_id", "contact_name"]
 
 
 def main():
@@ -276,10 +347,12 @@ def main():
     ap.add_argument("--county", choices=sorted(SOURCES), action="append",
                     help="limit to one county (repeatable; default: all)")
     ap.add_argument("--min-acres", type=float, default=5.0, help="minimum lot size for acreages (default 5)")
+    ap.add_argument("--client-id", help="drop the client's existing contacts and do-not-mail (needs DATABASE_URL)")
     a = ap.parse_args()
 
+    suppress = load_suppression(a.client_id) if a.client_id else None
     today = datetime.date.today()
-    out = []
+    out, suppressed = [], []
     for county in a.county or SOURCES:
         parcels = [normalize(county, r) for r in fetch(county, a.cache_dir, SOURCES[county], "prospect")]
         rows, skipped = [], Counter()
@@ -290,6 +363,19 @@ def main():
             else:
                 skipped[reason] += 1
         kept = dedupe(rows)
+        if suppress:
+            held, clear = [], []
+            for r in kept:
+                c, how = suppress.match(r)
+                if c:
+                    held.append({**r, "suppressed_because": c["reason"], "matched_by": how,
+                                 "contact_id": c["id"], "contact_name": c["name"]})
+                else:
+                    clear.append(r)
+            kept = clear
+            suppressed += held
+            print(f"  suppressed (existing contacts / do not mail): {len(held)}  "
+                  f"{dict(Counter((h['suppressed_because'], h['matched_by']) for h in held))}")
         kept.sort(key=lambda r: (-r["score"], -r["acres"]))
         for i, r in enumerate(kept, 1):
             r["rank"] = i
@@ -301,10 +387,17 @@ def main():
               f"names needing review: {sum(1 for r in kept if r['name_review'])}")
 
     with open(a.out, "w", newline="", encoding="utf-8") as f:
-        w = csv.DictWriter(f, fieldnames=FIELDS)
+        w = csv.DictWriter(f, fieldnames=FIELDS, extrasaction="ignore")
         w.writeheader()
         w.writerows(out)
     print("prospects file:", a.out)
+    if suppress:
+        path = os.path.splitext(a.out)[0] + ".suppressed.csv"
+        with open(path, "w", newline="", encoding="utf-8") as f:
+            w = csv.DictWriter(f, fieldnames=SUPPRESSED_FIELDS, extrasaction="ignore")
+            w.writeheader()
+            w.writerows(suppressed)
+        print("suppressed file:", path)
 
 
 if __name__ == "__main__":
