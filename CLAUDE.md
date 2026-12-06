@@ -4,7 +4,7 @@
 
 Norr AI is an AI automation agency targeting local businesses in Faribault and southern Minnesota. Built and operated by Egan. The name has quiet Scandinavian/regional roots — credible locally, scalable nationally.
 
-- **Domain:** norrai.co · **Site is live at `tools.norrai.co`** (Cloudflare Pages custom domain), not the apex — all external links in workflows/emails must use `tools.norrai.co`
+- **Domain:** norrai.co · **Site is live at `tools.norrai.co`** (Cloudflare Worker `norrai` custom domain), not the apex — all external links in workflows/emails must use `tools.norrai.co`
 - **Primary + automation email:** hello@norrai.co (SendGrid verified sender)
 - **Business setup (as of 2026-07):** LLC filed with MN SOS (pending), EIN obtained, Relay banking (pending), Google Workspace active
 
@@ -30,7 +30,7 @@ Norr AI is an AI automation agency targeting local businesses in Faribault and s
 | SendGrid | Email delivery via hello@norrai.co |
 | Neon (Postgres) | Connective tissue between Tier 1 and Tier 2 — project `norrai` (ID `gentle-hill-54285247`), Postgres 17, `us-east-1`, db `neondb`, branch `main`; pooled `DATABASE_URL` in `.env` |
 | Claude Code | Custom Tier 3 builds |
-| Cloudflare Pages | Main site hosting for `tools.norrai.co` (build output dir: `website`) |
+| Cloudflare Workers (static assets) | Main site hosting for `tools.norrai.co` — Worker `norrai`, config `website/wrangler.jsonc` (`assets.directory: "."`); Workers Builds deploys on merge to `main`. `website/.assetsignore` keeps config/docs/env files from being served |
 | Cloudflare Workers | Per-client static sites — one Worker per client under `client-sites/<slug>/`, deployed with `npx wrangler deploy` (config in that dir's `wrangler.jsonc`) |
 | Cloudflare Access | Auth for agent-facing forms (`clients` group 7-day session, `internal` group 1-day) |
 
@@ -121,7 +121,7 @@ All logging nodes use `continueOnFail: true` — logging failures never break th
 ## Project Structure
 
 ```
-website/       # Main tools.norrai.co site → Cloudflare Pages. Public pages at root;
+website/       # Main tools.norrai.co site → Cloudflare Worker (static assets). Public pages at root;
                # clients/ and internal/ gated by Cloudflare Access. Styles in css/norrai.css.
 client-sites/  # Per-client static sites, one dir per client (e.g. 507-air/), each
                # deployed as its own Cloudflare Worker via `npx wrangler deploy`.
