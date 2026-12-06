@@ -9,7 +9,10 @@
       },
       "type": "n8n-nodes-base.webhook",
       "typeVersion": 2.1,
-      "position": [240, 300],
+      "position": [
+        240,
+        300
+      ],
       "id": "eo000001-0001-4000-8000-000000000001",
       "name": "Manual Enrollment",
       "webhookId": "nurture-enroll-email-only-001"
@@ -22,7 +25,10 @@
       },
       "type": "n8n-nodes-base.webhook",
       "typeVersion": 2.1,
-      "position": [240, 500],
+      "position": [
+        240,
+        500
+      ],
       "id": "eo000001-0002-4000-8000-000000000002",
       "name": "Auto-Trigger (future — wire to Token Check when ready)",
       "webhookId": "nurture-auto-trigger-email-only-001"
@@ -40,7 +46,7 @@
             {
               "id": "token-check-eo-001",
               "leftValue": "={{ $json.headers[\"x-norr-token\"] }}",
-              "rightValue": "=8F68D963-7060-4033-BD04-7593E4B203CB",
+              "rightValue": "=<LEGACY_TOKEN_REDACTED>",
               "operator": {
                 "type": "string",
                 "operation": "startsWith"
@@ -54,7 +60,10 @@
       },
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.3,
-      "position": [440, 380],
+      "position": [
+        440,
+        380
+      ],
       "id": "eo000001-0003-4000-8000-000000000003",
       "name": "Token Check"
     },
@@ -64,24 +73,35 @@
       },
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
-      "position": [640, 300],
+      "position": [
+        640,
+        300
+      ],
       "id": "eo000001-0004-4000-8000-000000000004",
       "name": "Prep Fields"
     },
     {
       "parameters": {
         "operation": "executeQuery",
-        "query": "UPDATE leads SET nurture_enrolled_at = now(), updated_at = now() WHERE email = '{{ $json.email }}' AND nurture_enrolled_at IS NULL",
-        "options": {}
+        "query": "UPDATE leads SET nurture_enrolled_at = now(), updated_at = now() WHERE email = $1 AND nurture_enrolled_at IS NULL",
+        "options": {
+          "queryReplacement": "={{ [ String(($json.email) ?? '') ] }}"
+        }
       },
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.5,
-      "position": [840, 300],
+      "position": [
+        840,
+        300
+      ],
       "id": "eo000001-0004-4000-8000-000000000099",
       "name": "Mark Nurture Enrolled",
       "continueOnFail": true,
       "credentials": {
-        "postgres": { "id": "NEON_CREDENTIAL_ID", "name": "Neon Postgres" }
+        "postgres": {
+          "id": "NEON_CREDENTIAL_ID",
+          "name": "Neon Postgres"
+        }
       }
     },
     {
@@ -91,8 +111,14 @@
         "sendHeaders": true,
         "headerParameters": {
           "parameters": [
-            { "name": "x-norr-token", "value": "8F68D963-7060-4033-BD04-7593E4B203CB" },
-            { "name": "Content-Type", "value": "application/json" }
+            {
+              "name": "x-norr-token",
+              "value": "<LEGACY_TOKEN_REDACTED>"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
           ]
         },
         "sendBody": true,
@@ -102,7 +128,10 @@
       },
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.4,
-      "position": [840, 500],
+      "position": [
+        840,
+        500
+      ],
       "id": "eo000001-0005-4000-8000-000000000005",
       "name": "Call Research Agent",
       "continueOnFail": true
@@ -113,38 +142,57 @@
       },
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
-      "position": [1040, 500],
+      "position": [
+        1040,
+        500
+      ],
       "id": "eo000001-0006-4000-8000-000000000006",
       "name": "Enrich with Research",
       "continueOnFail": true
     },
-
     {
       "parameters": {
         "operation": "executeQuery",
-        "query": "SELECT email_opt_out FROM leads WHERE LOWER(email) = LOWER('{{ $json.email }}') LIMIT 1",
-        "options": { "alwaysOutputData": true }
+        "query": "SELECT email_opt_out FROM leads WHERE LOWER(email) = LOWER($1) LIMIT 1",
+        "options": {
+          "alwaysOutputData": true,
+          "queryReplacement": "={{ [ String(($json.email) ?? '') ] }}"
+        }
       },
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.5,
-      "position": [1040, 300],
+      "position": [
+        1040,
+        300
+      ],
       "id": "eo-optout-01-postgres",
       "name": "Check Email Opt-Out",
       "continueOnFail": true,
       "credentials": {
-        "postgres": { "id": "NEON_CREDENTIAL_ID", "name": "Neon Postgres" }
+        "postgres": {
+          "id": "NEON_CREDENTIAL_ID",
+          "name": "Neon Postgres"
+        }
       }
     },
     {
       "parameters": {
         "conditions": {
-          "options": { "caseSensitive": true, "leftValue": "", "typeValidation": "loose", "version": 3 },
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 3
+          },
           "conditions": [
             {
               "id": "eo-optout-01-cond",
               "leftValue": "={{ ($input.first().json.email_opt_out || false) }}",
               "rightValue": true,
-              "operator": { "type": "boolean", "operation": "true" }
+              "operator": {
+                "type": "boolean",
+                "operation": "true"
+              }
             }
           ],
           "combinator": "and"
@@ -154,11 +202,28 @@
       },
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.3,
-      "position": [1240, 300],
+      "position": [
+        1240,
+        300
+      ],
       "id": "eo-optout-01-if",
       "name": "Email Opted Out?"
     },
-    { "parameters": { "resume": "timeInterval", "amount": 1, "unit": "days" }, "type": "n8n-nodes-base.wait", "typeVersion": 1.1, "position": [840, 300], "id": "eo000001-0007-4000-8000-000000000007", "name": "Wait Day 1" },
+    {
+      "parameters": {
+        "resume": "timeInterval",
+        "amount": 1,
+        "unit": "days"
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        840,
+        300
+      ],
+      "id": "eo000001-0007-4000-8000-000000000007",
+      "name": "Wait Day 1"
+    },
     {
       "parameters": {
         "assignments": {
@@ -175,21 +240,54 @@
       },
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
-      "position": [1040, 300],
+      "position": [
+        1040,
+        300
+      ],
       "id": "eo000001-0008-4000-8000-000000000008",
       "name": "Build Prompt T1"
     },
     {
-      "parameters": { "method": "POST", "url": "https://api.anthropic.com/v1/messages", "authentication": "predefinedCredentialType", "nodeCredentialType": "anthropicApi", "sendHeaders": true, "headerParameters": { "parameters": [ { "name": "anthropic-version", "value": "2023-06-01" }, { "name": "content-type", "value": "application/json" } ] }, "sendBody": true, "specifyBody": "json", "jsonBody": "={\n  \"model\": \"claude-sonnet-4-6\",\n  \"max_tokens\": 300,\n  \"messages\": [{ \"role\": \"user\", \"content\": {{ JSON.stringify($json.prompt) }} }]\n}", "options": {} },
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.anthropic.com/v1/messages",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "anthropicApi",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "anthropic-version",
+              "value": "2023-06-01"
+            },
+            {
+              "name": "content-type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"model\": \"claude-sonnet-4-6\",\n  \"max_tokens\": 300,\n  \"messages\": [{ \"role\": \"user\", \"content\": {{ JSON.stringify($json.prompt) }} }]\n}",
+        "options": {}
+      },
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.4,
-      "position": [1240, 300],
+      "position": [
+        1240,
+        300
+      ],
       "id": "eo000001-0009-4000-8000-000000000009",
       "name": "Claude T1",
       "retryOnFail": true,
       "maxTries": 3,
       "waitBetweenTries": 5000,
-      "credentials": { "anthropicApi": { "id": "gXqu8TiqvDY4mUPZ", "name": "Anthropic account 2" } }
+      "credentials": {
+        "anthropicApi": {
+          "id": "gXqu8TiqvDY4mUPZ",
+          "name": "Anthropic account 2"
+        }
+      }
     },
     {
       "parameters": {
@@ -197,21 +295,53 @@
       },
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
-      "position": [1440, 300],
+      "position": [
+        1440,
+        300
+      ],
       "id": "eo000001-0010-4000-8000-000000000010",
       "name": "Extract T1"
     },
     {
-      "parameters": { "resource": "mail", "fromEmail": "hello@norrai.co", "fromName": "={{ $json.agent_name }}", "toEmail": "={{ $json.email }}", "subject": "={{ $json.subject }}", "contentValue": "={{ $json.body + '\\n\\n---\\nTo stop receiving these emails: https://tools.norrai.co/unsubscribe?email=' + encodeURIComponent($json.email) }}", "additionalFields": {} },
+      "parameters": {
+        "resource": "mail",
+        "fromEmail": "hello@norrai.co",
+        "fromName": "={{ $json.agent_name }}",
+        "toEmail": "={{ $json.email }}",
+        "subject": "={{ $json.subject }}",
+        "contentValue": "={{ $json.body + '\\n\\n---\\nTo stop receiving these emails: https://tools.norrai.co/unsubscribe?email=' + encodeURIComponent($json.email) }}",
+        "additionalFields": {}
+      },
       "type": "n8n-nodes-base.sendGrid",
       "typeVersion": 1,
-      "position": [1640, 300],
+      "position": [
+        1640,
+        300
+      ],
       "id": "eo000001-0011-4000-8000-000000000011",
       "name": "Email T1",
-      "credentials": { "sendGridApi": { "id": "A5ypmjiRLAUMUm9O", "name": "SendGrid account" } }
+      "credentials": {
+        "sendGridApi": {
+          "id": "A5ypmjiRLAUMUm9O",
+          "name": "SendGrid account"
+        }
+      }
     },
-
-    { "parameters": { "resume": "timeInterval", "amount": 2, "unit": "days" }, "type": "n8n-nodes-base.wait", "typeVersion": 1.1, "position": [1840, 300], "id": "eo000001-0012-4000-8000-000000000012", "name": "Wait Day 3" },
+    {
+      "parameters": {
+        "resume": "timeInterval",
+        "amount": 2,
+        "unit": "days"
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        1840,
+        300
+      ],
+      "id": "eo000001-0012-4000-8000-000000000012",
+      "name": "Wait Day 3"
+    },
     {
       "parameters": {
         "assignments": {
@@ -228,21 +358,54 @@
       },
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
-      "position": [2040, 300],
+      "position": [
+        2040,
+        300
+      ],
       "id": "eo000001-0013-4000-8000-000000000013",
       "name": "Build Prompt T2"
     },
     {
-      "parameters": { "method": "POST", "url": "https://api.anthropic.com/v1/messages", "authentication": "predefinedCredentialType", "nodeCredentialType": "anthropicApi", "sendHeaders": true, "headerParameters": { "parameters": [ { "name": "anthropic-version", "value": "2023-06-01" }, { "name": "content-type", "value": "application/json" } ] }, "sendBody": true, "specifyBody": "json", "jsonBody": "={\n  \"model\": \"claude-sonnet-4-6\",\n  \"max_tokens\": 300,\n  \"messages\": [{ \"role\": \"user\", \"content\": {{ JSON.stringify($json.prompt) }} }]\n}", "options": {} },
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.anthropic.com/v1/messages",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "anthropicApi",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "anthropic-version",
+              "value": "2023-06-01"
+            },
+            {
+              "name": "content-type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"model\": \"claude-sonnet-4-6\",\n  \"max_tokens\": 300,\n  \"messages\": [{ \"role\": \"user\", \"content\": {{ JSON.stringify($json.prompt) }} }]\n}",
+        "options": {}
+      },
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.4,
-      "position": [2240, 300],
+      "position": [
+        2240,
+        300
+      ],
       "id": "eo000001-0014-4000-8000-000000000014",
       "name": "Claude T2",
       "retryOnFail": true,
       "maxTries": 3,
       "waitBetweenTries": 5000,
-      "credentials": { "anthropicApi": { "id": "gXqu8TiqvDY4mUPZ", "name": "Anthropic account 2" } }
+      "credentials": {
+        "anthropicApi": {
+          "id": "gXqu8TiqvDY4mUPZ",
+          "name": "Anthropic account 2"
+        }
+      }
     },
     {
       "parameters": {
@@ -250,21 +413,53 @@
       },
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
-      "position": [2440, 300],
+      "position": [
+        2440,
+        300
+      ],
       "id": "eo000001-0015-4000-8000-000000000015",
       "name": "Extract T2"
     },
     {
-      "parameters": { "resource": "mail", "fromEmail": "hello@norrai.co", "fromName": "={{ $json.agent_name }}", "toEmail": "={{ $json.email }}", "subject": "={{ $json.subject }}", "contentValue": "={{ $json.body + '\\n\\n---\\nTo stop receiving these emails: https://tools.norrai.co/unsubscribe?email=' + encodeURIComponent($json.email) }}", "additionalFields": {} },
+      "parameters": {
+        "resource": "mail",
+        "fromEmail": "hello@norrai.co",
+        "fromName": "={{ $json.agent_name }}",
+        "toEmail": "={{ $json.email }}",
+        "subject": "={{ $json.subject }}",
+        "contentValue": "={{ $json.body + '\\n\\n---\\nTo stop receiving these emails: https://tools.norrai.co/unsubscribe?email=' + encodeURIComponent($json.email) }}",
+        "additionalFields": {}
+      },
       "type": "n8n-nodes-base.sendGrid",
       "typeVersion": 1,
-      "position": [2640, 300],
+      "position": [
+        2640,
+        300
+      ],
       "id": "eo000001-0016-4000-8000-000000000016",
       "name": "Email T2",
-      "credentials": { "sendGridApi": { "id": "A5ypmjiRLAUMUm9O", "name": "SendGrid account" } }
+      "credentials": {
+        "sendGridApi": {
+          "id": "A5ypmjiRLAUMUm9O",
+          "name": "SendGrid account"
+        }
+      }
     },
-
-    { "parameters": { "resume": "timeInterval", "amount": 4, "unit": "days" }, "type": "n8n-nodes-base.wait", "typeVersion": 1.1, "position": [2840, 300], "id": "eo000001-0017-4000-8000-000000000017", "name": "Wait Day 7" },
+    {
+      "parameters": {
+        "resume": "timeInterval",
+        "amount": 4,
+        "unit": "days"
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        2840,
+        300
+      ],
+      "id": "eo000001-0017-4000-8000-000000000017",
+      "name": "Wait Day 7"
+    },
     {
       "parameters": {
         "assignments": {
@@ -281,41 +476,108 @@
       },
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
-      "position": [3040, 300],
+      "position": [
+        3040,
+        300
+      ],
       "id": "eo000001-0018-4000-8000-000000000018",
       "name": "Build Prompt T3"
     },
     {
-      "parameters": { "method": "POST", "url": "https://api.anthropic.com/v1/messages", "authentication": "predefinedCredentialType", "nodeCredentialType": "anthropicApi", "sendHeaders": true, "headerParameters": { "parameters": [ { "name": "anthropic-version", "value": "2023-06-01" }, { "name": "content-type", "value": "application/json" } ] }, "sendBody": true, "specifyBody": "json", "jsonBody": "={\n  \"model\": \"claude-sonnet-4-6\",\n  \"max_tokens\": 300,\n  \"messages\": [{ \"role\": \"user\", \"content\": {{ JSON.stringify($json.prompt) }} }]\n}", "options": {} },
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.anthropic.com/v1/messages",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "anthropicApi",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "anthropic-version",
+              "value": "2023-06-01"
+            },
+            {
+              "name": "content-type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"model\": \"claude-sonnet-4-6\",\n  \"max_tokens\": 300,\n  \"messages\": [{ \"role\": \"user\", \"content\": {{ JSON.stringify($json.prompt) }} }]\n}",
+        "options": {}
+      },
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.4,
-      "position": [3240, 300],
+      "position": [
+        3240,
+        300
+      ],
       "id": "eo000001-0019-4000-8000-000000000019",
       "name": "Claude T3",
       "retryOnFail": true,
       "maxTries": 3,
       "waitBetweenTries": 5000,
-      "credentials": { "anthropicApi": { "id": "gXqu8TiqvDY4mUPZ", "name": "Anthropic account 2" } }
+      "credentials": {
+        "anthropicApi": {
+          "id": "gXqu8TiqvDY4mUPZ",
+          "name": "Anthropic account 2"
+        }
+      }
     },
     {
-      "parameters": { "jsCode": "const text = $input.first().json.content[0].text.trim();\nconst subjectMatch = text.split('SUBJECT:')[1];\nconst bodyMatch = text.split('BODY:')[1];\nconst subject = subjectMatch ? subjectMatch.split('BODY:')[0].trim() : 'Market update';\nconst body = bodyMatch ? bodyMatch.trim() : text;\nconst p = $('Prep Fields').first().json;\nreturn [{ json: { subject, body, ...p } }];" },
+      "parameters": {
+        "jsCode": "const text = $input.first().json.content[0].text.trim();\nconst subjectMatch = text.split('SUBJECT:')[1];\nconst bodyMatch = text.split('BODY:')[1];\nconst subject = subjectMatch ? subjectMatch.split('BODY:')[0].trim() : 'Market update';\nconst body = bodyMatch ? bodyMatch.trim() : text;\nconst p = $('Prep Fields').first().json;\nreturn [{ json: { subject, body, ...p } }];"
+      },
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
-      "position": [3440, 300],
+      "position": [
+        3440,
+        300
+      ],
       "id": "eo000001-0020-4000-8000-000000000020",
       "name": "Extract T3"
     },
     {
-      "parameters": { "resource": "mail", "fromEmail": "hello@norrai.co", "fromName": "={{ $json.agent_name }}", "toEmail": "={{ $json.email }}", "subject": "={{ $json.subject }}", "contentValue": "={{ $json.body + '\\n\\n---\\nTo stop receiving these emails: https://tools.norrai.co/unsubscribe?email=' + encodeURIComponent($json.email) }}", "additionalFields": {} },
+      "parameters": {
+        "resource": "mail",
+        "fromEmail": "hello@norrai.co",
+        "fromName": "={{ $json.agent_name }}",
+        "toEmail": "={{ $json.email }}",
+        "subject": "={{ $json.subject }}",
+        "contentValue": "={{ $json.body + '\\n\\n---\\nTo stop receiving these emails: https://tools.norrai.co/unsubscribe?email=' + encodeURIComponent($json.email) }}",
+        "additionalFields": {}
+      },
       "type": "n8n-nodes-base.sendGrid",
       "typeVersion": 1,
-      "position": [3640, 300],
+      "position": [
+        3640,
+        300
+      ],
       "id": "eo000001-0021-4000-8000-000000000021",
       "name": "Email T3",
-      "credentials": { "sendGridApi": { "id": "A5ypmjiRLAUMUm9O", "name": "SendGrid account" } }
+      "credentials": {
+        "sendGridApi": {
+          "id": "A5ypmjiRLAUMUm9O",
+          "name": "SendGrid account"
+        }
+      }
     },
-
-    { "parameters": { "resume": "timeInterval", "amount": 3, "unit": "days" }, "type": "n8n-nodes-base.wait", "typeVersion": 1.1, "position": [3840, 300], "id": "eo000001-0022-4000-8000-000000000022", "name": "Wait Day 10" },
+    {
+      "parameters": {
+        "resume": "timeInterval",
+        "amount": 3,
+        "unit": "days"
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        3840,
+        300
+      ],
+      "id": "eo000001-0022-4000-8000-000000000022",
+      "name": "Wait Day 10"
+    },
     {
       "parameters": {
         "assignments": {
@@ -332,21 +594,54 @@
       },
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
-      "position": [4040, 300],
+      "position": [
+        4040,
+        300
+      ],
       "id": "eo000001-0023-4000-8000-000000000023",
       "name": "Build Prompt T4"
     },
     {
-      "parameters": { "method": "POST", "url": "https://api.anthropic.com/v1/messages", "authentication": "predefinedCredentialType", "nodeCredentialType": "anthropicApi", "sendHeaders": true, "headerParameters": { "parameters": [ { "name": "anthropic-version", "value": "2023-06-01" }, { "name": "content-type", "value": "application/json" } ] }, "sendBody": true, "specifyBody": "json", "jsonBody": "={\n  \"model\": \"claude-sonnet-4-6\",\n  \"max_tokens\": 300,\n  \"messages\": [{ \"role\": \"user\", \"content\": {{ JSON.stringify($json.prompt) }} }]\n}", "options": {} },
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.anthropic.com/v1/messages",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "anthropicApi",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "anthropic-version",
+              "value": "2023-06-01"
+            },
+            {
+              "name": "content-type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"model\": \"claude-sonnet-4-6\",\n  \"max_tokens\": 300,\n  \"messages\": [{ \"role\": \"user\", \"content\": {{ JSON.stringify($json.prompt) }} }]\n}",
+        "options": {}
+      },
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.4,
-      "position": [4240, 300],
+      "position": [
+        4240,
+        300
+      ],
       "id": "eo000001-0024-4000-8000-000000000024",
       "name": "Claude T4",
       "retryOnFail": true,
       "maxTries": 3,
       "waitBetweenTries": 5000,
-      "credentials": { "anthropicApi": { "id": "gXqu8TiqvDY4mUPZ", "name": "Anthropic account 2" } }
+      "credentials": {
+        "anthropicApi": {
+          "id": "gXqu8TiqvDY4mUPZ",
+          "name": "Anthropic account 2"
+        }
+      }
     },
     {
       "parameters": {
@@ -354,21 +649,53 @@
       },
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
-      "position": [4440, 300],
+      "position": [
+        4440,
+        300
+      ],
       "id": "eo000001-0025-4000-8000-000000000025",
       "name": "Extract T4"
     },
     {
-      "parameters": { "resource": "mail", "fromEmail": "hello@norrai.co", "fromName": "={{ $json.agent_name }}", "toEmail": "={{ $json.email }}", "subject": "={{ $json.subject }}", "contentValue": "={{ $json.body + '\\n\\n---\\nTo stop receiving these emails: https://tools.norrai.co/unsubscribe?email=' + encodeURIComponent($json.email) }}", "additionalFields": {} },
+      "parameters": {
+        "resource": "mail",
+        "fromEmail": "hello@norrai.co",
+        "fromName": "={{ $json.agent_name }}",
+        "toEmail": "={{ $json.email }}",
+        "subject": "={{ $json.subject }}",
+        "contentValue": "={{ $json.body + '\\n\\n---\\nTo stop receiving these emails: https://tools.norrai.co/unsubscribe?email=' + encodeURIComponent($json.email) }}",
+        "additionalFields": {}
+      },
       "type": "n8n-nodes-base.sendGrid",
       "typeVersion": 1,
-      "position": [4640, 300],
+      "position": [
+        4640,
+        300
+      ],
       "id": "eo000001-0026-4000-8000-000000000026",
       "name": "Email T4",
-      "credentials": { "sendGridApi": { "id": "A5ypmjiRLAUMUm9O", "name": "SendGrid account" } }
+      "credentials": {
+        "sendGridApi": {
+          "id": "A5ypmjiRLAUMUm9O",
+          "name": "SendGrid account"
+        }
+      }
     },
-
-    { "parameters": { "resume": "timeInterval", "amount": 4, "unit": "days" }, "type": "n8n-nodes-base.wait", "typeVersion": 1.1, "position": [4840, 300], "id": "eo000001-0027-4000-8000-000000000027", "name": "Wait Day 14" },
+    {
+      "parameters": {
+        "resume": "timeInterval",
+        "amount": 4,
+        "unit": "days"
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        4840,
+        300
+      ],
+      "id": "eo000001-0027-4000-8000-000000000027",
+      "name": "Wait Day 14"
+    },
     {
       "parameters": {
         "assignments": {
@@ -385,41 +712,108 @@
       },
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
-      "position": [5040, 300],
+      "position": [
+        5040,
+        300
+      ],
       "id": "eo000001-0028-4000-8000-000000000028",
       "name": "Build Prompt T5"
     },
     {
-      "parameters": { "method": "POST", "url": "https://api.anthropic.com/v1/messages", "authentication": "predefinedCredentialType", "nodeCredentialType": "anthropicApi", "sendHeaders": true, "headerParameters": { "parameters": [ { "name": "anthropic-version", "value": "2023-06-01" }, { "name": "content-type", "value": "application/json" } ] }, "sendBody": true, "specifyBody": "json", "jsonBody": "={\n  \"model\": \"claude-sonnet-4-6\",\n  \"max_tokens\": 300,\n  \"messages\": [{ \"role\": \"user\", \"content\": {{ JSON.stringify($json.prompt) }} }]\n}", "options": {} },
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.anthropic.com/v1/messages",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "anthropicApi",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "anthropic-version",
+              "value": "2023-06-01"
+            },
+            {
+              "name": "content-type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"model\": \"claude-sonnet-4-6\",\n  \"max_tokens\": 300,\n  \"messages\": [{ \"role\": \"user\", \"content\": {{ JSON.stringify($json.prompt) }} }]\n}",
+        "options": {}
+      },
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.4,
-      "position": [5240, 300],
+      "position": [
+        5240,
+        300
+      ],
       "id": "eo000001-0029-4000-8000-000000000029",
       "name": "Claude T5",
       "retryOnFail": true,
       "maxTries": 3,
       "waitBetweenTries": 5000,
-      "credentials": { "anthropicApi": { "id": "gXqu8TiqvDY4mUPZ", "name": "Anthropic account 2" } }
+      "credentials": {
+        "anthropicApi": {
+          "id": "gXqu8TiqvDY4mUPZ",
+          "name": "Anthropic account 2"
+        }
+      }
     },
     {
-      "parameters": { "jsCode": "const text = $input.first().json.content[0].text.trim();\nconst subjectMatch = text.split('SUBJECT:')[1];\nconst bodyMatch = text.split('BODY:')[1];\nconst subject = subjectMatch ? subjectMatch.split('BODY:')[0].trim() : 'No rush';\nconst body = bodyMatch ? bodyMatch.trim() : text;\nconst p = $('Prep Fields').first().json;\nreturn [{ json: { subject, body, ...p } }];" },
+      "parameters": {
+        "jsCode": "const text = $input.first().json.content[0].text.trim();\nconst subjectMatch = text.split('SUBJECT:')[1];\nconst bodyMatch = text.split('BODY:')[1];\nconst subject = subjectMatch ? subjectMatch.split('BODY:')[0].trim() : 'No rush';\nconst body = bodyMatch ? bodyMatch.trim() : text;\nconst p = $('Prep Fields').first().json;\nreturn [{ json: { subject, body, ...p } }];"
+      },
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
-      "position": [5440, 300],
+      "position": [
+        5440,
+        300
+      ],
       "id": "eo000001-0030-4000-8000-000000000030",
       "name": "Extract T5"
     },
     {
-      "parameters": { "resource": "mail", "fromEmail": "hello@norrai.co", "fromName": "={{ $json.agent_name }}", "toEmail": "={{ $json.email }}", "subject": "={{ $json.subject }}", "contentValue": "={{ $json.body + '\\n\\n---\\nTo stop receiving these emails: https://tools.norrai.co/unsubscribe?email=' + encodeURIComponent($json.email) }}", "additionalFields": {} },
+      "parameters": {
+        "resource": "mail",
+        "fromEmail": "hello@norrai.co",
+        "fromName": "={{ $json.agent_name }}",
+        "toEmail": "={{ $json.email }}",
+        "subject": "={{ $json.subject }}",
+        "contentValue": "={{ $json.body + '\\n\\n---\\nTo stop receiving these emails: https://tools.norrai.co/unsubscribe?email=' + encodeURIComponent($json.email) }}",
+        "additionalFields": {}
+      },
       "type": "n8n-nodes-base.sendGrid",
       "typeVersion": 1,
-      "position": [5640, 300],
+      "position": [
+        5640,
+        300
+      ],
       "id": "eo000001-0031-4000-8000-000000000031",
       "name": "Email T5",
-      "credentials": { "sendGridApi": { "id": "A5ypmjiRLAUMUm9O", "name": "SendGrid account" } }
+      "credentials": {
+        "sendGridApi": {
+          "id": "A5ypmjiRLAUMUm9O",
+          "name": "SendGrid account"
+        }
+      }
     },
-
-    { "parameters": { "resume": "timeInterval", "amount": 7, "unit": "days" }, "type": "n8n-nodes-base.wait", "typeVersion": 1.1, "position": [5840, 300], "id": "eo000001-0032-4000-8000-000000000032", "name": "Wait Day 21" },
+    {
+      "parameters": {
+        "resume": "timeInterval",
+        "amount": 7,
+        "unit": "days"
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        5840,
+        300
+      ],
+      "id": "eo000001-0032-4000-8000-000000000032",
+      "name": "Wait Day 21"
+    },
     {
       "parameters": {
         "assignments": {
@@ -436,21 +830,54 @@
       },
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
-      "position": [6040, 300],
+      "position": [
+        6040,
+        300
+      ],
       "id": "eo000001-0033-4000-8000-000000000033",
       "name": "Build Prompt T6"
     },
     {
-      "parameters": { "method": "POST", "url": "https://api.anthropic.com/v1/messages", "authentication": "predefinedCredentialType", "nodeCredentialType": "anthropicApi", "sendHeaders": true, "headerParameters": { "parameters": [ { "name": "anthropic-version", "value": "2023-06-01" }, { "name": "content-type", "value": "application/json" } ] }, "sendBody": true, "specifyBody": "json", "jsonBody": "={\n  \"model\": \"claude-sonnet-4-6\",\n  \"max_tokens\": 300,\n  \"messages\": [{ \"role\": \"user\", \"content\": {{ JSON.stringify($json.prompt) }} }]\n}", "options": {} },
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.anthropic.com/v1/messages",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "anthropicApi",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "anthropic-version",
+              "value": "2023-06-01"
+            },
+            {
+              "name": "content-type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"model\": \"claude-sonnet-4-6\",\n  \"max_tokens\": 300,\n  \"messages\": [{ \"role\": \"user\", \"content\": {{ JSON.stringify($json.prompt) }} }]\n}",
+        "options": {}
+      },
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.4,
-      "position": [6240, 300],
+      "position": [
+        6240,
+        300
+      ],
       "id": "eo000001-0034-4000-8000-000000000034",
       "name": "Claude T6",
       "retryOnFail": true,
       "maxTries": 3,
       "waitBetweenTries": 5000,
-      "credentials": { "anthropicApi": { "id": "gXqu8TiqvDY4mUPZ", "name": "Anthropic account 2" } }
+      "credentials": {
+        "anthropicApi": {
+          "id": "gXqu8TiqvDY4mUPZ",
+          "name": "Anthropic account 2"
+        }
+      }
     },
     {
       "parameters": {
@@ -458,78 +885,449 @@
       },
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
-      "position": [6440, 300],
+      "position": [
+        6440,
+        300
+      ],
       "id": "eo000001-0035-4000-8000-000000000035",
       "name": "Extract T6"
     },
     {
-      "parameters": { "resource": "mail", "fromEmail": "hello@norrai.co", "fromName": "={{ $json.agent_name }}", "toEmail": "={{ $json.email }}", "subject": "={{ $json.subject }}", "contentValue": "={{ $json.body + '\\n\\n---\\nTo stop receiving these emails: https://tools.norrai.co/unsubscribe?email=' + encodeURIComponent($json.email) }}", "additionalFields": {} },
+      "parameters": {
+        "resource": "mail",
+        "fromEmail": "hello@norrai.co",
+        "fromName": "={{ $json.agent_name }}",
+        "toEmail": "={{ $json.email }}",
+        "subject": "={{ $json.subject }}",
+        "contentValue": "={{ $json.body + '\\n\\n---\\nTo stop receiving these emails: https://tools.norrai.co/unsubscribe?email=' + encodeURIComponent($json.email) }}",
+        "additionalFields": {}
+      },
       "type": "n8n-nodes-base.sendGrid",
       "typeVersion": 1,
-      "position": [6640, 300],
+      "position": [
+        6640,
+        300
+      ],
       "id": "eo000001-0036-4000-8000-000000000036",
       "name": "Email T6",
-      "credentials": { "sendGridApi": { "id": "A5ypmjiRLAUMUm9O", "name": "SendGrid account" } }
+      "credentials": {
+        "sendGridApi": {
+          "id": "A5ypmjiRLAUMUm9O",
+          "name": "SendGrid account"
+        }
+      }
     }
   ],
   "pinData": {},
   "connections": {
     "Manual Enrollment": {
-      "main": [[ { "node": "Token Check", "type": "main", "index": 0 } ]]
+      "main": [
+        [
+          {
+            "node": "Token Check",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     },
     "Token Check": {
-      "main": [[ { "node": "Prep Fields", "type": "main", "index": 0 } ]]
+      "main": [
+        [
+          {
+            "node": "Prep Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     },
     "Prep Fields": {
-      "main": [[ { "node": "Mark Nurture Enrolled", "type": "main", "index": 0 } ]]
+      "main": [
+        [
+          {
+            "node": "Mark Nurture Enrolled",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     },
     "Mark Nurture Enrolled": {
-      "main": [[ { "node": "Check Email Opt-Out", "type": "main", "index": 0 } ]]
+      "main": [
+        [
+          {
+            "node": "Check Email Opt-Out",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     },
     "Check Email Opt-Out": {
-      "main": [[ { "node": "Email Opted Out?", "type": "main", "index": 0 } ]]
+      "main": [
+        [
+          {
+            "node": "Email Opted Out?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     },
     "Email Opted Out?": {
       "main": [
         [],
-        [ { "node": "Call Research Agent", "type": "main", "index": 0 } ]
+        [
+          {
+            "node": "Call Research Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
       ]
     },
     "Call Research Agent": {
-      "main": [[ { "node": "Enrich with Research", "type": "main", "index": 0 } ]]
+      "main": [
+        [
+          {
+            "node": "Enrich with Research",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     },
     "Enrich with Research": {
-      "main": [[ { "node": "Wait Day 1", "type": "main", "index": 0 } ]]
+      "main": [
+        [
+          {
+            "node": "Wait Day 1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     },
-    "Wait Day 1":  { "main": [[ { "node": "Build Prompt T1", "type": "main", "index": 0 } ]] },
-    "Build Prompt T1": { "main": [[ { "node": "Claude T1", "type": "main", "index": 0 } ]] },
-    "Claude T1":   { "main": [[ { "node": "Extract T1", "type": "main", "index": 0 } ]] },
-    "Extract T1":  { "main": [[ { "node": "Email T1",   "type": "main", "index": 0 } ]] },
-    "Email T1":    { "main": [[ { "node": "Wait Day 3", "type": "main", "index": 0 } ]] },
-    "Wait Day 3":  { "main": [[ { "node": "Build Prompt T2", "type": "main", "index": 0 } ]] },
-    "Build Prompt T2": { "main": [[ { "node": "Claude T2", "type": "main", "index": 0 } ]] },
-    "Claude T2":   { "main": [[ { "node": "Extract T2", "type": "main", "index": 0 } ]] },
-    "Extract T2":  { "main": [[ { "node": "Email T2",   "type": "main", "index": 0 } ]] },
-    "Email T2":    { "main": [[ { "node": "Wait Day 7", "type": "main", "index": 0 } ]] },
-    "Wait Day 7":  { "main": [[ { "node": "Build Prompt T3", "type": "main", "index": 0 } ]] },
-    "Build Prompt T3": { "main": [[ { "node": "Claude T3", "type": "main", "index": 0 } ]] },
-    "Claude T3":   { "main": [[ { "node": "Extract T3", "type": "main", "index": 0 } ]] },
-    "Extract T3":  { "main": [[ { "node": "Email T3",   "type": "main", "index": 0 } ]] },
-    "Email T3":    { "main": [[ { "node": "Wait Day 10", "type": "main", "index": 0 } ]] },
-    "Wait Day 10": { "main": [[ { "node": "Build Prompt T4", "type": "main", "index": 0 } ]] },
-    "Build Prompt T4": { "main": [[ { "node": "Claude T4", "type": "main", "index": 0 } ]] },
-    "Claude T4":   { "main": [[ { "node": "Extract T4", "type": "main", "index": 0 } ]] },
-    "Extract T4":  { "main": [[ { "node": "Email T4",   "type": "main", "index": 0 } ]] },
-    "Email T4":    { "main": [[ { "node": "Wait Day 14", "type": "main", "index": 0 } ]] },
-    "Wait Day 14": { "main": [[ { "node": "Build Prompt T5", "type": "main", "index": 0 } ]] },
-    "Build Prompt T5": { "main": [[ { "node": "Claude T5", "type": "main", "index": 0 } ]] },
-    "Claude T5":   { "main": [[ { "node": "Extract T5", "type": "main", "index": 0 } ]] },
-    "Extract T5":  { "main": [[ { "node": "Email T5",   "type": "main", "index": 0 } ]] },
-    "Email T5":    { "main": [[ { "node": "Wait Day 21", "type": "main", "index": 0 } ]] },
-    "Wait Day 21": { "main": [[ { "node": "Build Prompt T6", "type": "main", "index": 0 } ]] },
-    "Build Prompt T6": { "main": [[ { "node": "Claude T6", "type": "main", "index": 0 } ]] },
-    "Claude T6":   { "main": [[ { "node": "Extract T6", "type": "main", "index": 0 } ]] },
-    "Extract T6":  { "main": [[ { "node": "Email T6",   "type": "main", "index": 0 } ]] }
+    "Wait Day 1": {
+      "main": [
+        [
+          {
+            "node": "Build Prompt T1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Prompt T1": {
+      "main": [
+        [
+          {
+            "node": "Claude T1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Claude T1": {
+      "main": [
+        [
+          {
+            "node": "Extract T1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract T1": {
+      "main": [
+        [
+          {
+            "node": "Email T1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Email T1": {
+      "main": [
+        [
+          {
+            "node": "Wait Day 3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait Day 3": {
+      "main": [
+        [
+          {
+            "node": "Build Prompt T2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Prompt T2": {
+      "main": [
+        [
+          {
+            "node": "Claude T2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Claude T2": {
+      "main": [
+        [
+          {
+            "node": "Extract T2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract T2": {
+      "main": [
+        [
+          {
+            "node": "Email T2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Email T2": {
+      "main": [
+        [
+          {
+            "node": "Wait Day 7",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait Day 7": {
+      "main": [
+        [
+          {
+            "node": "Build Prompt T3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Prompt T3": {
+      "main": [
+        [
+          {
+            "node": "Claude T3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Claude T3": {
+      "main": [
+        [
+          {
+            "node": "Extract T3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract T3": {
+      "main": [
+        [
+          {
+            "node": "Email T3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Email T3": {
+      "main": [
+        [
+          {
+            "node": "Wait Day 10",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait Day 10": {
+      "main": [
+        [
+          {
+            "node": "Build Prompt T4",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Prompt T4": {
+      "main": [
+        [
+          {
+            "node": "Claude T4",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Claude T4": {
+      "main": [
+        [
+          {
+            "node": "Extract T4",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract T4": {
+      "main": [
+        [
+          {
+            "node": "Email T4",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Email T4": {
+      "main": [
+        [
+          {
+            "node": "Wait Day 14",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait Day 14": {
+      "main": [
+        [
+          {
+            "node": "Build Prompt T5",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Prompt T5": {
+      "main": [
+        [
+          {
+            "node": "Claude T5",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Claude T5": {
+      "main": [
+        [
+          {
+            "node": "Extract T5",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract T5": {
+      "main": [
+        [
+          {
+            "node": "Email T5",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Email T5": {
+      "main": [
+        [
+          {
+            "node": "Wait Day 21",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait Day 21": {
+      "main": [
+        [
+          {
+            "node": "Build Prompt T6",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Prompt T6": {
+      "main": [
+        [
+          {
+            "node": "Claude T6",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Claude T6": {
+      "main": [
+        [
+          {
+            "node": "Extract T6",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract T6": {
+      "main": [
+        [
+          {
+            "node": "Email T6",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
   },
   "active": false,
   "settings": {

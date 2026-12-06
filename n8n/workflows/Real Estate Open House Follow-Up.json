@@ -30,7 +30,7 @@
             {
               "id": "token-check-oh-001",
               "leftValue": "={{ $json.headers[\"x-norr-token\"] }}",
-              "rightValue": "=8F68D963-7060-4033-BD04-7593E4B203CB",
+              "rightValue": "=<LEGACY_TOKEN_REDACTED>",
               "operator": {
                 "type": "string",
                 "operation": "startsWith"
@@ -177,29 +177,46 @@
     {
       "parameters": {
         "operation": "executeQuery",
-        "query": "SELECT email_opt_out FROM leads WHERE LOWER(email) = LOWER('{{ $json.email }}') LIMIT 1",
-        "options": { "alwaysOutputData": true }
+        "query": "SELECT email_opt_out FROM leads WHERE LOWER(email) = LOWER($1) LIMIT 1",
+        "options": {
+          "alwaysOutputData": true,
+          "queryReplacement": "={{ [ String(($json.email) ?? '') ] }}"
+        }
       },
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.5,
-      "position": [128, 192],
+      "position": [
+        128,
+        192
+      ],
       "id": "ohf-optout-01-postgres",
       "name": "Check Email Opt-Out",
       "continueOnFail": true,
       "credentials": {
-        "postgres": { "id": "NEON_CREDENTIAL_ID", "name": "Neon Postgres" }
+        "postgres": {
+          "id": "NEON_CREDENTIAL_ID",
+          "name": "Neon Postgres"
+        }
       }
     },
     {
       "parameters": {
         "conditions": {
-          "options": { "caseSensitive": true, "leftValue": "", "typeValidation": "loose", "version": 3 },
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 3
+          },
           "conditions": [
             {
               "id": "ohf-optout-01-cond",
               "leftValue": "={{ ($input.first().json.email_opt_out || false) }}",
               "rightValue": true,
-              "operator": { "type": "boolean", "operation": "true" }
+              "operator": {
+                "type": "boolean",
+                "operation": "true"
+              }
             }
           ],
           "combinator": "and"
@@ -209,7 +226,10 @@
       },
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.3,
-      "position": [352, 192],
+      "position": [
+        352,
+        192
+      ],
       "id": "ohf-optout-01-if",
       "name": "Email Opted Out?"
     },
@@ -402,7 +422,7 @@
       ]
     }
   },
-  "active": true,
+  "active": false,
   "settings": {
     "executionOrder": "v1",
     "binaryMode": "separate"

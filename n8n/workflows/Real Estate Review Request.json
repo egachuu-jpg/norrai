@@ -1,10 +1,12 @@
 {
-  "updatedAt": "2026-06-25T01:34:00.066Z",
-  "createdAt": "2026-05-12T02:09:01.410Z",
   "id": "JPOPWcKVzheC9YXs",
   "name": "Real Estate Review Request",
   "active": true,
+  "activeVersionId": "bfed640b-3372-4bd4-9bef-efe514b1e0e4",
+  "createdAt": "2026-05-12T02:09:01.410Z",
+  "updatedAt": "2026-12-04T19:48:37.093Z",
   "isArchived": false,
+  "versionId": "bfed640b-3372-4bd4-9bef-efe514b1e0e4",
   "nodes": [
     {
       "parameters": {
@@ -35,7 +37,7 @@
             {
               "id": "token-check-review-001",
               "leftValue": "={{ $json.headers[\"x-norr-token\"] }}",
-              "rightValue": "8F68D963-7060-4033-BD04-7593E4B203CB",
+              "rightValue": "<LEGACY_TOKEN_REDACTED>",
               "operator": {
                 "type": "string",
                 "operation": "equals"
@@ -262,8 +264,10 @@
       ],
       "parameters": {
         "operation": "executeQuery",
-        "query": "SELECT id FROM clients WHERE primary_contact_email = '{{ $json.body.agent_email }}' LIMIT 1",
-        "options": {}
+        "query": "SELECT id FROM clients WHERE primary_contact_email = $1 LIMIT 1",
+        "options": {
+          "queryReplacement": "={{ [ String(($json.body.agent_email) ?? '') ] }}"
+        }
       },
       "credentials": {
         "postgres": {
@@ -284,8 +288,10 @@
       ],
       "parameters": {
         "operation": "executeQuery",
-        "query": "INSERT INTO workflow_events (client_id, workflow_name, event_type, payload)\nVALUES (\n  '{{ $json.id || \"e2f9934c-4d28-4bb4-ac90-4284c1123517\" }}',\n  'review_request',\n  'triggered',\n  json_build_object('execution_id', '{{ $execution.id }}')::jsonb\n)",
-        "options": {}
+        "query": "INSERT INTO workflow_events (client_id, workflow_name, event_type, payload)\nVALUES (\n  $1,\n  'review_request',\n  'triggered',\n  json_build_object('execution_id', '{{ $execution.id }}')::jsonb\n)",
+        "options": {
+          "queryReplacement": "={{ [ String(($json.id || \"e2f9934c-4d28-4bb4-ac90-4284c1123517\") ?? '') ] }}"
+        }
       },
       "credentials": {
         "postgres": {
@@ -306,8 +312,10 @@
       ],
       "parameters": {
         "operation": "executeQuery",
-        "query": "INSERT INTO workflow_events (client_id, workflow_name, event_type, payload)\nVALUES (\n  COALESCE(NULLIF(NULLIF('{{ $('Lookup Client').first().json.id }}', ''), 'null'), 'e2f9934c-4d28-4bb4-ac90-4284c1123517')::uuid,\n  'review_request',\n  'completed',\n  json_build_object('execution_id', '{{ $execution.id }}')::jsonb\n)",
-        "options": {}
+        "query": "INSERT INTO workflow_events (client_id, workflow_name, event_type, payload)\nVALUES (\n  COALESCE(NULLIF(NULLIF($1, ''), 'null'), 'e2f9934c-4d28-4bb4-ac90-4284c1123517')::uuid,\n  'review_request',\n  'completed',\n  json_build_object('execution_id', '{{ $execution.id }}')::jsonb\n)",
+        "options": {
+          "queryReplacement": "={{ [ String(($('Lookup Client').first().json.id) ?? '') ] }}"
+        }
       },
       "credentials": {
         "postgres": {
@@ -446,23 +454,15 @@
     "timeSavedMode": "fixed",
     "errorWorkflow": "Al6gagYmiq1feOWq",
     "callerPolicy": "workflowsFromSameOwner",
-    "availableInMCP": false
-  },
-  "staticData": null,
-  "meta": {
-    "templateCredsSetupCompleted": true
+    "availableInMCP": true
   },
   "pinData": {},
-  "versionId": "bfed640b-3372-4bd4-9bef-efe514b1e0e4",
-  "activeVersionId": "bfed640b-3372-4bd4-9bef-efe514b1e0e4",
-  "versionCounter": 25,
-  "triggerCount": 1,
   "tags": [
     {
-      "updatedAt": "2026-05-01T01:39:33.838Z",
-      "createdAt": "2026-05-01T01:39:33.838Z",
       "id": "hF4YeAdcnZuVMhqJ",
-      "name": "real estate"
+      "name": "real estate",
+      "createdAt": "2026-05-01T01:39:33.838Z",
+      "updatedAt": "2026-05-01T01:39:33.838Z"
     }
   ]
 }

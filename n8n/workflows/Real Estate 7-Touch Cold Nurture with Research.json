@@ -30,7 +30,7 @@
         500
       ],
       "id": "c3d4e5f6-0002-4000-8000-000000000002",
-      "name": "Auto-Trigger (future \u2014 wire to Token Check when ready)",
+      "name": "Auto-Trigger (future — wire to Token Check when ready)",
       "webhookId": "nurture-auto-trigger-research-001"
     },
     {
@@ -46,7 +46,7 @@
             {
               "id": "token-check-nurture-001",
               "leftValue": "={{ $json.headers[\"x-norr-token\"] }}",
-              "rightValue": "=8F68D963-7060-4033-BD04-7593E4B203CB",
+              "rightValue": "=<LEGACY_TOKEN_REDACTED>",
               "operator": {
                 "type": "string",
                 "operation": "startsWith"
@@ -89,7 +89,7 @@
           "parameters": [
             {
               "name": "x-norr-token",
-              "value": "8F68D963-7060-4033-BD04-7593E4B203CB"
+              "value": "<LEGACY_TOKEN_REDACTED>"
             },
             {
               "name": "Content-Type",
@@ -114,7 +114,7 @@
     },
     {
       "parameters": {
-        "jsCode": "let insight_block = '';\nlet research_detail = '';\ntry {\n  const research = $('Call Research Agent').first().json;\n  if (research && research.status === 'ok') {\n    insight_block = research.insight_block || '';\n    const lines = [];\n    if (research.walkability && research.walkability.description) {\n      lines.push(`Walkability: ${research.walkability.description}`);\n    }\n    if (Array.isArray(research.schools) && research.schools.length > 0) {\n      lines.push('Nearby schools:');\n      research.schools.forEach(s => {\n        let entry = `  - ${s.name} (${s.grades})`;\n        if (s.rating) entry += ` \u2014 ${s.rating}/10`;\n        if (s.distance_miles) entry += `, ${s.distance_miles} mi away`;\n        lines.push(entry);\n      });\n    }\n    if (research.market) {\n      const m = research.market;\n      const mParts = [];\n      if (m.median_sale_price) mParts.push(`median sale price $${Number(m.median_sale_price).toLocaleString()}`);\n      if (m.median_days_on_market) mParts.push(`avg ${m.median_days_on_market} days on market`);\n      if (m.yoy_price_trend) mParts.push(`${m.yoy_price_trend} YoY`);\n      if (mParts.length) lines.push(`Market: ${mParts.join(' \u00b7 ')}`);\n    }\n    research_detail = lines.join('\\n');\n  }\n} catch(e) {}\n\nreturn [{ json: { ...$('Prep Fields').first().json, insight_block, research_detail } }];"
+        "jsCode": "let insight_block = '';\nlet research_detail = '';\ntry {\n  const research = $('Call Research Agent').first().json;\n  if (research && research.status === 'ok') {\n    insight_block = research.insight_block || '';\n    const lines = [];\n    if (research.walkability && research.walkability.description) {\n      lines.push(`Walkability: ${research.walkability.description}`);\n    }\n    if (Array.isArray(research.schools) && research.schools.length > 0) {\n      lines.push('Nearby schools:');\n      research.schools.forEach(s => {\n        let entry = `  - ${s.name} (${s.grades})`;\n        if (s.rating) entry += ` — ${s.rating}/10`;\n        if (s.distance_miles) entry += `, ${s.distance_miles} mi away`;\n        lines.push(entry);\n      });\n    }\n    if (research.market) {\n      const m = research.market;\n      const mParts = [];\n      if (m.median_sale_price) mParts.push(`median sale price $${Number(m.median_sale_price).toLocaleString()}`);\n      if (m.median_days_on_market) mParts.push(`avg ${m.median_days_on_market} days on market`);\n      if (m.yoy_price_trend) mParts.push(`${m.yoy_price_trend} YoY`);\n      if (mParts.length) lines.push(`Market: ${mParts.join(' · ')}`);\n    }\n    research_detail = lines.join('\\n');\n  }\n} catch(e) {}\n\nreturn [{ json: { ...$('Prep Fields').first().json, insight_block, research_detail } }];"
       },
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -148,7 +148,7 @@
             {
               "id": "prompt-t1",
               "name": "prompt",
-              "value": "=You are {{ $('Prep Fields').first().json.agent_name }}, a real estate agent following up with a lead who went quiet.\n\nLEAD: {{ $('Prep Fields').first().json.lead_name }}\nProperty: {{ $('Prep Fields').first().json.property_address }}\nPrice: {{ $('Prep Fields').first().json.price_range }}\nBeds/Baths: {{ $('Prep Fields').first().json.beds }} bed / {{ $('Prep Fields').first().json.baths }} bath\nTheir original message: {{ $('Prep Fields').first().json.lead_message }}\nSource: {{ $('Prep Fields').first().json.source }}\n\nRESEARCH DATA (verified from public sources \u2014 use to make the message feel informed):\n{{ $('Enrich with Research').first().json.research_detail || $('Enrich with Research').first().json.insight_block || 'No research data available.' }}\n\nThis is TOUCH 1 of 6 \u2014 Day 1. Channel: EMAIL.\nAngle: Warm follow-up. You reached out once and didn't hear back. Keep it short, reference the property specifically, ask if they have any questions. No pressure. Sign off with your name and phone: {{ $('Prep Fields').first().json.agent_phone }}\n\nWrite a subject line and email body. Format exactly as:\nSUBJECT: [subject here]\nBODY: [email body here]\n\nKeep the body under 80 words. Warm and personal.",
+              "value": "=You are {{ $('Prep Fields').first().json.agent_name }}, a real estate agent following up with a lead who went quiet.\n\nLEAD: {{ $('Prep Fields').first().json.lead_name }}\nProperty: {{ $('Prep Fields').first().json.property_address }}\nPrice: {{ $('Prep Fields').first().json.price_range }}\nBeds/Baths: {{ $('Prep Fields').first().json.beds }} bed / {{ $('Prep Fields').first().json.baths }} bath\nTheir original message: {{ $('Prep Fields').first().json.lead_message }}\nSource: {{ $('Prep Fields').first().json.source }}\n\nRESEARCH DATA (verified from public sources — use to make the message feel informed):\n{{ $('Enrich with Research').first().json.research_detail || $('Enrich with Research').first().json.insight_block || 'No research data available.' }}\n\nThis is TOUCH 1 of 6 — Day 1. Channel: EMAIL.\nAngle: Warm follow-up. You reached out once and didn't hear back. Keep it short, reference the property specifically, ask if they have any questions. No pressure. Sign off with your name and phone: {{ $('Prep Fields').first().json.agent_phone }}\n\nWrite a subject line and email body. Format exactly as:\nSUBJECT: [subject here]\nBODY: [email body here]\n\nKeep the body under 80 words. Warm and personal.",
               "type": "string"
             }
           ]
@@ -266,7 +266,7 @@
             {
               "id": "prompt-t2",
               "name": "prompt",
-              "value": "=You are {{ $('Prep Fields').first().json.agent_name }}, a real estate agent.\n\nLEAD: {{ $('Prep Fields').first().json.lead_name }}\nProperty: {{ $('Prep Fields').first().json.property_address }}\nPrice: {{ $('Prep Fields').first().json.price_range }}\nBeds/Baths: {{ $('Prep Fields').first().json.beds }} bed / {{ $('Prep Fields').first().json.baths }} bath\nTheir original message: {{ $('Prep Fields').first().json.lead_message }}\n\nRESEARCH DATA (share one specific fact from this as a genuine tip \u2014 if unavailable, use a property detail instead):\n{{ $('Enrich with Research').first().json.research_detail || $('Enrich with Research').first().json.insight_block || '' }}\n\nThis is TOUCH 2 of 6 \u2014 Day 3. Channel: SMS.\nAngle: Share one specific market fact from the data above as a genuine tip. If no data is available, pick a compelling property detail instead. Make it feel like a genuine tip, not a follow-up. No \"just checking in.\" Sign off with your name and phone: {{ $('Prep Fields').first().json.agent_phone }}\n\nReturn ONLY the SMS text. Under 160 characters. No labels.",
+              "value": "=You are {{ $('Prep Fields').first().json.agent_name }}, a real estate agent.\n\nLEAD: {{ $('Prep Fields').first().json.lead_name }}\nProperty: {{ $('Prep Fields').first().json.property_address }}\nPrice: {{ $('Prep Fields').first().json.price_range }}\nBeds/Baths: {{ $('Prep Fields').first().json.beds }} bed / {{ $('Prep Fields').first().json.baths }} bath\nTheir original message: {{ $('Prep Fields').first().json.lead_message }}\n\nRESEARCH DATA (share one specific fact from this as a genuine tip — if unavailable, use a property detail instead):\n{{ $('Enrich with Research').first().json.research_detail || $('Enrich with Research').first().json.insight_block || '' }}\n\nThis is TOUCH 2 of 6 — Day 3. Channel: SMS.\nAngle: Share one specific market fact from the data above as a genuine tip. If no data is available, pick a compelling property detail instead. Make it feel like a genuine tip, not a follow-up. No \"just checking in.\" Sign off with your name and phone: {{ $('Prep Fields').first().json.agent_phone }}\n\nReturn ONLY the SMS text. Under 160 characters. No labels.",
               "type": "string"
             }
           ]
@@ -380,7 +380,7 @@
             {
               "id": "prompt-t3",
               "name": "prompt",
-              "value": "=You are {{ $('Prep Fields').first().json.agent_name }}, a real estate agent.\n\nLEAD: {{ $('Prep Fields').first().json.lead_name }}\nProperty: {{ $('Prep Fields').first().json.property_address }}\nPrice: {{ $('Prep Fields').first().json.price_range }}\nBeds/Baths: {{ $('Prep Fields').first().json.beds }} bed / {{ $('Prep Fields').first().json.baths }} bath\nTheir original message: {{ $('Prep Fields').first().json.lead_message }}\n\nRESEARCH DATA (use this \u2014 do not invent statistics):\n{{ $('Enrich with Research').first().json.research_detail || $('Enrich with Research').first().json.insight_block || 'No market data available for this area.' }}\n\nThis is TOUCH 3 of 6 \u2014 Day 7. Channel: EMAIL.\nAngle: Value-add market intel. Use the verified data above \u2014 do not invent statistics. If no data is available, share something genuinely useful about the property or the process. Make them feel like you're giving them useful intel, not chasing them. Sign off with your name and phone: {{ $('Prep Fields').first().json.agent_phone }}\n\nWrite a subject line and email body. Format exactly as:\nSUBJECT: [subject here]\nBODY: [email body here]\n\nBody under 100 words. Informative, not salesy.",
+              "value": "=You are {{ $('Prep Fields').first().json.agent_name }}, a real estate agent.\n\nLEAD: {{ $('Prep Fields').first().json.lead_name }}\nProperty: {{ $('Prep Fields').first().json.property_address }}\nPrice: {{ $('Prep Fields').first().json.price_range }}\nBeds/Baths: {{ $('Prep Fields').first().json.beds }} bed / {{ $('Prep Fields').first().json.baths }} bath\nTheir original message: {{ $('Prep Fields').first().json.lead_message }}\n\nRESEARCH DATA (use this — do not invent statistics):\n{{ $('Enrich with Research').first().json.research_detail || $('Enrich with Research').first().json.insight_block || 'No market data available for this area.' }}\n\nThis is TOUCH 3 of 6 — Day 7. Channel: EMAIL.\nAngle: Value-add market intel. Use the verified data above — do not invent statistics. If no data is available, share something genuinely useful about the property or the process. Make them feel like you're giving them useful intel, not chasing them. Sign off with your name and phone: {{ $('Prep Fields').first().json.agent_phone }}\n\nWrite a subject line and email body. Format exactly as:\nSUBJECT: [subject here]\nBODY: [email body here]\n\nBody under 100 words. Informative, not salesy.",
               "type": "string"
             }
           ]
@@ -498,7 +498,7 @@
             {
               "id": "prompt-t4",
               "name": "prompt",
-              "value": "=You are {{ $('Prep Fields').first().json.agent_name }}, a real estate agent.\n\nLEAD: {{ $('Prep Fields').first().json.lead_name }}\nProperty: {{ $('Prep Fields').first().json.property_address }}\nPrice: {{ $('Prep Fields').first().json.price_range }}\nTheir original message: {{ $('Prep Fields').first().json.lead_message }}\n\nThis is TOUCH 4 of 6 \u2014 Day 10. Channel: SMS.\nAngle: Soft check-in. Are they still searching? Maybe their situation changed. Keep it genuinely curious, not needy. One or two sentences max. Sign off with your name: {{ $('Prep Fields').first().json.agent_name }}\n\nReturn ONLY the SMS text. Under 160 characters. No labels.",
+              "value": "=You are {{ $('Prep Fields').first().json.agent_name }}, a real estate agent.\n\nLEAD: {{ $('Prep Fields').first().json.lead_name }}\nProperty: {{ $('Prep Fields').first().json.property_address }}\nPrice: {{ $('Prep Fields').first().json.price_range }}\nTheir original message: {{ $('Prep Fields').first().json.lead_message }}\n\nThis is TOUCH 4 of 6 — Day 10. Channel: SMS.\nAngle: Soft check-in. Are they still searching? Maybe their situation changed. Keep it genuinely curious, not needy. One or two sentences max. Sign off with your name: {{ $('Prep Fields').first().json.agent_name }}\n\nReturn ONLY the SMS text. Under 160 characters. No labels.",
               "type": "string"
             }
           ]
@@ -612,7 +612,7 @@
             {
               "id": "prompt-t5",
               "name": "prompt",
-              "value": "=You are {{ $('Prep Fields').first().json.agent_name }}, a real estate agent.\n\nLEAD: {{ $('Prep Fields').first().json.lead_name }}\nProperty: {{ $('Prep Fields').first().json.property_address }}\nPrice: {{ $('Prep Fields').first().json.price_range }}\nTheir original message: {{ $('Prep Fields').first().json.lead_message }}\n\nThis is TOUCH 5 of 6 \u2014 Day 14. Channel: EMAIL.\nAngle: No pressure at all. Acknowledge that timing is everything in real estate and people's situations change. You're not going anywhere. Offer to answer any questions whenever they're ready \u2014 even if it's months from now. Warm and genuinely patient tone. Sign off with your name and phone: {{ $('Prep Fields').first().json.agent_phone }}\n\nWrite a subject line and email body. Format exactly as:\nSUBJECT: [subject here]\nBODY: [email body here]\n\nBody under 80 words.",
+              "value": "=You are {{ $('Prep Fields').first().json.agent_name }}, a real estate agent.\n\nLEAD: {{ $('Prep Fields').first().json.lead_name }}\nProperty: {{ $('Prep Fields').first().json.property_address }}\nPrice: {{ $('Prep Fields').first().json.price_range }}\nTheir original message: {{ $('Prep Fields').first().json.lead_message }}\n\nThis is TOUCH 5 of 6 — Day 14. Channel: EMAIL.\nAngle: No pressure at all. Acknowledge that timing is everything in real estate and people's situations change. You're not going anywhere. Offer to answer any questions whenever they're ready — even if it's months from now. Warm and genuinely patient tone. Sign off with your name and phone: {{ $('Prep Fields').first().json.agent_phone }}\n\nWrite a subject line and email body. Format exactly as:\nSUBJECT: [subject here]\nBODY: [email body here]\n\nBody under 80 words.",
               "type": "string"
             }
           ]
@@ -730,7 +730,7 @@
             {
               "id": "prompt-t6",
               "name": "prompt",
-              "value": "=You are {{ $('Prep Fields').first().json.agent_name }}, a real estate agent.\n\nLEAD: {{ $('Prep Fields').first().json.lead_name }}\nProperty: {{ $('Prep Fields').first().json.property_address }}\nPrice: {{ $('Prep Fields').first().json.price_range }}\nTheir original message: {{ $('Prep Fields').first().json.lead_message }}\n\nThis is TOUCH 6 of 6 \u2014 Day 21. Channel: SMS. This is the last message.\nAngle: Final touch. Low pressure, door wide open. Something like: you won't keep reaching out, but you're here whenever they're ready. Leave a genuinely warm impression. No guilt, no urgency. Sign off with your name: {{ $('Prep Fields').first().json.agent_name }}\n\nReturn ONLY the SMS text. Under 160 characters. No labels.",
+              "value": "=You are {{ $('Prep Fields').first().json.agent_name }}, a real estate agent.\n\nLEAD: {{ $('Prep Fields').first().json.lead_name }}\nProperty: {{ $('Prep Fields').first().json.property_address }}\nPrice: {{ $('Prep Fields').first().json.price_range }}\nTheir original message: {{ $('Prep Fields').first().json.lead_message }}\n\nThis is TOUCH 6 of 6 — Day 21. Channel: SMS. This is the last message.\nAngle: Final touch. Low pressure, door wide open. Something like: you won't keep reaching out, but you're here whenever they're ready. Leave a genuinely warm impression. No guilt, no urgency. Sign off with your name: {{ $('Prep Fields').first().json.agent_name }}\n\nReturn ONLY the SMS text. Under 160 characters. No labels.",
               "type": "string"
             }
           ]
@@ -825,8 +825,11 @@
     {
       "parameters": {
         "operation": "executeQuery",
-        "query": "SELECT sms_opt_out FROM leads WHERE phone = '{{ $(\"Prep Fields\").item.json.phone }}' LIMIT 1",
-        "continueOnFail": true
+        "query": "SELECT sms_opt_out FROM leads WHERE phone = $1 LIMIT 1",
+        "continueOnFail": true,
+        "options": {
+          "queryReplacement": "={{ [ String(($(\"Prep Fields\").item.json.phone) ?? '') ] }}"
+        }
       },
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.5,
@@ -878,8 +881,11 @@
     {
       "parameters": {
         "operation": "executeQuery",
-        "query": "SELECT sms_opt_out FROM leads WHERE phone = '{{ $(\"Prep Fields\").item.json.phone }}' LIMIT 1",
-        "continueOnFail": true
+        "query": "SELECT sms_opt_out FROM leads WHERE phone = $1 LIMIT 1",
+        "continueOnFail": true,
+        "options": {
+          "queryReplacement": "={{ [ String(($(\"Prep Fields\").item.json.phone) ?? '') ] }}"
+        }
       },
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.5,
@@ -931,8 +937,11 @@
     {
       "parameters": {
         "operation": "executeQuery",
-        "query": "SELECT sms_opt_out FROM leads WHERE phone = '{{ $(\"Prep Fields\").item.json.phone }}' LIMIT 1",
-        "continueOnFail": true
+        "query": "SELECT sms_opt_out FROM leads WHERE phone = $1 LIMIT 1",
+        "continueOnFail": true,
+        "options": {
+          "queryReplacement": "={{ [ String(($(\"Prep Fields\").item.json.phone) ?? '') ] }}"
+        }
       },
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.5,

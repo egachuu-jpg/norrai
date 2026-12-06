@@ -1,10 +1,12 @@
 {
-  "updatedAt": "2026-06-25T01:33:56.812Z",
-  "createdAt": "2026-05-11T22:59:35.233Z",
   "id": "VzNYr7R5DdiTvni9",
   "name": "Real Estate Open House Follow-Up Weichert",
   "active": true,
+  "activeVersionId": "bfb5f994-8fc2-467f-8fca-f033d53e7b2a",
+  "createdAt": "2026-05-11T22:59:35.233Z",
+  "updatedAt": "2026-12-04T19:48:37.093Z",
   "isArchived": false,
+  "versionId": "bfb5f994-8fc2-467f-8fca-f033d53e7b2a",
   "nodes": [
     {
       "parameters": {
@@ -35,7 +37,7 @@
             {
               "id": "woh-token-check-001",
               "leftValue": "={{ $json.headers[\"x-norr-token\"] }}",
-              "rightValue": "=8F68D963-7060-4033-BD04-7593E4B203CB",
+              "rightValue": "=<LEGACY_TOKEN_REDACTED>",
               "operator": {
                 "type": "string",
                 "operation": "startsWith"
@@ -59,8 +61,10 @@
     {
       "parameters": {
         "operation": "executeQuery",
-        "query": "SELECT id FROM clients WHERE primary_contact_email = '{{ $json.body.agent_email }}' LIMIT 1",
-        "options": {}
+        "query": "SELECT id FROM clients WHERE primary_contact_email = $1 LIMIT 1",
+        "options": {
+          "queryReplacement": "={{ [ String(($json.body.agent_email) ?? '') ] }}"
+        }
       },
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.5,
@@ -82,8 +86,10 @@
     {
       "parameters": {
         "operation": "executeQuery",
-        "query": "INSERT INTO workflow_events (client_id, workflow_name, event_type, payload)\nVALUES (\n  '{{ $json.id || \"e2f9934c-4d28-4bb4-ac90-4284c1123517\" }}',\n  'open_house_follow_up_weichert',\n  'triggered',\n  json_build_object('agent_email', '{{ $('Receive Sign-In').first().json.body.agent_email }}'  )::jsonb\n)",
-        "options": {}
+        "query": "INSERT INTO workflow_events (client_id, workflow_name, event_type, payload)\nVALUES (\n  $1,\n  'open_house_follow_up_weichert',\n  'triggered',\n  json_build_object('agent_email', $2::text  )::jsonb\n)",
+        "options": {
+          "queryReplacement": "={{ [ String(($json.id || \"e2f9934c-4d28-4bb4-ac90-4284c1123517\") ?? ''), String(($('Receive Sign-In').first().json.body.agent_email) ?? '') ] }}"
+        }
       },
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.5,
@@ -152,8 +158,10 @@
     {
       "parameters": {
         "operation": "executeQuery",
-        "query": "SELECT id FROM leads\nWHERE email = NULLIF(trim('{{ $json.email }}'), '')\n  AND client_id = (SELECT id FROM clients WHERE primary_contact_email = '{{ $json.agent_email }}' LIMIT 1)\nLIMIT 1",
-        "options": {}
+        "query": "SELECT id FROM leads\nWHERE email = NULLIF(trim($1), '')\n  AND client_id = (SELECT id FROM clients WHERE primary_contact_email = $2 LIMIT 1)\nLIMIT 1",
+        "options": {
+          "queryReplacement": "={{ [ String(($json.email) ?? ''), String(($json.agent_email) ?? '') ] }}"
+        }
       },
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.5,
@@ -322,8 +330,10 @@
     {
       "parameters": {
         "operation": "executeQuery",
-        "query": "SELECT email_opt_out FROM leads WHERE LOWER(email) = LOWER('{{ $json.email }}') LIMIT 1",
-        "options": {}
+        "query": "SELECT email_opt_out FROM leads WHERE LOWER(email) = LOWER($1) LIMIT 1",
+        "options": {
+          "queryReplacement": "={{ [ String(($json.email) ?? '') ] }}"
+        }
       },
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.5,
@@ -449,8 +459,10 @@
     {
       "parameters": {
         "operation": "executeQuery",
-        "query": "INSERT INTO workflow_events (client_id, workflow_name, event_type, payload)\nVALUES (\n  (SELECT id FROM clients WHERE primary_contact_email = '{{ $('Prep Wait Time').first().json.agent_email }}' LIMIT 1),\n  'open_house_follow_up_weichert',\n  'completed',\n  json_build_object('attendee_email', '{{ $('Extract Message').first().json.email }}'  )::jsonb\n)",
-        "options": {}
+        "query": "INSERT INTO workflow_events (client_id, workflow_name, event_type, payload)\nVALUES (\n  (SELECT id FROM clients WHERE primary_contact_email = $1 LIMIT 1),\n  'open_house_follow_up_weichert',\n  'completed',\n  json_build_object('attendee_email', $2::text  )::jsonb\n)",
+        "options": {
+          "queryReplacement": "={{ [ String(($('Prep Wait Time').first().json.agent_email) ?? ''), String(($('Extract Message').first().json.email) ?? '') ] }}"
+        }
       },
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.5,
@@ -520,8 +532,10 @@
     {
       "parameters": {
         "operation": "executeQuery",
-        "query": "INSERT INTO workflow_events (client_id, workflow_name, event_type, payload)\nVALUES (\n  (SELECT id FROM clients WHERE primary_contact_email = '{{ $('Prep Wait Time').first().json.agent_email }}' LIMIT 1),\n  'open_house_follow_up_weichert',\n  'completed',\n  json_build_object('path', 'represented_buyer', 'attendee_email', '{{ $('Prep Wait Time').first().json.email }}')::jsonb\n)",
-        "options": {}
+        "query": "INSERT INTO workflow_events (client_id, workflow_name, event_type, payload)\nVALUES (\n  (SELECT id FROM clients WHERE primary_contact_email = $1 LIMIT 1),\n  'open_house_follow_up_weichert',\n  'completed',\n  json_build_object('path', 'represented_buyer', 'attendee_email', $2::text)::jsonb\n)",
+        "options": {
+          "queryReplacement": "={{ [ String(($('Prep Wait Time').first().json.agent_email) ?? ''), String(($('Prep Wait Time').first().json.email) ?? '') ] }}"
+        }
       },
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.5,
@@ -771,23 +785,15 @@
     "timeSavedMode": "fixed",
     "errorWorkflow": "Al6gagYmiq1feOWq",
     "callerPolicy": "workflowsFromSameOwner",
-    "availableInMCP": false
-  },
-  "staticData": null,
-  "meta": {
-    "templateCredsSetupCompleted": true
+    "availableInMCP": true
   },
   "pinData": {},
-  "versionId": "592d19bc-dae4-4f7a-9383-2fcfaacf378e",
-  "activeVersionId": "592d19bc-dae4-4f7a-9383-2fcfaacf378e",
-  "versionCounter": 89,
-  "triggerCount": 1,
   "tags": [
     {
-      "updatedAt": "2026-05-01T01:39:33.838Z",
-      "createdAt": "2026-05-01T01:39:33.838Z",
       "id": "hF4YeAdcnZuVMhqJ",
-      "name": "real estate"
+      "name": "real estate",
+      "createdAt": "2026-05-01T01:39:33.838Z",
+      "updatedAt": "2026-05-01T01:39:33.838Z"
     }
   ]
 }

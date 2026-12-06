@@ -1,5 +1,12 @@
 {
+  "id": "trbeKbG4GrYaDCBZ",
   "name": "Nurture Prompt Confirm",
+  "active": false,
+  "activeVersionId": null,
+  "createdAt": "2026-05-13T03:12:57.409Z",
+  "updatedAt": "2026-12-04T19:48:37.093Z",
+  "isArchived": false,
+  "versionId": "7967537d-32ef-455a-a072-9618f8ab4823",
   "nodes": [
     {
       "parameters": {
@@ -30,7 +37,7 @@
             {
               "id": "npc-token-001",
               "leftValue": "={{ $json.query.token }}",
-              "rightValue": "8F68D963-7060-4033-BD04-7593E4B203CB",
+              "rightValue": "<LEGACY_TOKEN_REDACTED>",
               "operator": {
                 "type": "string",
                 "operation": "equals"
@@ -79,8 +86,10 @@
     {
       "parameters": {
         "operation": "executeQuery",
-        "query": "INSERT INTO workflow_events (client_id, workflow_name, event_type, payload) VALUES ('e2f9934c-4d28-4bb4-ac90-4284c1123517'::uuid, 'nurture_prompt_confirm', 'triggered', '{\"execution_id\": \"{{ $execution.id }}\", \"lead_id\": \"{{ $json.query.lead_id }}\"}'::jsonb)",
-        "options": {}
+        "query": "INSERT INTO workflow_events (client_id, workflow_name, event_type, payload) VALUES ('e2f9934c-4d28-4bb4-ac90-4284c1123517'::uuid, 'nurture_prompt_confirm', 'triggered', json_build_object('execution_id', '{{ $execution.id }}', 'lead_id', $1::text)::jsonb)",
+        "options": {
+          "queryReplacement": "={{ [ String($json.query.lead_id ?? '') ] }}"
+        }
       },
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.5,
@@ -253,7 +262,7 @@
     },
     {
       "parameters": {
-        "jsCode": "const lead = $('Lookup Lead').first().json;\nconst meta = (typeof lead.metadata === 'string' ? JSON.parse(lead.metadata) : lead.metadata) || {};\nreturn [{ json: {\n  agent_name:       lead.agent_name     || '',\n  agent_email:      lead.agent_email    || '',\n  agent_phone:      lead.agent_phone    || '',\n  lead_name:        lead.lead_name      || '',\n  phone:            lead.phone          || '',\n  email:            lead.email          || '',\n  source:           lead.source         || '',\n  lead_message:     lead.lead_message   || '',\n  property_address: meta.property_address || '',\n  property_street:  meta.property_street  || '',\n  property_city:    meta.property_city    || '',\n  property_state:   meta.property_state   || '',\n  property_zip:     meta.property_zip     || '',\n  source_form:      'nurture_prompt_confirm',\n  client_token:     '8F68D963-7060-4033-BD04-7593E4B203CB',\n  client_id:        lead.client_id,\n  lead_id:          lead.id\n} }];"
+        "jsCode": "const lead = $('Lookup Lead').first().json;\nconst meta = (typeof lead.metadata === 'string' ? JSON.parse(lead.metadata) : lead.metadata) || {};\nreturn [{ json: {\n  agent_name:       lead.agent_name     || '',\n  agent_email:      lead.agent_email    || '',\n  agent_phone:      lead.agent_phone    || '',\n  lead_name:        lead.lead_name      || '',\n  phone:            lead.phone          || '',\n  email:            lead.email          || '',\n  source:           lead.source         || '',\n  lead_message:     lead.lead_message   || '',\n  property_address: meta.property_address || '',\n  property_street:  meta.property_street  || '',\n  property_city:    meta.property_city    || '',\n  property_state:   meta.property_state   || '',\n  property_zip:     meta.property_zip     || '',\n  source_form:      'nurture_prompt_confirm',\n  client_token:     '<LEGACY_TOKEN_REDACTED>',\n  client_id:        lead.client_id,\n  lead_id:          lead.id\n} }];"
       },
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -267,7 +276,7 @@
     {
       "parameters": {
         "method": "POST",
-        "url": "https://norrai.app.n8n.cloud/webhook/cn-enroll",
+        "url": "https://norrai.app.n8n.cloud/webhook/nurture-enroll",
         "sendBody": true,
         "specifyBody": "json",
         "jsonBody": "={{ JSON.stringify($json) }}",
@@ -365,7 +374,6 @@
       "name": "Respond: Success"
     }
   ],
-  "pinData": {},
   "connections": {
     "Receive Click": {
       "main": [
@@ -521,27 +529,21 @@
       ]
     }
   },
-  "active": false,
   "settings": {
     "executionOrder": "v1",
     "binaryMode": "separate",
     "timeSavedMode": "fixed",
     "errorWorkflow": "Al6gagYmiq1feOWq",
     "callerPolicy": "workflowsFromSameOwner",
-    "availableInMCP": false
+    "availableInMCP": true
   },
-  "versionId": "7967537d-32ef-455a-a072-9618f8ab4823",
-  "meta": {
-    "templateCredsSetupCompleted": true,
-    "instanceId": "0d4efb408d47ca7fe5f9bfa9b6b5b1a6e6f8fcb31cb2584a172b735d47653914"
-  },
-  "id": "trbeKbG4GrYaDCBZ",
+  "pinData": {},
   "tags": [
     {
-      "updatedAt": "2026-05-01T01:39:33.838Z",
-      "createdAt": "2026-05-01T01:39:33.838Z",
       "id": "hF4YeAdcnZuVMhqJ",
-      "name": "real estate"
+      "name": "real estate",
+      "createdAt": "2026-05-01T01:39:33.838Z",
+      "updatedAt": "2026-05-01T01:39:33.838Z"
     }
   ]
 }

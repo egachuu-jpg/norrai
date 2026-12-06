@@ -1,14 +1,12 @@
 {
   "id": "Oefs1c47JtXBzVUY",
   "name": "Real Estate Lead Cleanser",
-  "description": null,
   "active": true,
   "activeVersionId": "d6cd0029-ce98-42eb-b6b6-f7c7766f4533",
   "createdAt": "2026-05-14T12:28:00.661Z",
   "updatedAt": "2026-12-04T20:08:57.333Z",
   "isArchived": false,
   "versionId": "d6cd0029-ce98-42eb-b6b6-f7c7766f4533",
-  "sourceWorkflowId": null,
   "nodes": [
     {
       "id": "df80fe34-370d-4256-abe2-1136aec1504e",
@@ -325,8 +323,10 @@
       ],
       "parameters": {
         "operation": "executeQuery",
-        "query": "INSERT INTO workflow_events (client_id, workflow_name, event_type, payload)\nVALUES (\n  '{{ $json.id }}',\n  'lead_cleanser',\n  'triggered',\n  json_build_object('execution_id', '{{ $execution.id }}')::jsonb\n)",
-        "options": {}
+        "query": "INSERT INTO workflow_events (client_id, workflow_name, event_type, payload)\nVALUES (\n  $1,\n  'lead_cleanser',\n  'triggered',\n  json_build_object('execution_id', '{{ $execution.id }}')::jsonb\n)",
+        "options": {
+          "queryReplacement": "={{ [ String(($json.id) ?? '') ] }}"
+        }
       },
       "credentials": {
         "postgres": {
@@ -347,8 +347,10 @@
       ],
       "parameters": {
         "operation": "executeQuery",
-        "query": "INSERT INTO workflow_events (client_id, workflow_name, event_type, payload)\nVALUES (\n  COALESCE(NULLIF(NULLIF('{{ $(\"Resolve Token\").first().json.id }}', ''), 'null'), 'e2f9934c-4d28-4bb4-ac90-4284c1123517')::uuid,\n  'lead_cleanser',\n  'completed',\n  json_build_object('execution_id', '{{ $execution.id }}')::jsonb\n)",
-        "options": {}
+        "query": "INSERT INTO workflow_events (client_id, workflow_name, event_type, payload)\nVALUES (\n  COALESCE(NULLIF(NULLIF($1, ''), 'null'), 'e2f9934c-4d28-4bb4-ac90-4284c1123517')::uuid,\n  'lead_cleanser',\n  'completed',\n  json_build_object('execution_id', '{{ $execution.id }}')::jsonb\n)",
+        "options": {
+          "queryReplacement": "={{ [ String(($(\"Resolve Token\").first().json.id) ?? '') ] }}"
+        }
       },
       "credentials": {
         "postgres": {
@@ -369,8 +371,10 @@
       ],
       "parameters": {
         "operation": "executeQuery",
-        "query": "INSERT INTO workflow_events (client_id, workflow_name, event_type, payload)\nVALUES (\n  COALESCE(NULLIF(NULLIF('{{ $(\"Resolve Token\").first().json.id }}', ''), 'null'), 'e2f9934c-4d28-4bb4-ac90-4284c1123517')::uuid,\n  'lead_cleanser',\n  'completed',\n  json_build_object('execution_id', '{{ $execution.id }}', 'result', 'duplicate_updated')::jsonb\n)",
-        "options": {}
+        "query": "INSERT INTO workflow_events (client_id, workflow_name, event_type, payload)\nVALUES (\n  COALESCE(NULLIF(NULLIF($1, ''), 'null'), 'e2f9934c-4d28-4bb4-ac90-4284c1123517')::uuid,\n  'lead_cleanser',\n  'completed',\n  json_build_object('execution_id', '{{ $execution.id }}', 'result', 'duplicate_updated')::jsonb\n)",
+        "options": {
+          "queryReplacement": "={{ [ String(($(\"Resolve Token\").first().json.id) ?? '') ] }}"
+        }
       },
       "credentials": {
         "postgres": {

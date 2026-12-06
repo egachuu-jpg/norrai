@@ -1,11 +1,12 @@
 {
-  "updatedAt": "2026-05-17T03:07:19.490Z",
-  "createdAt": "2026-05-11T23:05:39.219Z",
   "id": "4FyyLdocHKR0jaKK",
   "name": "Real Estate Research Agent",
-  "description": null,
   "active": true,
+  "activeVersionId": "682a3fc6-b760-4dfc-8e61-847d2538e0f2",
+  "createdAt": "2026-05-11T23:05:39.219Z",
+  "updatedAt": "2026-12-04T19:48:37.093Z",
   "isArchived": false,
+  "versionId": "682a3fc6-b760-4dfc-8e61-847d2538e0f2",
   "nodes": [
     {
       "parameters": {
@@ -16,7 +17,10 @@
       },
       "type": "n8n-nodes-base.webhook",
       "typeVersion": 2.1,
-      "position": [2992, 2560],
+      "position": [
+        2992,
+        2560
+      ],
       "id": "1190aba2-b121-42c8-a146-704655a198db",
       "name": "Receive Request",
       "webhookId": "research-agent-webhook-001"
@@ -24,13 +28,21 @@
     {
       "parameters": {
         "conditions": {
-          "options": {"caseSensitive": true, "leftValue": "", "typeValidation": "loose", "version": 3},
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 3
+          },
           "conditions": [
             {
               "id": "ra-token-check-001",
               "leftValue": "={{ $json.headers[\"x-norr-token\"] }}",
-              "rightValue": "8F68D963-7060-4033-BD04-7593E4B203CB",
-              "operator": {"type": "string", "operation": "startsWith"}
+              "rightValue": "<LEGACY_TOKEN_REDACTED>",
+              "operator": {
+                "type": "string",
+                "operation": "startsWith"
+              }
             }
           ],
           "combinator": "or"
@@ -40,69 +52,106 @@
       },
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.3,
-      "position": [3200, 2560],
+      "position": [
+        3200,
+        2560
+      ],
       "id": "20fb6ef3-4f72-4750-8558-54fd435adda5",
       "name": "Token Check"
     },
     {
       "parameters": {
-        "jsCode": "const body = $input.first().json.body;\n\nlet address = (body.address || '').trim();\nlet city    = (body.city    || '').trim();\nlet state   = (body.state   || '').trim();\nlet zip     = (body.zip     || '').trim();\n\nif (address && (!city || !state || !zip)) {\n  const parts = address.split(',').map(p => p.trim());\n  if (parts.length >= 4) {\n    address = parts[0];\n    city    = parts[1];\n    state   = parts[2];\n    zip     = parts[3];\n  } else if (parts.length === 3) {\n    address = parts[0];\n    city    = parts[1];\n    const stateZip = parts[2].split(/\\s+/);\n    state   = stateZip[0] || '';\n    zip     = stateZip[1] || '';\n  }\n}\n\nconst required = { address, city, state, zip };\nfor (const [f, v] of Object.entries(required)) {\n  if (!v) throw new Error(`Missing required field: ${f}`);\n}\n\nconst full_address = `${address}, ${city}, ${state} ${zip}`;\n\nreturn [{ json: {\n  address,\n  city,\n  state,\n  zip,\n  full_address,\n  price_range:  body.price_range  || '',\n  beds:         body.beds         || null,\n  baths:        body.baths        || null,\n  sqft:         body.sqft         || null,\n  year_built:   body.year_built   || null,\n  caller:       body.caller       || 'unknown',\n  client_id:    body.client_id    || 'e2f9934c-4d28-4bb4-ac90-4284c1123517'\n}}];"
+        "jsCode": "const body = $input.first().json.body;\n\n// Support both separate fields and combined \"street, city, state, zip\" address string\nlet address = (body.address || '').trim();\nlet city    = (body.city    || '').trim();\nlet state   = (body.state   || '').trim();\nlet zip     = (body.zip     || '').trim();\n\nif (address && (!city || !state || !zip)) {\n  const parts = address.split(',').map(p => p.trim());\n  if (parts.length >= 4) {\n    address = parts[0];\n    city    = parts[1];\n    state   = parts[2];\n    zip     = parts[3];\n  } else if (parts.length === 3) {\n    // \"street, city, state zip\"\n    address = parts[0];\n    city    = parts[1];\n    const stateZip = parts[2].split(/\\s+/);\n    state   = stateZip[0] || '';\n    zip     = stateZip[1] || '';\n  }\n}\n\n// Required fields\nconst required = { address, city, state, zip };\nfor (const [f, v] of Object.entries(required)) {\n  if (!v) throw new Error(`Missing required field: ${f}`);\n}\n\nconst full_address = `${address}, ${city}, ${state} ${zip}`;\n\nreturn [{ json: {\n  address,\n  city,\n  state,\n  zip,\n  full_address,\n  price_range:  body.price_range  || '',\n  beds:         body.beds         || null,\n  baths:        body.baths        || null,\n  sqft:         body.sqft         || null,\n  year_built:   body.year_built   || null,\n  caller:       body.caller       || 'unknown',\n  client_id:    body.client_id    || 'e2f9934c-4d28-4bb4-ac90-4284c1123517'\n}}];"
       },
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
-      "position": [3408, 2560],
+      "position": [
+        3408,
+        2560
+      ],
       "id": "b142503d-4fdc-4f9f-8ff4-bf9fe0712810",
       "name": "Prep Input"
     },
     {
       "parameters": {
         "operation": "executeQuery",
-        "query": "  INSERT INTO workflow_events (client_id, workflow_name, event_type, payload)\n  VALUES (\n    '{{ $('Prep Input').first().json.client_id }}'::uuid,\n    'research_agent',\n    'triggered',\n    '{\"execution_id\": \"{{ $execution.id }}\"}'::jsonb\n  ) ",
-        "options": {}
+        "query": "  INSERT INTO workflow_events (client_id, workflow_name, event_type, payload)\n  VALUES (\n    $1::uuid,\n    'research_agent',                                                           \n    'triggered',\n    '{\"execution_id\": \"{{ $execution.id }}\"}'::jsonb                            \n  ) ",
+        "options": {
+          "queryReplacement": "={{ [ String(($('Prep Input').first().json.client_id) ?? '') ] }}"
+        }
       },
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.5,
-      "position": [3616, 2560],
+      "position": [
+        3616,
+        2560
+      ],
       "id": "20c9ddbb-35dc-4a0d-b108-eef126548eec",
       "name": "Log Triggered",
-      "credentials": {"postgres": {"id": "2DDeKGMIP9Ijbd9R", "name": "Postgres account"}},
+      "credentials": {
+        "postgres": {
+          "id": "2DDeKGMIP9Ijbd9R",
+          "name": "Postgres account"
+        }
+      },
       "continueOnFail": true
     },
     {
       "parameters": {
         "operation": "executeQuery",
-        "query": "SELECT id, address, zip, result, created_at, expires_at\nFROM research_cache\nWHERE address = '{{ $('Prep Input').first().json.full_address }}'\n  AND expires_at > now()\nORDER BY created_at DESC\nLIMIT 1",
-        "options": {}
+        "query": "SELECT id, address, zip, result, created_at, expires_at\nFROM research_cache\nWHERE address = $1\n  AND expires_at > now()\nORDER BY created_at DESC\nLIMIT 1",
+        "options": {
+          "queryReplacement": "={{ [ String(($('Prep Input').first().json.full_address) ?? '') ] }}"
+        }
       },
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.5,
-      "position": [3824, 2560],
+      "position": [
+        3824,
+        2560
+      ],
       "id": "707ea0e6-634b-4d7c-938a-1f9a690f22b6",
       "name": "Cache Lookup",
       "alwaysOutputData": true,
-      "credentials": {"postgres": {"id": "2DDeKGMIP9Ijbd9R", "name": "Postgres account"}},
+      "credentials": {
+        "postgres": {
+          "id": "2DDeKGMIP9Ijbd9R",
+          "name": "Postgres account"
+        }
+      },
       "continueOnFail": true
     },
     {
       "parameters": {
-        "jsCode": "const items = $input.all();\nconst input = $('Prep Input').first().json;\n\nif (\n  items.length > 0 &&\n  items[0].json &&\n  items[0].json.result &&\n  !items[0].json.error\n) {\n  const cached = typeof items[0].json.result === 'string'\n    ? JSON.parse(items[0].json.result)\n    : items[0].json.result;\n  return [{ json: { cache_hit: true, ...cached, _cached: true } }];\n}\n\nreturn [{ json: { cache_hit: false, ...input } }];"
+        "jsCode": "const items = $input.all();\nconst input = $('Prep Input').first().json;\n\n// Check if Postgres returned a valid cached row with a result field\nif (\n  items.length > 0 &&\n  items[0].json &&\n  items[0].json.result &&\n  !items[0].json.error\n) {\n  const cached = typeof items[0].json.result === 'string'\n    ? JSON.parse(items[0].json.result)\n    : items[0].json.result;\n  return [{ json: { cache_hit: true, ...cached, _cached: true } }];\n}\n\n// Cache miss — pass input forward\nreturn [{ json: { cache_hit: false, ...input } }];"
       },
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
-      "position": [4032, 2560],
+      "position": [
+        4032,
+        2560
+      ],
       "id": "d53694f5-bed8-4ed4-abc8-149453eb035f",
       "name": "Evaluate Cache"
     },
     {
       "parameters": {
         "conditions": {
-          "options": {"caseSensitive": true, "leftValue": "", "typeValidation": "loose", "version": 3},
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 3
+          },
           "conditions": [
             {
               "id": "ra-cache-hit-001",
               "leftValue": "={{ $json.cache_hit }}",
               "rightValue": true,
-              "operator": {"type": "boolean", "operation": "true"}
+              "operator": {
+                "type": "boolean",
+                "operation": "true"
+              }
             }
           ],
           "combinator": "and"
@@ -112,15 +161,23 @@
       },
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.3,
-      "position": [4240, 2560],
+      "position": [
+        4240,
+        2560
+      ],
       "id": "6b3a79ef-b01b-407f-a226-b15c2cde196f",
       "name": "Cache Hit?"
     },
     {
-      "parameters": {"options": {}},
+      "parameters": {
+        "options": {}
+      },
       "type": "n8n-nodes-base.respondToWebhook",
       "typeVersion": 1.1,
-      "position": [4448, 2400],
+      "position": [
+        4448,
+        2400
+      ],
       "id": "26812ff0-f039-4d54-bbaf-d1d53cbd11b9",
       "name": "Respond Cached"
     },
@@ -130,29 +187,53 @@
         "sendQuery": true,
         "queryParameters": {
           "parameters": [
-            {"name": "street", "value": "={{ $json.address }}"},
-            {"name": "city", "value": "={{ $json.city }}"},
-            {"name": "state", "value": "={{ $json.state }}"},
-            {"name": "zip", "value": "={{ $json.zip }}"},
-            {"name": "benchmark", "value": "2020"},
-            {"name": "format", "value": "json"}
+            {
+              "name": "street",
+              "value": "={{ $json.address }}"
+            },
+            {
+              "name": "city",
+              "value": "={{ $json.city }}"
+            },
+            {
+              "name": "state",
+              "value": "={{ $json.state }}"
+            },
+            {
+              "name": "zip",
+              "value": "={{ $json.zip }}"
+            },
+            {
+              "name": "benchmark",
+              "value": "2020"
+            },
+            {
+              "name": "format",
+              "value": "json"
+            }
           ]
         },
         "options": {}
       },
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.4,
-      "position": [4448, 2720],
+      "position": [
+        4448,
+        2720
+      ],
       "id": "bf5a8253-963a-46fc-a433-f45ef9e06808",
       "name": "Census Geocoder"
     },
     {
       "parameters": {
-        "jsCode": "const geocoder = $input.first().json;\nconst input = $('Prep Input').first().json;\n\nconst matches = geocoder?.result?.addressMatches || [];\nconst address_verified = matches.length > 0;\nconst coords = address_verified ? matches[0].coordinates : null;\n\nconst prompt = `Research the following property and local market. Return ONLY information you find from search results — do not estimate or invent any numbers.\\n\\nPROPERTY: ${input.full_address}\\nPRICE RANGE: ${input.price_range || 'not specified'}\\nBEDS: ${input.beds || 'unknown'} | BATHS: ${input.baths || 'unknown'}\\n\\nReturn a JSON object with these exact fields:\\n- walkability: { description: string }\\n- schools: [ { name: string, grades: string, rating: number|null, source: string, distance_miles: number|null } ]\\n- market: { median_sale_price: number|null, median_days_on_market: number|null, inventory_level: \"low\"|\"balanced\"|\"high\"|null, yoy_price_trend: string|null, data_source: string, data_date: string }\\n- recent_comps: [ { address: string, sold_price: number, sold_date: string, beds: number|null, baths: number|null, sqft: number|null } ]\\n- data_confidence: { market: \"high\"|\"medium\"|\"low\", comps: \"high\"|\"medium\"|\"low\", schools: \"high\"|\"medium\"|\"low\" }\\n\\nCRITICAL: Do not include demographic data, crime statistics, or any information about the racial or ethnic composition of the area. Do not invent or estimate any data — if you cannot find it, return null.`;\n\nconst geminiBody = {\n  contents: [{ parts: [{ text: prompt }] }],\n  tools: [{ google_search: {} }],\n  generation_config: {}\n};\n\nreturn [{ json: { ...input, address_verified, coords, geminiBody } }];"
+        "jsCode": "const geocoder = $input.first().json;\nconst input = $('Prep Input').first().json;\n\n// Check if address validated\nconst matches = geocoder?.result?.addressMatches || [];\nconst address_verified = matches.length > 0;\nconst coords = address_verified ? matches[0].coordinates : null;\n\nconst prompt = `Research the following property and local market. Return ONLY information you find from search results — do not estimate or invent any numbers.\n\nPROPERTY: ${input.full_address}\nPRICE RANGE: ${input.price_range || 'not specified'}\nBEDS: ${input.beds || 'unknown'} | BATHS: ${input.baths || 'unknown'}\n\nReturn a JSON object with these exact fields:\n- walkability: { description: string } — source from Walk Score or similar, describe in one sentence\n- schools: [ { name: string, grades: string, rating: number|null, source: string, distance_miles: number|null } ] — nearest 2-3 public schools from GreatSchools or school district sites\n- market: { median_sale_price: number|null, median_days_on_market: number|null, inventory_level: \"low\"|\"balanced\"|\"high\"|null, yoy_price_trend: string|null, data_source: string, data_date: string } — source from Zillow, Redfin, or Realtor.com\n- recent_comps: [ { address: string, sold_price: number, sold_date: string, beds: number|null, baths: number|null, sqft: number|null } ] — up to 4 comparable recently sold homes from public listings\n- data_confidence: { market: \"high\"|\"medium\"|\"low\", comps: \"high\"|\"medium\"|\"low\", schools: \"high\"|\"medium\"|\"low\" }\n\nCRITICAL: Do not include demographic data, crime statistics, or any information about the racial or ethnic composition of the area. Do not invent or estimate any data — if you cannot find it, return null.`;\n\nconst geminiBody = {\n  contents: [{ parts: [{ text: prompt }] }],\n  tools: [{ google_search: {} }],\n  generation_config: {}\n};\n\nreturn [{ json: { ...input, address_verified, coords, geminiBody } }];"
       },
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
-      "position": [4656, 2720],
+      "position": [
+        4656,
+        2720
+      ],
       "id": "90b919d0-577b-46e4-8744-bfdffcc686c1",
       "name": "Build Gemini Prompt"
     },
@@ -169,18 +250,29 @@
       },
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.4,
-      "position": [4864, 2720],
+      "position": [
+        4864,
+        2720
+      ],
       "id": "57ef1c95-a041-4655-8aa1-c5fefd822cd7",
       "name": "Gemini Research",
-      "credentials": {"httpQueryAuth": {"id": "6udcvJp0fcscvxSL", "name": "Gemini API Key"}}
+      "credentials": {
+        "httpQueryAuth": {
+          "id": "6udcvJp0fcscvxSL",
+          "name": "Gemini API Key"
+        }
+      }
     },
     {
       "parameters": {
-        "jsCode": "const geminiResponse = $input.first().json;\nconst input = $('Build Gemini Prompt').first().json;\n\nlet research = {};\ntry {\n  const candidates = geminiResponse.candidates;\n  if (candidates && candidates[0] && candidates[0].content && candidates[0].content.parts) {\n    let text = candidates[0].content.parts[0].text;\n    text = text.replace(/^```(?:json)?\\n?/, '').replace(/\\n?```$/, '').trim();\n    research = JSON.parse(text);\n  }\n} catch(e) {\n  research = { parse_error: String(e.message) };\n}\n\nconst BLOCKED = ['demographic', 'crime', 'race', 'racial', 'ethnicity', 'religion', 'national_origin', 'segregat'];\nfunction stripBlocked(obj) {\n  if (typeof obj !== 'object' || obj === null) return obj;\n  if (Array.isArray(obj)) return obj.map(stripBlocked);\n  const clean = {};\n  for (const [k, v] of Object.entries(obj)) {\n    if (BLOCKED.some(b => k.toLowerCase().includes(b))) continue;\n    if (typeof v === 'string' && BLOCKED.some(b => v.toLowerCase().includes(b))) continue;\n    clean[k] = stripBlocked(v);\n  }\n  return clean;\n}\n\nconst cleaned = stripBlocked(research);\n\nreturn [{ json: { ...input, research: cleaned } }];"
+        "jsCode": "const geminiResponse = $input.first().json;\nconst input = $('Build Gemini Prompt').first().json;\n\n// Parse Gemini response\nlet research = {};\ntry {\n  const candidates = geminiResponse.candidates;\n  if (candidates && candidates[0] && candidates[0].content && candidates[0].content.parts) {\n    let text = candidates[0].content.parts[0].text;\n    // Strip markdown code fences if Gemini wrapped the JSON\n    text = text.replace(/^```(?:json)?\\n?/, '').replace(/\\n?```$/, '').trim();\n    research = JSON.parse(text);\n  }\n} catch(e) {\n  research = { parse_error: String(e.message) };\n}\n\n// Compliance filter — strip any field containing blocked keywords\nconst BLOCKED = ['demographic', 'crime', 'race', 'racial', 'ethnicity', 'religion', 'national_origin', 'segregat'];\nfunction stripBlocked(obj) {\n  if (typeof obj !== 'object' || obj === null) return obj;\n  if (Array.isArray(obj)) return obj.map(stripBlocked);\n  const clean = {};\n  for (const [k, v] of Object.entries(obj)) {\n    if (BLOCKED.some(b => k.toLowerCase().includes(b))) continue;\n    if (typeof v === 'string' && BLOCKED.some(b => v.toLowerCase().includes(b))) continue;\n    clean[k] = stripBlocked(v);\n  }\n  return clean;\n}\n\nconst cleaned = stripBlocked(research);\n\nreturn [{ json: { ...input, research: cleaned } }];"
       },
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
-      "position": [5072, 2720],
+      "position": [
+        5072,
+        2720
+      ],
       "id": "7d81a4e9-2d5e-4770-9790-a786121ff05d",
       "name": "Parse + Compliance Filter"
     },
@@ -193,8 +285,14 @@
         "sendHeaders": true,
         "headerParameters": {
           "parameters": [
-            {"name": "anthropic-version", "value": "2023-06-01"},
-            {"name": "content-type", "value": "application/json"}
+            {
+              "name": "anthropic-version",
+              "value": "2023-06-01"
+            },
+            {
+              "name": "content-type",
+              "value": "application/json"
+            }
           ]
         },
         "sendBody": true,
@@ -204,47 +302,78 @@
       },
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.4,
-      "position": [5280, 2720],
+      "position": [
+        5280,
+        2720
+      ],
       "id": "ad901be4-dac0-45da-9946-19747102b30e",
       "name": "Claude Formatter",
-      "credentials": {"anthropicApi": {"id": "gXqu8TiqvDY4mUPZ", "name": "Anthropic account 2"}}
+      "credentials": {
+        "anthropicApi": {
+          "id": "gXqu8TiqvDY4mUPZ",
+          "name": "Anthropic account 2"
+        }
+      }
     },
     {
       "parameters": {
-        "jsCode": "const claudeResponse = $input.first().json;\nconst prev = $('Parse + Compliance Filter').first().json;\nconst research = prev.research || {};\n\nlet insight_block = '';\ntry {\n  let text = claudeResponse.content[0].text.trim().replace(/^```(?:json)?\\n?/, '').replace(/\\n?```$/, '').trim();\n  const parsed = JSON.parse(text);\n  insight_block = parsed.insight_block || '';\n} catch(e) {\n  insight_block = (claudeResponse.content[0].text || '').trim().replace(/^```(?:json)?\\n?/, '').replace(/\\n?```$/, '').trim();\n}\n\nconst hasComps = Array.isArray(research.recent_comps) && research.recent_comps.length > 0;\n\nconst output = {\n  status: 'ok',\n  address_verified: prev.address_verified || false,\n  walkability:      research.walkability      || null,\n  schools:          research.schools          || [],\n  market:           research.market           || null,\n  recent_comps:     research.recent_comps     || [],\n  data_confidence:  research.data_confidence  || { market: 'low', comps: 'low', schools: 'low' },\n  insight_block,\n  comps_disclaimer: hasComps\n    ? 'Comparable sales sourced from publicly available listings. For a complete market analysis, see your agent\\'s formal CMA.'\n    : undefined\n};\n\nObject.keys(output).forEach(k => { if (output[k] === undefined) delete output[k]; });\n\nreturn [{ json: output }];"
+        "jsCode": "const claudeResponse = $input.first().json;\nconst prev = $('Parse + Compliance Filter').first().json;\nconst research = prev.research || {};\n\n// Extract insight_block from Claude JSON response\nlet insight_block = '';\ntry {\n  // Strip markdown code fences if Claude wrapped the JSON\n  let text = claudeResponse.content[0].text.trim().replace(/^```(?:json)?\\n?/, '').replace(/\\n?```$/, '').trim();\n  const parsed = JSON.parse(text);\n  insight_block = parsed.insight_block || '';\n} catch(e) {\n  // Claude returned plain text — strip any stray fences and use as-is\n  insight_block = (claudeResponse.content[0].text || '').trim().replace(/^```(?:json)?\\n?/, '').replace(/\\n?```$/, '').trim();\n}\n\nconst hasComps = Array.isArray(research.recent_comps) && research.recent_comps.length > 0;\n\nconst output = {\n  status: 'ok',\n  address_verified: prev.address_verified || false,\n  walkability:      research.walkability      || null,\n  schools:          research.schools          || [],\n  market:           research.market           || null,\n  recent_comps:     research.recent_comps     || [],\n  data_confidence:  research.data_confidence  || { market: 'low', comps: 'low', schools: 'low' },\n  insight_block,\n  comps_disclaimer: hasComps\n    ? 'Comparable sales sourced from publicly available listings. For a complete market analysis, see your agent\\'s formal CMA.'\n    : undefined\n};\n\n// Remove undefined keys so the response JSON is clean\nObject.keys(output).forEach(k => { if (output[k] === undefined) delete output[k]; });\n\nreturn [{ json: output }];"
       },
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
-      "position": [5488, 2720],
+      "position": [
+        5488,
+        2720
+      ],
       "id": "482926c6-f2f4-4fa5-8a40-1d0af326b135",
       "name": "Build Final Output"
     },
     {
       "parameters": {
         "operation": "executeQuery",
-        "query": "INSERT INTO research_cache (address, zip, result)\nVALUES (\n  '{{ $('Prep Input').first().json.full_address }}',\n  '{{ $('Prep Input').first().json.zip }}',\n  '{{ JSON.stringify($json).replace(/'/g, \"''\") }}'::jsonb\n)",
-        "options": {}
+        "query": "INSERT INTO research_cache (address, zip, result)\nVALUES (\n  $1,\n  $2,\n  $3::jsonb\n)",
+        "options": {
+          "queryReplacement": "={{ [ String(($('Prep Input').first().json.full_address) ?? ''), String(($('Prep Input').first().json.zip) ?? ''), String((JSON.stringify($json)) ?? '') ] }}"
+        }
       },
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.5,
-      "position": [5696, 2720],
+      "position": [
+        5696,
+        2720
+      ],
       "id": "3c934c2d-6866-4703-b9f7-846d369e0bbe",
       "name": "Save to Cache",
-      "credentials": {"postgres": {"id": "2DDeKGMIP9Ijbd9R", "name": "Postgres account"}},
+      "credentials": {
+        "postgres": {
+          "id": "2DDeKGMIP9Ijbd9R",
+          "name": "Postgres account"
+        }
+      },
       "continueOnFail": true
     },
     {
       "parameters": {
         "operation": "executeQuery",
-        "query": "INSERT INTO workflow_events (client_id, workflow_name, event_type, payload)\nVALUES (\n  '{{ $('Prep Input').first().json.client_id }}'::uuid,\n  'research_agent',\n  'completed',\n  '{\"execution_id\": \"{{ $execution.id }}\"}'::jsonb\n)",
-        "options": {}
+        "query": "INSERT INTO workflow_events (client_id, workflow_name, event_type, payload)\nVALUES (\n  $1::uuid,\n  'research_agent',\n  'completed',\n  '{\"execution_id\": \"{{ $execution.id }}\"}'::jsonb\n)",
+        "options": {
+          "queryReplacement": "={{ [ String(($('Prep Input').first().json.client_id) ?? '') ] }}"
+        }
       },
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.5,
-      "position": [5904, 2720],
+      "position": [
+        5904,
+        2720
+      ],
       "id": "c60de74a-4b51-4c51-b9a4-7d87c15cf00a",
       "name": "Log Completed",
-      "credentials": {"postgres": {"id": "2DDeKGMIP9Ijbd9R", "name": "Postgres account"}},
+      "credentials": {
+        "postgres": {
+          "id": "2DDeKGMIP9Ijbd9R",
+          "name": "Postgres account"
+        }
+      },
       "continueOnFail": true
     },
     {
@@ -255,27 +384,187 @@
       },
       "type": "n8n-nodes-base.respondToWebhook",
       "typeVersion": 1.1,
-      "position": [6112, 2720],
+      "position": [
+        6112,
+        2720
+      ],
       "id": "134355d1-d9e1-4e19-a8e0-77a886cf42eb",
       "name": "Respond to Webhook"
     }
   ],
   "connections": {
-    "Receive Request": {"main": [[{"node": "Token Check", "type": "main", "index": 0}]]},
-    "Token Check": {"main": [[{"node": "Prep Input", "type": "main", "index": 0}]]},
-    "Prep Input": {"main": [[{"node": "Log Triggered", "type": "main", "index": 0}]]},
-    "Log Triggered": {"main": [[{"node": "Cache Lookup", "type": "main", "index": 0}]]},
-    "Cache Lookup": {"main": [[{"node": "Evaluate Cache", "type": "main", "index": 0}]]},
-    "Evaluate Cache": {"main": [[{"node": "Cache Hit?", "type": "main", "index": 0}]]},
-    "Cache Hit?": {"main": [[{"node": "Respond Cached", "type": "main", "index": 0}], [{"node": "Census Geocoder", "type": "main", "index": 0}]]},
-    "Census Geocoder": {"main": [[{"node": "Build Gemini Prompt", "type": "main", "index": 0}]]},
-    "Build Gemini Prompt": {"main": [[{"node": "Gemini Research", "type": "main", "index": 0}]]},
-    "Gemini Research": {"main": [[{"node": "Parse + Compliance Filter", "type": "main", "index": 0}]]},
-    "Parse + Compliance Filter": {"main": [[{"node": "Claude Formatter", "type": "main", "index": 0}]]},
-    "Claude Formatter": {"main": [[{"node": "Build Final Output", "type": "main", "index": 0}]]},
-    "Build Final Output": {"main": [[{"node": "Save to Cache", "type": "main", "index": 0}]]},
-    "Save to Cache": {"main": [[{"node": "Log Completed", "type": "main", "index": 0}]]},
-    "Log Completed": {"main": [[{"node": "Respond to Webhook", "type": "main", "index": 0}]]}
+    "Receive Request": {
+      "main": [
+        [
+          {
+            "node": "Token Check",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Token Check": {
+      "main": [
+        [
+          {
+            "node": "Prep Input",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prep Input": {
+      "main": [
+        [
+          {
+            "node": "Log Triggered",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Log Triggered": {
+      "main": [
+        [
+          {
+            "node": "Cache Lookup",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Cache Lookup": {
+      "main": [
+        [
+          {
+            "node": "Evaluate Cache",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Evaluate Cache": {
+      "main": [
+        [
+          {
+            "node": "Cache Hit?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Cache Hit?": {
+      "main": [
+        [
+          {
+            "node": "Respond Cached",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Census Geocoder",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Census Geocoder": {
+      "main": [
+        [
+          {
+            "node": "Build Gemini Prompt",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Gemini Prompt": {
+      "main": [
+        [
+          {
+            "node": "Gemini Research",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gemini Research": {
+      "main": [
+        [
+          {
+            "node": "Parse + Compliance Filter",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse + Compliance Filter": {
+      "main": [
+        [
+          {
+            "node": "Claude Formatter",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Claude Formatter": {
+      "main": [
+        [
+          {
+            "node": "Build Final Output",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Final Output": {
+      "main": [
+        [
+          {
+            "node": "Save to Cache",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save to Cache": {
+      "main": [
+        [
+          {
+            "node": "Log Completed",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Log Completed": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
   },
   "settings": {
     "executionOrder": "v1",
@@ -283,19 +572,15 @@
     "timeSavedMode": "fixed",
     "errorWorkflow": "Al6gagYmiq1feOWq",
     "callerPolicy": "workflowsFromSameOwner",
-    "availableInMCP": false
+    "availableInMCP": true
   },
-  "staticData": null,
-  "meta": null,
   "pinData": {},
-  "versionId": "682a3fc6-b760-4dfc-8e61-847d2538e0f2",
-  "activeVersionId": "682a3fc6-b760-4dfc-8e61-847d2538e0f2",
-  "versionCounter": 31,
-  "triggerCount": 1,
   "tags": [
     {
       "id": "hF4YeAdcnZuVMhqJ",
-      "name": "real estate"
+      "name": "real estate",
+      "createdAt": "2026-05-01T01:39:33.838Z",
+      "updatedAt": "2026-05-01T01:39:33.838Z"
     }
   ]
 }

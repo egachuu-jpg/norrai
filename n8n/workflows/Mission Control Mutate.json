@@ -1,16 +1,26 @@
 {
-  "updatedAt": "2026-05-17T02:03:06.397Z",
-  "createdAt": "2026-05-17T01:19:54.506Z",
   "id": "IVbvZemDi5vZCFsu",
   "name": "Mission Control Mutate",
   "active": true,
+  "activeVersionId": "1c92072f-1ce5-4286-a5d1-86bd1384100e",
+  "createdAt": "2026-05-17T01:19:54.506Z",
+  "updatedAt": "2026-12-04T19:48:37.093Z",
   "isArchived": false,
+  "versionId": "1c92072f-1ce5-4286-a5d1-86bd1384100e",
   "nodes": [
     {
-      "parameters": {"httpMethod": "POST", "path": "mc-mutate", "responseMode": "responseNode", "options": {}},
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "mc-mutate",
+        "responseMode": "responseNode",
+        "options": {}
+      },
       "type": "n8n-nodes-base.webhook",
       "typeVersion": 2.1,
-      "position": [-1120, 592],
+      "position": [
+        -1120,
+        592
+      ],
       "id": "4022e90a-bba4-4739-bb6d-7b9a51acd258",
       "name": "Webhook",
       "webhookId": "mc-mutate-webhook-001"
@@ -18,15 +28,33 @@
     {
       "parameters": {
         "conditions": {
-          "options": {"caseSensitive": true, "leftValue": "", "typeValidation": "loose", "version": 1},
-          "conditions": [{"id": "mc-mutate-token-001", "leftValue": "={{ $json.headers['x-norr-token'] }}", "rightValue": "8F68D963-7060-4033-BD04-7593E4B203CB", "operator": {"type": "string", "operation": "equals"}}],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 1
+          },
+          "conditions": [
+            {
+              "id": "mc-mutate-token-001",
+              "leftValue": "={{ $json.headers['x-norr-token'] }}",
+              "rightValue": "<LEGACY_TOKEN_REDACTED>",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
           "combinator": "and"
         },
         "options": {}
       },
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
-      "position": [-928, 592],
+      "position": [
+        -928,
+        592
+      ],
       "id": "f963ef35-c3fb-4cdd-8964-d5868cd783b0",
       "name": "Token Check"
     },
@@ -34,85 +62,235 @@
       "parameters": {
         "dataType": "string",
         "value1": "={{ $json.body.action }}",
-        "rules": {"rules": [{"value2": "update_task"}, {"value2": "create_task"}, {"value2": "create_story"}]}
+        "rules": {
+          "rules": [
+            {
+              "value2": "update_task"
+            },
+            {
+              "value2": "create_task"
+            },
+            {
+              "value2": "create_story"
+            }
+          ]
+        }
       },
       "type": "n8n-nodes-base.switch",
       "typeVersion": 2,
-      "position": [-720, 592],
+      "position": [
+        -720,
+        592
+      ],
       "id": "9e237806-a7cc-4c96-9c25-becf6ed4f40b",
       "name": "Route Action"
     },
     {
       "parameters": {
         "operation": "executeQuery",
-        "query": "UPDATE tasks SET\n  status      = COALESCE(NULLIF(NULLIF('{{ $json.body.status }}', ''), 'undefined'), status),\n  priority    = COALESCE(NULLIF(NULLIF('{{ $json.body.priority }}', ''), 'undefined'), priority),\n  description = COALESCE(NULLIF(NULLIF('{{ $json.body.description }}', ''), 'undefined'), description),\n  context     = COALESCE(NULLIF(NULLIF('{{ $json.body.context }}', ''), 'undefined'), context),\n  output      = COALESCE(NULLIF(NULLIF('{{ $json.body.output }}', ''), 'undefined'), output),\n  assigned_to = COALESCE(NULLIF(NULLIF('{{ $json.body.assigned_to }}', ''), 'undefined'), assigned_to),\n  updated_at  = now()\nWHERE id = '{{ $json.body.task_id }}'",
-        "options": {}
+        "query": "UPDATE tasks SET\n  status      = COALESCE(NULLIF(NULLIF($1, ''), 'undefined'), status),\n  priority    = COALESCE(NULLIF(NULLIF($2, ''), 'undefined'), priority),\n  description = COALESCE(NULLIF(NULLIF($3, ''), 'undefined'), description),\n  context     = COALESCE(NULLIF(NULLIF($4, ''), 'undefined'), context),\n  output      = COALESCE(NULLIF(NULLIF($5, ''), 'undefined'), output),\n  assigned_to = COALESCE(NULLIF(NULLIF($6, ''), 'undefined'), assigned_to),\n  updated_at  = now()\nWHERE id = $7",
+        "options": {
+          "queryReplacement": "={{ [ String(($json.body.status) ?? ''), String(($json.body.priority) ?? ''), String(($json.body.description) ?? ''), String(($json.body.context) ?? ''), String(($json.body.output) ?? ''), String(($json.body.assigned_to) ?? ''), String(($json.body.task_id) ?? '') ] }}"
+        }
       },
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.5,
-      "position": [-512, 496],
+      "position": [
+        -512,
+        496
+      ],
       "id": "96f66710-a114-4bad-8074-4fccfd954e27",
       "name": "Update Task",
-      "credentials": {"postgres": {"id": "2DDeKGMIP9Ijbd9R", "name": "Postgres account"}}
+      "credentials": {
+        "postgres": {
+          "id": "2DDeKGMIP9Ijbd9R",
+          "name": "Postgres account"
+        }
+      }
     },
     {
       "parameters": {
         "operation": "executeQuery",
-        "query": "INSERT INTO tasks (title, category, priority, status, description, context, story_id)\nVALUES (\n  '{{ $json.body.title }}',\n  '{{ $json.body.category }}',\n  COALESCE(NULLIF(NULLIF('{{ $json.body.priority }}', ''), 'undefined'), 'medium'),\n  COALESCE(NULLIF(NULLIF('{{ $json.body.status }}', ''), 'undefined'), 'backlog'),\n  NULLIF(NULLIF('{{ $json.body.description }}', ''), 'undefined'),\n  NULLIF(NULLIF('{{ $json.body.context }}', ''), 'undefined'),\n  NULLIF(NULLIF('{{ $json.body.story_id }}', ''), 'undefined')::uuid\n)\nRETURNING *",
-        "options": {}
+        "query": "INSERT INTO tasks (title, category, priority, status, description, context, story_id)\nVALUES (\n  $1,\n  $2,\n  COALESCE(NULLIF(NULLIF($3, ''), 'undefined'), 'medium'),\n  COALESCE(NULLIF(NULLIF($4, ''), 'undefined'), 'backlog'),\n  NULLIF(NULLIF($5, ''), 'undefined'),\n  NULLIF(NULLIF($6, ''), 'undefined'),\n  NULLIF(NULLIF($7, ''), 'undefined')::uuid\n)\nRETURNING *",
+        "options": {
+          "queryReplacement": "={{ [ String(($json.body.title) ?? ''), String(($json.body.category) ?? ''), String(($json.body.priority) ?? ''), String(($json.body.status) ?? ''), String(($json.body.description) ?? ''), String(($json.body.context) ?? ''), String(($json.body.story_id) ?? '') ] }}"
+        }
       },
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.5,
-      "position": [-512, 640],
+      "position": [
+        -512,
+        640
+      ],
       "id": "1ee2db74-13b8-4e8c-8cea-d8cae993df3a",
       "name": "Create Task",
-      "credentials": {"postgres": {"id": "2DDeKGMIP9Ijbd9R", "name": "Postgres account"}}
+      "credentials": {
+        "postgres": {
+          "id": "2DDeKGMIP9Ijbd9R",
+          "name": "Postgres account"
+        }
+      }
     },
     {
       "parameters": {
         "operation": "executeQuery",
-        "query": "INSERT INTO stories (title, description, outcome, priority)\nVALUES (\n  '{{ $json.body.title }}',\n  NULLIF(NULLIF('{{ $json.body.description }}', ''), 'undefined'),\n  NULLIF(NULLIF('{{ $json.body.outcome }}', ''), 'undefined'),\n  COALESCE(NULLIF(NULLIF('{{ $json.body.priority }}', ''), 'undefined'), 'medium')\n)\nRETURNING *",
-        "options": {}
+        "query": "INSERT INTO stories (title, description, outcome, priority)\nVALUES (\n  $1,\n  NULLIF(NULLIF($2, ''), 'undefined'),\n  NULLIF(NULLIF($3, ''), 'undefined'),\n  COALESCE(NULLIF(NULLIF($4, ''), 'undefined'), 'medium')\n)\nRETURNING *",
+        "options": {
+          "queryReplacement": "={{ [ String(($json.body.title) ?? ''), String(($json.body.description) ?? ''), String(($json.body.outcome) ?? ''), String(($json.body.priority) ?? '') ] }}"
+        }
       },
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.5,
-      "position": [-512, 784],
+      "position": [
+        -512,
+        784
+      ],
       "id": "f9f7e301-4911-440c-a803-0de32dd40ad4",
       "name": "Create Story",
-      "credentials": {"postgres": {"id": "2DDeKGMIP9Ijbd9R", "name": "Postgres account"}}
+      "credentials": {
+        "postgres": {
+          "id": "2DDeKGMIP9Ijbd9R",
+          "name": "Postgres account"
+        }
+      }
     },
     {
-      "parameters": {"respondWith": "json", "responseBody": "{\"success\": true}", "options": {}},
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "{\"success\": true}",
+        "options": {}
+      },
       "type": "n8n-nodes-base.respondToWebhook",
       "typeVersion": 1.1,
-      "position": [-304, 640],
+      "position": [
+        -304,
+        640
+      ],
       "id": "ae4da02f-5c3b-4144-b80c-cebe78da420c",
       "name": "Respond"
     },
     {
-      "parameters": {"respondWith": "json", "responseBody": "{\"error\": \"Unauthorized\"}", "options": {"responseCode": 401}},
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "{\"error\": \"Unauthorized\"}",
+        "options": {
+          "responseCode": 401
+        }
+      },
       "type": "n8n-nodes-base.respondToWebhook",
       "typeVersion": 1.1,
-      "position": [-720, 768],
+      "position": [
+        -720,
+        768
+      ],
       "id": "b1135cdb-d6d8-406b-96df-8a2d3d4b77d8",
       "name": "Respond 401"
     }
   ],
   "connections": {
-    "Webhook": {"main": [[{"node": "Token Check", "type": "main", "index": 0}]]},
-    "Token Check": {"main": [[{"node": "Route Action", "type": "main", "index": 0}], [{"node": "Respond 401", "type": "main", "index": 0}]]},
-    "Route Action": {"main": [[{"node": "Update Task", "type": "main", "index": 0}], [{"node": "Create Task", "type": "main", "index": 0}], [{"node": "Create Story", "type": "main", "index": 0}]]},
-    "Update Task": {"main": [[{"node": "Respond", "type": "main", "index": 0}]]},
-    "Create Task": {"main": [[{"node": "Respond", "type": "main", "index": 0}]]},
-    "Create Story": {"main": [[{"node": "Respond", "type": "main", "index": 0}]]}
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Token Check",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Token Check": {
+      "main": [
+        [
+          {
+            "node": "Route Action",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond 401",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Route Action": {
+      "main": [
+        [
+          {
+            "node": "Update Task",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Create Task",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Create Story",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update Task": {
+      "main": [
+        [
+          {
+            "node": "Respond",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create Task": {
+      "main": [
+        [
+          {
+            "node": "Respond",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create Story": {
+      "main": [
+        [
+          {
+            "node": "Respond",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
   },
-  "settings": {"executionOrder": "v1", "binaryMode": "separate", "timeSavedMode": "fixed", "errorWorkflow": "Al6gagYmiq1feOWq", "callerPolicy": "workflowsFromSameOwner", "availableInMCP": false},
-  "staticData": null,
-  "meta": {"templateCredsSetupCompleted": true},
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "timeSavedMode": "fixed",
+    "errorWorkflow": "Al6gagYmiq1feOWq",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": true
+  },
   "pinData": {},
-  "versionId": "1c92072f-1ce5-4286-a5d1-86bd1384100e",
-  "activeVersionId": "1c92072f-1ce5-4286-a5d1-86bd1384100e",
-  "versionCounter": 38,
-  "triggerCount": 1,
-  "tags": [{"id": "1em2yJdCKJ7vT0la", "name": "internal"}]
+  "tags": [
+    {
+      "id": "1em2yJdCKJ7vT0la",
+      "name": "internal",
+      "createdAt": "2026-05-08T19:17:02.461Z",
+      "updatedAt": "2026-05-08T19:17:02.461Z"
+    }
+  ]
 }

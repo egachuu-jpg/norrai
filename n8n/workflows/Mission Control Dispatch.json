@@ -1,5 +1,12 @@
 {
+  "id": "iEFfzaBseQeAYAQK",
   "name": "Mission Control Dispatch",
+  "active": true,
+  "activeVersionId": "f1011761-fa9d-4fc1-8c60-5e2d4b2fcfb6",
+  "createdAt": "2026-05-17T01:10:04.174Z",
+  "updatedAt": "2026-12-04T19:48:37.093Z",
+  "isArchived": false,
+  "versionId": "f1011761-fa9d-4fc1-8c60-5e2d4b2fcfb6",
   "nodes": [
     {
       "parameters": {
@@ -10,8 +17,11 @@
       },
       "type": "n8n-nodes-base.webhook",
       "typeVersion": 2.1,
-      "position": [240, 144],
-      "id": "mc-dispatch-node-0001",
+      "position": [
+        0,
+        0
+      ],
+      "id": "5441aeb8-bfa5-4cdb-b1c9-fd9931cf81a9",
       "name": "Webhook",
       "webhookId": "mc-dispatch-webhook-001"
     },
@@ -28,7 +38,7 @@
             {
               "id": "mc-dispatch-token-001",
               "leftValue": "={{ $json.headers[\"x-norr-token\"] }}",
-              "rightValue": "8F68D963-7060-4033-BD04-7593E4B203CB",
+              "rightValue": "<LEGACY_TOKEN_REDACTED>",
               "operator": {
                 "type": "string",
                 "operation": "startsWith"
@@ -42,25 +52,33 @@
       },
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.3,
-      "position": [432, 144],
-      "id": "mc-dispatch-node-0002",
+      "position": [
+        192,
+        0
+      ],
+      "id": "8069f5d1-466b-4bcb-a442-551a20ef4d43",
       "name": "Token Check"
     },
     {
       "parameters": {
         "operation": "executeQuery",
-        "query": "SELECT t.*, s.title as story_title, s.description as story_description\nFROM tasks t\nLEFT JOIN stories s ON s.id = t.story_id\nWHERE t.id = '{{ $json.body.task_id }}'",
-        "options": {}
+        "query": "SELECT t.*, s.title as story_title, s.description as story_description\nFROM tasks t\nLEFT JOIN stories s ON s.id = t.story_id\nWHERE t.id = $1",
+        "options": {
+          "queryReplacement": "={{ [ String(($json.body.task_id) ?? '') ] }}"
+        }
       },
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.5,
-      "position": [640, 144],
-      "id": "mc-dispatch-node-0003",
+      "position": [
+        400,
+        0
+      ],
+      "id": "3e73f735-0a79-485d-abaf-5871a62b8d9c",
       "name": "Fetch Task",
       "credentials": {
         "postgres": {
-          "id": "NEON_CREDENTIAL_ID",
-          "name": "Neon Postgres"
+          "id": "2DDeKGMIP9Ijbd9R",
+          "name": "Postgres account"
         }
       }
     },
@@ -70,14 +88,17 @@
       },
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
-      "position": [848, 144],
-      "id": "mc-dispatch-node-0004",
+      "position": [
+        608,
+        0
+      ],
+      "id": "7cd6cc5d-541d-4745-8c7f-f7feb9065d48",
       "name": "Build Prompt"
     },
     {
       "parameters": {
-        "url": "https://api.anthropic.com/v1/messages",
         "method": "POST",
+        "url": "https://api.anthropic.com/v1/messages",
         "sendHeaders": true,
         "headerParameters": {
           "parameters": [
@@ -95,15 +116,12 @@
       },
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
-      "position": [1056, 144],
-      "id": "mc-dispatch-node-0005",
-      "name": "Call Claude",
-      "credentials": {
-        "httpHeaderAuth": {
-          "id": "ANTHROPIC_CREDENTIAL_ID",
-          "name": "Anthropic API Key"
-        }
-      }
+      "position": [
+        816,
+        0
+      ],
+      "id": "85f48e44-6358-48df-95aa-b7fb6d907ffd",
+      "name": "Call Claude"
     },
     {
       "parameters": {
@@ -111,8 +129,11 @@
       },
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
-      "position": [1264, 144],
-      "id": "mc-dispatch-node-0006",
+      "position": [
+        1024,
+        0
+      ],
+      "id": "17cf13d6-aae5-43ce-9617-5bb63c2912fa",
       "name": "Parse Output"
     },
     {
@@ -121,20 +142,20 @@
         "query": "UPDATE tasks SET output = $1, status = 'review', updated_at = now() WHERE id = $2",
         "options": {
           "queryBatching": "independently"
-        },
-        "additionalFields": {
-          "queryParams": "={{ JSON.stringify([$json.output, $json.task_id]) }}"
         }
       },
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.5,
-      "position": [1472, 144],
-      "id": "mc-dispatch-node-0007",
+      "position": [
+        1232,
+        0
+      ],
+      "id": "09fa5104-4d28-47f0-abcd-e6e65cd592b8",
       "name": "Save Output",
       "credentials": {
         "postgres": {
-          "id": "NEON_CREDENTIAL_ID",
-          "name": "Neon Postgres"
+          "id": "2DDeKGMIP9Ijbd9R",
+          "name": "Postgres account"
         }
       }
     },
@@ -146,8 +167,11 @@
       },
       "type": "n8n-nodes-base.respondToWebhook",
       "typeVersion": 1.1,
-      "position": [1680, 144],
-      "id": "mc-dispatch-node-0008",
+      "position": [
+        1440,
+        0
+      ],
+      "id": "0fc1becc-899f-4f99-8a66-bf51d01979fb",
       "name": "Respond"
     },
     {
@@ -160,59 +184,113 @@
       },
       "type": "n8n-nodes-base.respondToWebhook",
       "typeVersion": 1.1,
-      "position": [640, 320],
-      "id": "mc-dispatch-node-0009",
+      "position": [
+        400,
+        176
+      ],
+      "id": "f6f47d03-5fbd-4d03-a39c-3117db00af02",
       "name": "Respond 401"
     }
   ],
-  "pinData": {},
   "connections": {
     "Webhook": {
       "main": [
-        [{ "node": "Token Check", "type": "main", "index": 0 }]
+        [
+          {
+            "node": "Token Check",
+            "type": "main",
+            "index": 0
+          }
+        ]
       ]
     },
     "Token Check": {
       "main": [
-        [{ "node": "Fetch Task", "type": "main", "index": 0 }],
-        [{ "node": "Respond 401", "type": "main", "index": 0 }]
+        [
+          {
+            "node": "Fetch Task",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond 401",
+            "type": "main",
+            "index": 0
+          }
+        ]
       ]
     },
     "Fetch Task": {
       "main": [
-        [{ "node": "Build Prompt", "type": "main", "index": 0 }]
+        [
+          {
+            "node": "Build Prompt",
+            "type": "main",
+            "index": 0
+          }
+        ]
       ]
     },
     "Build Prompt": {
       "main": [
-        [{ "node": "Call Claude", "type": "main", "index": 0 }]
+        [
+          {
+            "node": "Call Claude",
+            "type": "main",
+            "index": 0
+          }
+        ]
       ]
     },
     "Call Claude": {
       "main": [
-        [{ "node": "Parse Output", "type": "main", "index": 0 }]
+        [
+          {
+            "node": "Parse Output",
+            "type": "main",
+            "index": 0
+          }
+        ]
       ]
     },
     "Parse Output": {
       "main": [
-        [{ "node": "Save Output", "type": "main", "index": 0 }]
+        [
+          {
+            "node": "Save Output",
+            "type": "main",
+            "index": 0
+          }
+        ]
       ]
     },
     "Save Output": {
       "main": [
-        [{ "node": "Respond", "type": "main", "index": 0 }]
+        [
+          {
+            "node": "Respond",
+            "type": "main",
+            "index": 0
+          }
+        ]
       ]
     }
   },
-  "active": false,
   "settings": {
-    "executionOrder": "v1"
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "errorWorkflow": "Al6gagYmiq1feOWq",
+    "availableInMCP": true
   },
-  "versionId": "mc-dispatch-v1-001",
-  "meta": {
-    "templateCredsSetupCompleted": false,
-    "instanceId": "0d4efb408d47ca7fe5f9bfa9b6b5b1a6e6f8fcb31cb2584a172b735d47653914"
-  },
-  "id": "",
-  "tags": []
+  "pinData": {},
+  "tags": [
+    {
+      "id": "1em2yJdCKJ7vT0la",
+      "name": "internal",
+      "createdAt": "2026-05-08T19:17:02.461Z",
+      "updatedAt": "2026-05-08T19:17:02.461Z"
+    }
+  ]
 }
