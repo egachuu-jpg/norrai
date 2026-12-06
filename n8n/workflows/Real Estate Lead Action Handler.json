@@ -246,9 +246,10 @@
     {
       "parameters": {
         "operation": "executeQuery",
-        "query": "SELECT sms_opt_out FROM leads WHERE REGEXP_REPLACE(phone, '[^0-9]', '', 'g') = REGEXP_REPLACE('{{ $json.lead_phone }}', '[^0-9]', '', 'g') LIMIT 1",
+        "query": "SELECT sms_opt_out FROM leads WHERE REGEXP_REPLACE(phone, '[^0-9]', '', 'g') = REGEXP_REPLACE($1, '[^0-9]', '', 'g') LIMIT 1",
         "options": {
-          "alwaysOutputData": true
+          "alwaysOutputData": true,
+          "queryReplacement": "={{ [ String(($json.lead_phone) ?? '') ] }}"
         }
       },
       "type": "n8n-nodes-base.postgres",
@@ -304,9 +305,10 @@
     {
       "parameters": {
         "operation": "executeQuery",
-        "query": "SELECT email_opt_out FROM leads WHERE LOWER(email) = LOWER('{{ $json.lead_email }}') LIMIT 1",
+        "query": "SELECT email_opt_out FROM leads WHERE LOWER(email) = LOWER($1) LIMIT 1",
         "options": {
-          "alwaysOutputData": true
+          "alwaysOutputData": true,
+          "queryReplacement": "={{ [ String(($json.lead_email) ?? '') ] }}"
         }
       },
       "type": "n8n-nodes-base.postgres",

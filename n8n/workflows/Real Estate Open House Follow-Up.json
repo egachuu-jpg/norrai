@@ -177,9 +177,10 @@
     {
       "parameters": {
         "operation": "executeQuery",
-        "query": "SELECT email_opt_out FROM leads WHERE LOWER(email) = LOWER('{{ $json.email }}') LIMIT 1",
+        "query": "SELECT email_opt_out FROM leads WHERE LOWER(email) = LOWER($1) LIMIT 1",
         "options": {
-          "alwaysOutputData": true
+          "alwaysOutputData": true,
+          "queryReplacement": "={{ [ String(($json.email) ?? '') ] }}"
         }
       },
       "type": "n8n-nodes-base.postgres",
@@ -421,7 +422,7 @@
       ]
     }
   },
-  "active": true,
+  "active": false,
   "settings": {
     "executionOrder": "v1",
     "binaryMode": "separate"

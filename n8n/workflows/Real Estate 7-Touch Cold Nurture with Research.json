@@ -825,8 +825,11 @@
     {
       "parameters": {
         "operation": "executeQuery",
-        "query": "SELECT sms_opt_out FROM leads WHERE phone = '{{ $(\"Prep Fields\").item.json.phone }}' LIMIT 1",
-        "continueOnFail": true
+        "query": "SELECT sms_opt_out FROM leads WHERE phone = $1 LIMIT 1",
+        "continueOnFail": true,
+        "options": {
+          "queryReplacement": "={{ [ String(($(\"Prep Fields\").item.json.phone) ?? '') ] }}"
+        }
       },
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.5,
@@ -878,8 +881,11 @@
     {
       "parameters": {
         "operation": "executeQuery",
-        "query": "SELECT sms_opt_out FROM leads WHERE phone = '{{ $(\"Prep Fields\").item.json.phone }}' LIMIT 1",
-        "continueOnFail": true
+        "query": "SELECT sms_opt_out FROM leads WHERE phone = $1 LIMIT 1",
+        "continueOnFail": true,
+        "options": {
+          "queryReplacement": "={{ [ String(($(\"Prep Fields\").item.json.phone) ?? '') ] }}"
+        }
       },
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.5,
@@ -931,8 +937,11 @@
     {
       "parameters": {
         "operation": "executeQuery",
-        "query": "SELECT sms_opt_out FROM leads WHERE phone = '{{ $(\"Prep Fields\").item.json.phone }}' LIMIT 1",
-        "continueOnFail": true
+        "query": "SELECT sms_opt_out FROM leads WHERE phone = $1 LIMIT 1",
+        "continueOnFail": true,
+        "options": {
+          "queryReplacement": "={{ [ String(($(\"Prep Fields\").item.json.phone) ?? '') ] }}"
+        }
       },
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.5,
