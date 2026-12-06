@@ -29,14 +29,18 @@ trusts and 'et al' addressed to the people named ('Dennis & Karen Trcka'), a cut
 ('Sisler Dennis E &') -> first person only, no first name -> 'The X Family', too long for one 5160 line
 -> first person only. Anything unparseable is left blank with name_review = yes.
 
-Reads nothing from and writes nothing to the database. The CSV contains owner names and
-addresses: keep it outside the repo.
+--client-id drops the client's existing contacts and do-not-mail (see Suppression) into
+<out>.suppressed.csv. --load upserts the list into contacts as stage = prospect, source = county_parcels
+(DRY RUN unless --apply); print them with make_labels.py --stage prospect. The CSV contains owner names
+and addresses: keep it outside the repo.
 Usage:
   python3 scripts/prospect_list.py --cache-dir DIR --out prospects.csv [--county Rice] [--min-acres 5]
+  python3 scripts/prospect_list.py --cache-dir DIR --out prospects.csv --client-id <uuid> --load [--apply]
 """
 import argparse
 import csv
 import datetime
+import json
 import os
 import re
 import sys
@@ -44,7 +48,7 @@ from collections import Counter
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from county_parcel_match import fetch, name_tokens, parse_owner_address, person_match, site_keys  # noqa: E402
-from clean_contacts import canon_first, canon_last, clean, norm_street, title_name  # noqa: E402
+from clean_contacts import BUSINESS, canon_first, canon_last, clean, norm_street, title_name  # noqa: E402
 
 TOWNSHIP = " AND ".join(["{f} IS NOT NULL", "({f} LIKE '%Township%' OR {f} LIKE '%Twp%' OR {f} LIKE '%Twn%')"])
 SOURCES = {
@@ -71,8 +75,6 @@ WEIGHTS = {"estate": 40, "trust": 25, "et_al": 15,
            "owned_30y": 30, "owned_20y": 20, "owned_10y": 10, "owned_under_5y": -10,
            "farmstead": 10, "acres_20": 10, "acres_10": 5}
 
-BUSINESS = re.compile(r"\b(LLC|L L C|LLLP|LLP|LP|INC|CORP|CORPORATION|LTD|PARTNERS|PARTNERSHIP|PRTNERSHIP|"
-                      r"PTNSHP)\b")
 ENTITY = re.compile(r"\b(COMPANY|CO OP|COOP|COOPERATIVE|ASSN|ASSOC|ASSOCIATION|HOMEOWNERS|OWNERS|FARMS?|DAIRY|"
                     r"ENTERPRISES?|PROPERTIES|HOLDINGS|INVESTMENTS?|GROUP|MGT|MANAGEMENT|(?<!VON )BANK|CHURCH|"
                     r"CONGREGATION|MINISTR(Y|IES)|DIOCESE|CEMETERY|SCHOOL|DISTRICT|UNIVERS\w*|CITY OF|COUNTY|"
@@ -248,7 +250,8 @@ def evaluate(p, min_acres, today):
             "last_sale": p["sale_date"].isoformat() if p["sale_date"] else "", "market_value": p["value"],
             "pin": p["pin"], "parcels": 1,
             # match keys for suppression (not written to the CSV)
-            "_owner_tokens": name_tokens(p["owner"]), "_pins": {p["pin"]}, "_sites": {site_keys(p["site"])[0]}}, None
+            "_owner_tokens": name_tokens(p["owner"]), "_pins": {p["pin"]}, "_sites": {site_keys(p["site"])[0]},
+            "_people": [(title_name(f), title_name(l)) for f, l in parse_people(p["owner"], p["county"]) or [] if f]}, None
 
 
 def dedupe(rows):
@@ -286,7 +289,7 @@ NOT_A_SURNAME = {"trust", "trustee", "estate", "llc", "inc", "family"}  # bad co
 class Suppression:
     """Who must not get a cold prospecting letter: every past/active/sphere contact, and any contact
     (prospects included) marked do_not_mail. Matched by, in order: county parcel number, owner mailing
-    address, a property they bought with the agent, or both names on the owner record + same ZIP."""
+    address, a property they bought with the agent, or every household name on the owner record + same ZIP."""
 
     def __init__(self, contacts):
         self.by_pin, self.by_mail, self.by_site, self.by_last = {}, {}, {}, {}
@@ -319,7 +322,9 @@ class Suppression:
                 return c, "bought_with_agent"
         for t in row["_owner_tokens"]:
             for c in self.by_last.get(t, []):
-                if c["zip"] == row["mail_zip"] and any(person_match(p, row["_owner_tokens"]) for p in c["people"]):
+                # every person in the household must be on the owner record: 'James & Annette Thompson'
+                # is not 'JAMES W THOMPSON' in the same (large) ZIP
+                if c["zip"] == row["mail_zip"] and all(person_match(p, row["_owner_tokens"]) for p in c["people"]):
                     return c, "name_and_zip"
         return None, None
 
@@ -331,6 +336,65 @@ def load_suppression(client_id):
     import psycopg
     with psycopg.connect(url) as conn:
         return Suppression(conn.execute(CONTACTS, (client_id,)).fetchall())
+
+
+# ── load into contacts (stage = prospect) ─────────────────────────────────────
+UPSERT = """
+INSERT INTO contacts (client_id, display_name, first_name, last_name, second_first_name, second_last_name,
+                      mail_street, mail_city, mail_state, mail_zip, address_status, address_verified_at,
+                      stage, source, source_key, metadata)
+VALUES (%(client_id)s, %(display_name)s, %(f1)s, %(l1)s, %(f2)s, %(l2)s, %(street)s, %(city)s, %(state)s,
+        %(zip)s, 'county_record', now(), 'prospect', 'county_parcels', %(key)s, %(meta)s::jsonb)
+ON CONFLICT (client_id, source, source_key) WHERE source IS NOT NULL AND source_key IS NOT NULL
+DO UPDATE SET
+  display_name = EXCLUDED.display_name, first_name = EXCLUDED.first_name, last_name = EXCLUDED.last_name,
+  second_first_name = EXCLUDED.second_first_name, second_last_name = EXCLUDED.second_last_name,
+  mail_street = CASE WHEN contacts.address_status IN ('verified', 'undeliverable') THEN contacts.mail_street ELSE EXCLUDED.mail_street END,
+  mail_city   = CASE WHEN contacts.address_status IN ('verified', 'undeliverable') THEN contacts.mail_city   ELSE EXCLUDED.mail_city   END,
+  mail_state  = CASE WHEN contacts.address_status IN ('verified', 'undeliverable') THEN contacts.mail_state  ELSE EXCLUDED.mail_state  END,
+  mail_zip    = CASE WHEN contacts.address_status IN ('verified', 'undeliverable') THEN contacts.mail_zip    ELSE EXCLUDED.mail_zip    END,
+  address_status = CASE WHEN contacts.address_status IN ('verified', 'undeliverable') THEN contacts.address_status ELSE 'county_record' END,
+  review_reasons = array_remove(contacts.review_reasons, 'not_on_current_prospect_list'),
+  metadata = COALESCE(contacts.metadata, '{}'::jsonb) || EXCLUDED.metadata,
+  updated_at = now()
+RETURNING (xmax = 0) AS inserted
+"""
+# stage, do_not_mail and stage_locked are never touched: an opt-out sticks, a prospect who became a client stays one
+MARK_STALE = """
+UPDATE contacts SET review_reasons = array_append(array_remove(review_reasons, 'not_on_current_prospect_list'),
+                                                  'not_on_current_prospect_list'), updated_at = now()
+WHERE client_id = %s AND source = 'county_parcels' AND metadata->>'county' = ANY(%s) AND NOT (source_key = ANY(%s))
+  AND NOT ('not_on_current_prospect_list' = ANY(review_reasons))
+"""
+
+
+def load_prospects(client_id, rows, counties, apply):
+    """Upsert prospects into contacts; prospects no longer on the list (same counties) are flagged, not deleted."""
+    import psycopg
+    stats, keys = Counter(), []
+    today = datetime.date.today().isoformat()
+    with psycopg.connect(os.environ["DATABASE_URL"]) as conn:
+        for r in rows:
+            if r["name_review"]:
+                stats["skipped_name_review"] += 1
+                continue
+            key = f'{r["county"]}:{sorted(r["_pins"])[0]}'
+            keys.append(key)
+            people = r["_people"] + [("", "")] * 2
+            meta = {"county": r["county"], "county_pin": r["pin"], "county_pins": sorted(r["_pins"]),
+                    "prospect_rank": r["rank"], "prospect_score": r["score"], "prospect_signals": r["signals"],
+                    "property_type": r["type"], "acres": r["acres"], "years_owned": r["years_owned"],
+                    "township": r["township"], "site_address": r["site_address"], "owner_raw": r["owner_raw"],
+                    "owner_kind": r["owner_kind"], "salutation": r["salutation"], "prospect_list_date": today}
+            inserted = conn.execute(UPSERT, {
+                "client_id": client_id, "display_name": r["label_name"], "key": key, "meta": json.dumps(meta),
+                "f1": people[0][0] or None, "l1": people[0][1] or None, "f2": people[1][0] or None,
+                "l2": people[1][1] or None, "street": r["mail_street"], "city": r["mail_city"],
+                "state": r["mail_state"], "zip": r["mail_zip"]}).fetchone()[0]
+            stats["inserted" if inserted else "updated"] += 1
+        stats["flagged_not_on_current_list"] = conn.execute(MARK_STALE, (client_id, counties, keys)).rowcount
+        print(("APPLIED: " if apply else "DRY RUN (rolled back): ") + str(dict(stats)))
+        conn.commit() if apply else conn.rollback()
 
 
 FIELDS = ["rank", "county", "score", "signals", "type", "label_name", "salutation", "name_review",
@@ -348,7 +412,12 @@ def main():
                     help="limit to one county (repeatable; default: all)")
     ap.add_argument("--min-acres", type=float, default=5.0, help="minimum lot size for acreages (default 5)")
     ap.add_argument("--client-id", help="drop the client's existing contacts and do-not-mail (needs DATABASE_URL)")
+    ap.add_argument("--load", action="store_true", help="also upsert the list into contacts as stage=prospect "
+                                                        "(needs --client-id; dry run unless --apply)")
+    ap.add_argument("--apply", action="store_true", help="with --load: write to the database")
     a = ap.parse_args()
+    if a.load and not a.client_id:
+        sys.exit("--load needs --client-id.")
 
     suppress = load_suppression(a.client_id) if a.client_id else None
     today = datetime.date.today()
@@ -398,6 +467,8 @@ def main():
             w.writeheader()
             w.writerows(suppressed)
         print("suppressed file:", path)
+    if a.load:
+        load_prospects(a.client_id, out, list(a.county or SOURCES), a.apply)
 
 
 if __name__ == "__main__":

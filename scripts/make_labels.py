@@ -62,16 +62,20 @@ def read_csv_rows(path):
             }
 
 
-def read_db_rows(client_id, stages):
+def read_db_rows(client_id, stages, county=None):
     import psycopg
     url = os.environ.get("DATABASE_URL")
     if not url:
         sys.exit("DATABASE_URL is not set.")
+    # prospects (prospect_list.py) print best-ranked first, so --limit takes the top of the list
     q = """SELECT id::text, display_name, mail_street, mail_city, mail_state, mail_zip,
                   address_status, stage, review_reasons, do_not_mail
-           FROM contacts WHERE client_id = %s AND stage = ANY(%s) ORDER BY last_name, first_name"""
+           FROM contacts WHERE client_id = %s AND stage = ANY(%s)
+             AND (%s::text IS NULL OR metadata->>'county' = %s::text)
+           ORDER BY (metadata->>'prospect_rank')::int NULLS LAST, last_name, first_name"""
     with psycopg.connect(url) as conn:
-        for (cid, name, st, city, state, zipc, status, stage, reasons, dnm) in conn.execute(q, (client_id, stages)):
+        for (cid, name, st, city, state, zipc, status, stage, reasons, dnm) in conn.execute(
+                q, (client_id, stages, county, county)):
             yield {"id": cid, "name": name or "", "street": st or "", "city": city or "",
                    "state": state or "", "zip": zipc or "", "status": status, "stage": stage,
                    "reasons": list(reasons or []), "do_not_mail": bool(dnm)}
@@ -159,7 +163,9 @@ def main():
                     help="comma-separated address_status values to print")
     ap.add_argument("--exclude-reason", action="append",
                     help="repeatable review_reasons flag that blocks printing "
-                         "(default: address_truncated_or_incomplete, only_cancelled_deals)")
+                         "(default: address_truncated_or_incomplete, only_cancelled_deals, "
+                         "not_on_current_prospect_list)")
+    ap.add_argument("--county", help="database mode: only contacts in this county (metadata county), e.g. Rice")
     ap.add_argument("--skip", type=int, default=0, help="blank label positions to leave at the start (used sheets)")
     ap.add_argument("--limit", type=int, default=0, help="print only the first N labels (0 = all)")
     ap.add_argument("--uppercase", action="store_true", help="USPS-style: UPPERCASE, no commas")
@@ -172,14 +178,15 @@ def main():
     per_page = t["cols"] * t["rows"]
     stages = set(a.stage or ["past_client"])
     statuses = {s.strip() for s in a.status.split(",") if s.strip()}
-    bad = set(a.exclude_reason or ["address_truncated_or_incomplete", "only_cancelled_deals"])
+    bad = set(a.exclude_reason or ["address_truncated_or_incomplete", "only_cancelled_deals",
+                                   "not_on_current_prospect_list"])
 
     font = "Helvetica"
     if a.font:
         font = "UserFont"
         pdfmetrics.registerFont(TTFont(font, a.font))
 
-    rows = list(read_csv_rows(a.csv)) if a.csv else list(read_db_rows(a.client_id, sorted(stages)))
+    rows = list(read_csv_rows(a.csv)) if a.csv else list(read_db_rows(a.client_id, sorted(stages), a.county))
     keep, skipped = [], []
     for r in rows:
         why = skip_reason(r, statuses, bad, stages)
