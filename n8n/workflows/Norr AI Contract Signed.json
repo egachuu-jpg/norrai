@@ -60,7 +60,7 @@
     },
     {
       "parameters": {
-        "jsCode": "const body = $input.first().json.body;\nconst s = str => String(str || '').replace(/'/g, \"''\");\nreturn [{\n  json: {\n    contact_name:  s(body.contact_name),\n    business_name: s(body.business_name),\n    contact_email: s(body.contact_email),\n    monthly_price: parseFloat(body.monthly_price) || 0,\n    setup_fee:     parseFloat(body.setup_fee) || 0,\n    start_date:    s(body.start_date),\n    signed_date:   s(body.signed_date),\n    signed_via:    s(body.signed_via),\n    tier:          s(body.tier)\n  }\n}];"
+        "jsCode": "const body = $input.first().json.body;\n// Values go to Postgres as query parameters, so no quote escaping here.\nconst s = str => String(str || '');\nreturn [{\n  json: {\n    contact_name:  s(body.contact_name),\n    business_name: s(body.business_name),\n    contact_email: s(body.contact_email),\n    monthly_price: parseFloat(body.monthly_price) || 0,\n    setup_fee:     parseFloat(body.setup_fee) || 0,\n    start_date:    s(body.start_date),\n    signed_date:   s(body.signed_date),\n    signed_via:    s(body.signed_via),\n    tier:          s(body.tier)\n  }\n}];"
       },
       "id": "d18cfb01-59b6-4130-a011-75d88b9fb8e4",
       "name": "Sanitize Input",
@@ -74,8 +74,10 @@
     {
       "parameters": {
         "operation": "executeQuery",
-        "query": "WITH existing AS (\n  SELECT id FROM clients\n  WHERE primary_contact_email = '{{ $json.contact_email }}'\n  LIMIT 1\n),\ninserted AS (\n  INSERT INTO clients (business_name, vertical, tier, status, primary_contact_name, primary_contact_email)\n  SELECT '{{ $json.business_name }}', 'tbd', 'starter', 'active', '{{ $json.contact_name }}', '{{ $json.contact_email }}'\n  WHERE NOT EXISTS (SELECT 1 FROM existing)\n  RETURNING id\n)\nSELECT COALESCE((SELECT id FROM existing), (SELECT id FROM inserted)) AS client_id",
-        "options": {}
+        "query": "WITH existing AS (\n  SELECT id FROM clients\n  WHERE primary_contact_email = $1\n  LIMIT 1\n),\ninserted AS (\n  INSERT INTO clients (business_name, vertical, tier, status, primary_contact_name, primary_contact_email)\n  SELECT $2, 'tbd', 'starter', 'active', $3, $1\n  WHERE NOT EXISTS (SELECT 1 FROM existing)\n  RETURNING id\n)\nSELECT COALESCE((SELECT id FROM existing), (SELECT id FROM inserted)) AS client_id",
+        "options": {
+          "queryReplacement": "={{ [ String($json.contact_email ?? ''), String($json.business_name ?? ''), String($json.contact_name ?? '') ] }}"
+        }
       },
       "id": "4e1ba1b4-8c2c-43c3-807a-f3314d696057",
       "name": "Upsert Client",
@@ -96,8 +98,10 @@
     {
       "parameters": {
         "operation": "executeQuery",
-        "query": "INSERT INTO workflow_events (client_id, workflow_name, event_type, payload)\nVALUES (\n  '{{ $('Upsert Client').first().json.client_id }}'::uuid,\n  'contract_signed',\n  'triggered',\n  json_build_object('execution_id', '{{ $execution.id }}')\n)",
-        "options": {}
+        "query": "INSERT INTO workflow_events (client_id, workflow_name, event_type, payload)\nVALUES (\n  $1::uuid,\n  'contract_signed',\n  'triggered',\n  json_build_object('execution_id', '{{ $execution.id }}')\n)",
+        "options": {
+          "queryReplacement": "={{ [ String($('Upsert Client').first().json.client_id ?? '') ] }}"
+        }
       },
       "id": "28dc18a2-e002-4240-944f-0e9a60a5c9db",
       "name": "Log Triggered",
@@ -118,8 +122,10 @@
     {
       "parameters": {
         "operation": "executeQuery",
-        "query": "INSERT INTO service_contracts (client_id, tier, monthly_price, setup_fee, start_date, status, notes)\nVALUES (\n  '{{ $('Upsert Client').first().json.client_id }}'::uuid,\n  'starter',\n  {{ $('Sanitize Input').first().json.monthly_price }},\n  {{ $('Sanitize Input').first().json.setup_fee }},\n  '{{ $('Sanitize Input').first().json.start_date }}'::date,\n  'active',\n  'Signed {{ $('Sanitize Input').first().json.signed_date }} via {{ $('Sanitize Input').first().json.signed_via }}'\n)",
-        "options": {}
+        "query": "INSERT INTO service_contracts (client_id, tier, monthly_price, setup_fee, start_date, status, notes)\nVALUES (\n  $1::uuid,\n  'starter',\n  $2,\n  $3,\n  $4::date,\n  'active',\n  'Signed ' || $5 || ' via ' || $6\n)",
+        "options": {
+          "queryReplacement": "={{ [ String($('Upsert Client').first().json.client_id ?? ''), $('Sanitize Input').first().json.monthly_price, $('Sanitize Input').first().json.setup_fee, String($('Sanitize Input').first().json.start_date ?? ''), String($('Sanitize Input').first().json.signed_date ?? ''), String($('Sanitize Input').first().json.signed_via ?? '') ] }}"
+        }
       },
       "id": "8501dfa1-3623-4234-b191-da7ea2e5f534",
       "name": "Insert Contract",
@@ -140,8 +146,10 @@
     {
       "parameters": {
         "operation": "executeQuery",
-        "query": "INSERT INTO workflow_events (client_id, workflow_name, event_type, payload)\nVALUES (\n  '{{ $('Upsert Client').first().json.client_id }}'::uuid,\n  'contract_signed',\n  'completed',\n  json_build_object('execution_id', '{{ $execution.id }}')\n)",
-        "options": {}
+        "query": "INSERT INTO workflow_events (client_id, workflow_name, event_type, payload)\nVALUES (\n  $1::uuid,\n  'contract_signed',\n  'completed',\n  json_build_object('execution_id', '{{ $execution.id }}')\n)",
+        "options": {
+          "queryReplacement": "={{ [ String($('Upsert Client').first().json.client_id ?? '') ] }}"
+        }
       },
       "id": "4820ee9e-71b4-4e69-a6cd-2190bfce49ed",
       "name": "Log Completed",

@@ -176,8 +176,10 @@
       ],
       "parameters": {
         "operation": "executeQuery",
-        "query": "=WITH superseded AS (UPDATE listing_queue SET status = 'cancelled' WHERE status = 'pending' RETURNING id) INSERT INTO listing_queue (listings, status) VALUES ('{{ $('Validate').first().json.listings_json }}'::jsonb, 'pending') RETURNING id, (SELECT COUNT(*) FROM superseded) AS superseded",
-        "options": {}
+        "query": "=WITH superseded AS (UPDATE listing_queue SET status = 'cancelled' WHERE status = 'pending' RETURNING id) INSERT INTO listing_queue (listings, status) VALUES ($1::jsonb, 'pending') RETURNING id, (SELECT COUNT(*) FROM superseded) AS superseded",
+        "options": {
+          "queryReplacement": "={{ [ String($('Validate').first().json.listings_json.replace(/''/g, \"'\") ?? '') ] }}"
+        }
       },
       "credentials": {
         "postgres": {
@@ -215,8 +217,10 @@
       ],
       "parameters": {
         "operation": "executeQuery",
-        "query": "=INSERT INTO workflow_events (client_id, workflow_name, event_type, payload) VALUES ('e2f9934c-4d28-4bb4-ac90-4284c1123517'::uuid, 'weekly_marketing_drip_intake', 'completed', json_build_object('execution_id', '{{ $execution.id }}', 'queue_id', '{{ $('Insert Queue').first().json.id }}', 'count', {{ $('Validate').first().json.count }})::jsonb)",
-        "options": {}
+        "query": "=INSERT INTO workflow_events (client_id, workflow_name, event_type, payload) VALUES ('e2f9934c-4d28-4bb4-ac90-4284c1123517'::uuid, 'weekly_marketing_drip_intake', 'completed', json_build_object('execution_id', '{{ $execution.id }}', 'queue_id', $1::text, 'count', $2::numeric)::jsonb)",
+        "options": {
+          "queryReplacement": "={{ [ String($('Insert Queue').first().json.id ?? ''), $('Validate').first().json.count ] }}"
+        }
       },
       "credentials": {
         "postgres": {

@@ -181,8 +181,10 @@
       ],
       "parameters": {
         "operation": "executeQuery",
-        "query": "SELECT id FROM clients WHERE primary_contact_email = '{{ $json.body.agent_email }}' LIMIT 1",
-        "options": {}
+        "query": "SELECT id FROM clients WHERE primary_contact_email = $1 LIMIT 1",
+        "options": {
+          "queryReplacement": "={{ [ String($json.body.agent_email ?? '') ] }}"
+        }
       },
       "credentials": {
         "postgres": {
@@ -203,8 +205,10 @@
       ],
       "parameters": {
         "operation": "executeQuery",
-        "query": "INSERT INTO workflow_events (client_id, workflow_name, event_type, payload)\nVALUES (\n  '{{ $json.id || \"e2f9934c-4d28-4bb4-ac90-4284c1123517\" }}',\n  'listing_description',\n  'triggered',\n  json_build_object('execution_id', '{{ $execution.id }}')::jsonb\n)",
-        "options": {}
+        "query": "INSERT INTO workflow_events (client_id, workflow_name, event_type, payload)\nVALUES (\n  $1,\n  'listing_description',\n  'triggered',\n  json_build_object('execution_id', '{{ $execution.id }}')::jsonb\n)",
+        "options": {
+          "queryReplacement": "={{ [ String($json.id || \"e2f9934c-4d28-4bb4-ac90-4284c1123517\" ?? '') ] }}"
+        }
       },
       "credentials": {
         "postgres": {
@@ -225,8 +229,10 @@
       ],
       "parameters": {
         "operation": "executeQuery",
-        "query": "INSERT INTO workflow_events (client_id, workflow_name, event_type, payload)\nVALUES (\n  COALESCE(NULLIF(NULLIF('{{ $('Lookup Client').first().json.id }}', ''), 'null'), 'e2f9934c-4d28-4bb4-ac90-4284c1123517')::uuid,\n  'listing_description',\n  'completed',\n  json_build_object('execution_id', '{{ $execution.id }}')::jsonb\n)",
-        "options": {}
+        "query": "INSERT INTO workflow_events (client_id, workflow_name, event_type, payload)\nVALUES (\n  COALESCE(NULLIF(NULLIF($1, ''), 'null'), 'e2f9934c-4d28-4bb4-ac90-4284c1123517')::uuid,\n  'listing_description',\n  'completed',\n  json_build_object('execution_id', '{{ $execution.id }}')::jsonb\n)",
+        "options": {
+          "queryReplacement": "={{ [ String($('Lookup Client').first().json.id ?? '') ] }}"
+        }
       },
       "credentials": {
         "postgres": {

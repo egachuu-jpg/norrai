@@ -88,8 +88,10 @@
     {
       "parameters": {
         "operation": "executeQuery",
-        "query": "UPDATE tasks SET\n  status      = COALESCE(NULLIF(NULLIF('{{ $json.body.status }}', ''), 'undefined'), status),\n  priority    = COALESCE(NULLIF(NULLIF('{{ $json.body.priority }}', ''), 'undefined'), priority),\n  description = COALESCE(NULLIF(NULLIF('{{ $json.body.description }}', ''), 'undefined'), description),\n  context     = COALESCE(NULLIF(NULLIF('{{ $json.body.context }}', ''), 'undefined'), context),\n  output      = COALESCE(NULLIF(NULLIF('{{ $json.body.output }}', ''), 'undefined'), output),\n  assigned_to = COALESCE(NULLIF(NULLIF('{{ $json.body.assigned_to }}', ''), 'undefined'), assigned_to),\n  updated_at  = now()\nWHERE id = '{{ $json.body.task_id }}'",
-        "options": {}
+        "query": "UPDATE tasks SET\n  status      = COALESCE(NULLIF(NULLIF($1, ''), 'undefined'), status),\n  priority    = COALESCE(NULLIF(NULLIF($2, ''), 'undefined'), priority),\n  description = COALESCE(NULLIF(NULLIF($3, ''), 'undefined'), description),\n  context     = COALESCE(NULLIF(NULLIF($4, ''), 'undefined'), context),\n  output      = COALESCE(NULLIF(NULLIF($5, ''), 'undefined'), output),\n  assigned_to = COALESCE(NULLIF(NULLIF($6, ''), 'undefined'), assigned_to),\n  updated_at  = now()\nWHERE id = $7",
+        "options": {
+          "queryReplacement": "={{ [ String($json.body.status ?? ''), String($json.body.priority ?? ''), String($json.body.description ?? ''), String($json.body.context ?? ''), String($json.body.output ?? ''), String($json.body.assigned_to ?? ''), String($json.body.task_id ?? '') ] }}"
+        }
       },
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.5,
@@ -109,8 +111,10 @@
     {
       "parameters": {
         "operation": "executeQuery",
-        "query": "INSERT INTO tasks (title, category, priority, status, description, context, story_id)\nVALUES (\n  '{{ $json.body.title }}',\n  '{{ $json.body.category }}',\n  COALESCE(NULLIF(NULLIF('{{ $json.body.priority }}', ''), 'undefined'), 'medium'),\n  COALESCE(NULLIF(NULLIF('{{ $json.body.status }}', ''), 'undefined'), 'backlog'),\n  NULLIF(NULLIF('{{ $json.body.description }}', ''), 'undefined'),\n  NULLIF(NULLIF('{{ $json.body.context }}', ''), 'undefined'),\n  NULLIF(NULLIF('{{ $json.body.story_id }}', ''), 'undefined')::uuid\n)\nRETURNING *",
-        "options": {}
+        "query": "INSERT INTO tasks (title, category, priority, status, description, context, story_id)\nVALUES (\n  $1,\n  $2,\n  COALESCE(NULLIF(NULLIF($3, ''), 'undefined'), 'medium'),\n  COALESCE(NULLIF(NULLIF($4, ''), 'undefined'), 'backlog'),\n  NULLIF(NULLIF($5, ''), 'undefined'),\n  NULLIF(NULLIF($6, ''), 'undefined'),\n  NULLIF(NULLIF($7, ''), 'undefined')::uuid\n)\nRETURNING *",
+        "options": {
+          "queryReplacement": "={{ [ String($json.body.title ?? ''), String($json.body.category ?? ''), String($json.body.priority ?? ''), String($json.body.status ?? ''), String($json.body.description ?? ''), String($json.body.context ?? ''), String($json.body.story_id ?? '') ] }}"
+        }
       },
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.5,
@@ -130,8 +134,10 @@
     {
       "parameters": {
         "operation": "executeQuery",
-        "query": "INSERT INTO stories (title, description, outcome, priority)\nVALUES (\n  '{{ $json.body.title }}',\n  NULLIF(NULLIF('{{ $json.body.description }}', ''), 'undefined'),\n  NULLIF(NULLIF('{{ $json.body.outcome }}', ''), 'undefined'),\n  COALESCE(NULLIF(NULLIF('{{ $json.body.priority }}', ''), 'undefined'), 'medium')\n)\nRETURNING *",
-        "options": {}
+        "query": "INSERT INTO stories (title, description, outcome, priority)\nVALUES (\n  $1,\n  NULLIF(NULLIF($2, ''), 'undefined'),\n  NULLIF(NULLIF($3, ''), 'undefined'),\n  COALESCE(NULLIF(NULLIF($4, ''), 'undefined'), 'medium')\n)\nRETURNING *",
+        "options": {
+          "queryReplacement": "={{ [ String($json.body.title ?? ''), String($json.body.description ?? ''), String($json.body.outcome ?? ''), String($json.body.priority ?? '') ] }}"
+        }
       },
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.5,

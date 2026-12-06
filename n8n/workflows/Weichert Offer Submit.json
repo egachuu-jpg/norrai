@@ -61,8 +61,10 @@
     {
       "parameters": {
         "operation": "executeQuery",
-        "query": "SELECT id FROM clients WHERE primary_contact_email = '{{ $json.body.agent_email }}' LIMIT 1",
-        "options": {}
+        "query": "SELECT id FROM clients WHERE primary_contact_email = $1 LIMIT 1",
+        "options": {
+          "queryReplacement": "={{ [ String($json.body.agent_email ?? '') ] }}"
+        }
       },
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.5,
@@ -84,8 +86,10 @@
     {
       "parameters": {
         "operation": "executeQuery",
-        "query": "INSERT INTO workflow_events (client_id, workflow_name, event_type, payload)\nVALUES (\n  '{{ $json.id || \"e2f9934c-4d28-4bb4-ac90-4284c1123517\" }}',\n  'weichert_offer_submit',\n  'triggered',\n  json_build_object(\n    'agent_email',      '{{ $('Receive Offer').first().json.body.agent_email }}',\n    'property_address', '{{ $('Receive Offer').first().json.body.property_address }}'\n  )::jsonb\n)",
-        "options": {}
+        "query": "INSERT INTO workflow_events (client_id, workflow_name, event_type, payload)\nVALUES (\n  $1,\n  'weichert_offer_submit',\n  'triggered',\n  json_build_object(\n    'agent_email',      $2::text,\n    'property_address', $3::text\n  )::jsonb\n)",
+        "options": {
+          "queryReplacement": "={{ [ String($json.id || \"e2f9934c-4d28-4bb4-ac90-4284c1123517\" ?? ''), String($('Receive Offer').first().json.body.agent_email ?? ''), String($('Receive Offer').first().json.body.property_address ?? '') ] }}"
+        }
       },
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.5,
@@ -155,8 +159,10 @@
     {
       "parameters": {
         "operation": "executeQuery",
-        "query": "INSERT INTO workflow_events (client_id, workflow_name, event_type, payload)\nVALUES (\n  (SELECT id FROM clients WHERE primary_contact_email = '{{ $('Receive Offer').first().json.body.agent_email }}' LIMIT 1),\n  'weichert_offer_submit',\n  'completed',\n  json_build_object(\n    'buyer_email',      '{{ $('Build Notification Email').first().json.buyer_email }}',\n    'property_address', '{{ $('Build Notification Email').first().json.property_address }}',\n    'offer_amount',     '{{ $('Build Notification Email').first().json.offer_amount }}'\n  )::jsonb\n)",
-        "options": {}
+        "query": "INSERT INTO workflow_events (client_id, workflow_name, event_type, payload)\nVALUES (\n  (SELECT id FROM clients WHERE primary_contact_email = $1 LIMIT 1),\n  'weichert_offer_submit',\n  'completed',\n  json_build_object(\n    'buyer_email',      $2::text,\n    'property_address', $3::text,\n    'offer_amount',     $4::text\n  )::jsonb\n)",
+        "options": {
+          "queryReplacement": "={{ [ String($('Receive Offer').first().json.body.agent_email ?? ''), String($('Build Notification Email').first().json.buyer_email ?? ''), String($('Build Notification Email').first().json.property_address ?? ''), String($('Build Notification Email').first().json.offer_amount ?? '') ] }}"
+        }
       },
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.5,

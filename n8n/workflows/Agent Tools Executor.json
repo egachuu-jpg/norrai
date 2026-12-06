@@ -75,8 +75,10 @@
       ],
       "parameters": {
         "operation": "executeQuery",
-        "query": "=SELECT COALESCE(\n  (SELECT json_build_object('client_id', id, 'enabled_tools', enabled_tools)\n   FROM clients\n   WHERE primary_contact_email = '{{ String($json.body.agent_email || '').replace(/'/g, \"''\") }}'\n   LIMIT 1),\n  json_build_object('client_id', null)\n) AS result",
-        "options": {}
+        "query": "=SELECT COALESCE(\n  (SELECT json_build_object('client_id', id, 'enabled_tools', enabled_tools)\n   FROM clients\n   WHERE primary_contact_email = $1\n   LIMIT 1),\n  json_build_object('client_id', null)\n) AS result",
+        "options": {
+          "queryReplacement": "={{ [ String(String($json.body.agent_email || '') ?? '') ] }}"
+        }
       },
       "credentials": {
         "postgres": {

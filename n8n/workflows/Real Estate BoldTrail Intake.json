@@ -97,8 +97,10 @@
     {
       "parameters": {
         "operation": "executeQuery",
-        "query": "INSERT INTO workflow_events (client_id, workflow_name, event_type, payload) VALUES ('e2f9934c-4d28-4bb4-ac90-4284c1123517', 'boldtrail_intake', 'failed', '{\"execution_id\": \"{{ $execution.id }}\", \"error\": \"agent_not_found\", \"agentemail\": \"{{ $('Receive BoldTrail Lead').first().json.body.agentemail }}\"}'::jsonb)",
-        "options": {}
+        "query": "INSERT INTO workflow_events (client_id, workflow_name, event_type, payload) VALUES ('e2f9934c-4d28-4bb4-ac90-4284c1123517', 'boldtrail_intake', 'failed', json_build_object('execution_id', '{{ $execution.id }}', 'error', 'agent_not_found', 'agentemail', $1::text)::jsonb)",
+        "options": {
+          "queryReplacement": "={{ [ String($('Receive BoldTrail Lead').first().json.body.agentemail ?? '') ] }}"
+        }
       },
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.5,
@@ -119,8 +121,10 @@
     {
       "parameters": {
         "operation": "executeQuery",
-        "query": "INSERT INTO workflow_events (client_id, workflow_name, event_type, payload) VALUES ('{{$json.id}}', 'boldtrail_intake', 'triggered', '{\"execution_id\": \"{{ $execution.id }}\"}'::jsonb)",
-        "options": {}
+        "query": "INSERT INTO workflow_events (client_id, workflow_name, event_type, payload) VALUES ($1, 'boldtrail_intake', 'triggered', '{\"execution_id\": \"{{ $execution.id }}\"}'::jsonb)",
+        "options": {
+          "queryReplacement": "={{ [ String($json.id ?? '') ] }}"
+        }
       },
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.5,
@@ -173,8 +177,10 @@
     {
       "parameters": {
         "operation": "executeQuery",
-        "query": "INSERT INTO workflow_events (client_id, workflow_name, event_type, payload) VALUES ('{{ $('Lookup Client').first().json.id }}', 'boldtrail_intake', 'completed', '{\"execution_id\": \"{{ $execution.id }}\"}'::jsonb)",
-        "options": {}
+        "query": "INSERT INTO workflow_events (client_id, workflow_name, event_type, payload) VALUES ($1, 'boldtrail_intake', 'completed', '{\"execution_id\": \"{{ $execution.id }}\"}'::jsonb)",
+        "options": {
+          "queryReplacement": "={{ [ String($('Lookup Client').first().json.id ?? '') ] }}"
+        }
       },
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.5,
