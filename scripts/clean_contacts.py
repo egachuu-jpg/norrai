@@ -159,9 +159,18 @@ def parse_address(display):
     }
 
 
+BUSINESS = re.compile(r"\b(LLC|L L C|LLLP|LLP|LP|INC|CORP|CORPORATION|LTD|PARTNERS|PARTNERSHIP|PRTNERSHIP|"
+                      r"PTNSHP)\b", re.I)
+TRUST_WORDS = re.compile(r"\b(revocable|irrevocable|rev|living|family|trust|trustees?)\b\.?", re.I)
+
+
 def parse_people(raw):
-    """'David & Jenny Campbell' -> [(David, Campbell), (Jenny, Campbell)]."""
-    s = clean(re.sub(r"\([^)]*\)", "", raw or ""))
+    """'David & Jenny Campbell' -> [(David, Campbell), (Jenny, Campbell)].
+    'James & Annette Thompson Trust' -> the Thompsons; a business ('Whitefish Homes LLC') -> [] so the
+    household is shown by its source name."""
+    if BUSINESS.search(raw or ""):
+        return []
+    s = clean(TRUST_WORDS.sub(" ", re.sub(r"\([^)]*\)", "", raw or "")))
     parts = [p.split() for p in re.split(r"\s+(?:&|and)\s+", s, flags=re.I)]
     parsed = []
     for toks in parts:
