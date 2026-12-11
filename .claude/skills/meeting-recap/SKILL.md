@@ -31,7 +31,9 @@ Input: a transcript or rough notes, plus the client name. Ask for either if miss
 
 5. **Draft the client recap email** as a Gmail draft (never send): what we heard, what Norr AI committed to, what we need from them. Plain language, no mention of n8n, Claude or "automation" (see Sales Principles in CLAUDE.md).
 
-6. **Report** what was filed and what is waiting on Egan.
+6. **Remind Egan to delete the audio** (and empty the phone's Recently Deleted folder) now that the recap is approved. Do not keep the raw transcript beyond the approved recap unless he says otherwise.
+
+7. **Report** what was filed and what is waiting on Egan.
 
 ## Notes
 - Transcripts contain client business details. Do not paste them into shared places, and don't quote them in commit messages.
