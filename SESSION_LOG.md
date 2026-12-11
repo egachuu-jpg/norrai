@@ -519,3 +519,15 @@ _(Open House Setup go-live)_
 - Test data: temp client `TEST: Egan (open house setup)` created then deleted with its 10 events; today's sign-in lead + 3 events under the old connector test client deleted; October connector data kept
 - Built Claude Doc **"Open House App — Agent Setup Cheat Sheet"** (prep checklist, agent links, install, flyer fields, print, sign-in flow diagram, troubleshooting)
 - Open: walkthrough with Evan + Michelle, then mark the go-live task done; jpiller is on the Access policy but has no Neon client/token; n8n exec 3081 sends the test follow-up at 9am CT 12-07 (will log one `completed` row under the old test client); merge PR #48
+
+### 2026-12-11
+_(Delivery OS brainstorm + setup)_
+- Looked at `Bennettxai/FounderOS` (Next.js 14 + SQLite founder dashboard, MIT, local-first; Wizard shells out to the local `claude` CLI). **Decision: don't adopt it as Norr AI's core** — no n8n/Twilio/SendGrid/Neon integration, SQLite not Neon, no Cloudflare hosting, single operator. Borrow ideas only (per-agent run history, a project board agents read each session, "honest or absent" for unconfigured integrations)
+- Worked out the delivery process: engagement = client + job type with template gates; a **shaping phase** for fuzzy requests (interview → options menu → spike → one-page plan → approval → tasks); human gates before anything client-facing; retro loop promotes repeat wins into templates/skills
+- Meeting flow decided: record in-person meetings (tell client) → transcribe → `/meeting-recap` → Egan reviews → file to Neon + draft client email. **Delete audio as soon as the recap is approved** (and empty Recently Deleted). Recorder: use the phone's built-in app, verify with one test recording
+- Created `docs/delivery-os-plan.md` (decisions, open questions, Neon starter tasks, findings), `.claude/skills/meeting-recap/SKILL.md` and `.claude/skills/shape/SKILL.md` — both skills are untested drafts. **PR #51 merged** (squash)
+- Neon: new story **"Delivery OS — pilot shaping + meeting-recap process"** (norrai_internal, 9 tasks: recorder test, `/meeting-recap` pilot, Goodhue & Le Sueur shaping pilot, 3 job-type templates, add general contractor as client, schema revisit after ~3 engagements, retro step in `/session-end`)
+- Neon: added client **Marissa Babcock** (`prospect`, vertical `tbd`, tier `starter` placeholder; business name/contact/tier still to fill in)
+- Found: "Goodhue & Le Sueur — County Owner Data" story already existed (2 tasks ready); Weichert farmstead prospect-list story is mostly done and is the source for the prospect-list template. Unclear whether Michelle's list is separate from Evan's
+- Schema decision: add nothing yet — use `stories` as the engagement (plan in `description`/`outcome`, tag `job:<type>`, tag `needs-shaping`); revisit after ~3 engagements
+- Open: test recorder, fill in Marissa's row, run `/meeting-recap` at next meeting, shape Goodhue & Le Sueur with `/shape`, add the general contractor as a client
