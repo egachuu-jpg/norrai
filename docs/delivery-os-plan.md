@@ -21,17 +21,26 @@ Drafted 2026-12-11 after reviewing Bennettxai/FounderOS and talking through how 
 - Where transcripts live (Drive vs Notion vs local), and who can read them.
 - Do `stories`/`tasks` need new columns (engagement type, `shaping` status, plan text), or a new `engagements` table? Decide when the first real job is run.
 
-## Starter tasks (not yet in Neon)
+## Starter tasks (in Neon)
 
-Run in Neon once reviewed. `tasks.status` allowed values: backlog | ready | in_progress | agent_working | review | done. Confirm the real column names with `\d tasks` first; they are not in `db/schema.sql`.
+Created 2026-12-11 as story "Delivery OS — pilot shaping + meeting-recap process" (client: norrai_internal, status active, high priority), with 9 tasks:
 
-| Task | Notes |
-|------|-------|
-| Pilot /meeting-recap on the next real client meeting | Draft skill is at `.claude/skills/meeting-recap/SKILL.md` |
-| Shape "Goodhue + Le Sueur prospect data for Evan" | First test of the shaping phase; start with the interview |
-| Pick an in-person recorder and test one recording end to end | Fathom vs Plaud vs phone app |
-| Draft job-type template: prospect-list | Steps, gates, definition of done |
-| Draft job-type template: invoicing-workflow | For the general contractor |
-| Draft job-type template: client-crm | For Marissa |
-| Decide schema change for engagements/shaping | After the first pilot |
-| Add retro step to /session-end | Promote repeat wins to templates/skills |
+| Task | Category | Priority | Status |
+|------|----------|----------|--------|
+| Pick an in-person meeting recorder and test one recording end to end | ops | high | ready |
+| Pilot /meeting-recap on the next real client meeting | testing | high | backlog |
+| Use Goodhue & Le Sueur county owner data as the shaping-phase pilot | analysis | medium | ready |
+| Draft job-type template: prospect-list | ops | medium | backlog |
+| Add Marissa and the general contractor as clients in Neon | ops | medium | backlog |
+| Draft job-type template: invoicing-workflow | ops | medium | backlog |
+| Draft job-type template: client-crm | ops | medium | backlog |
+| Decide schema change for engagements and a shaping status | analysis | low | backlog |
+| Add a retro step to /session-end | dev | low | backlog |
+
+## Findings from Neon
+
+- The Goodhue & Le Sueur county owner data story already existed (5 tasks, 2 ready), so the shaping pilot reuses it rather than starting a new one.
+- The Weichert farmstead and acreage prospect-list story is mostly done (Rice and Steele data, `scripts/prospect_list.py`, dedupe, labels). Use it as the source for the prospect-list template.
+- Evan Knutson and Michelle Jasinski both appear as contacts on Weichert Faribault client rows. Unclear whether Michelle's list is a separate job from Evan's.
+- Marissa and the general contractor have no rows in `clients` yet.
+- `stories.status` allows only active | paused | done | cancelled, so there is no `shaping` state. Until the schema decision is made, put "needs shaping" in a task title.
