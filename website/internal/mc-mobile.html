@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Mission">
+<meta name="theme-color" content="#0A0F1A">
+<title>Mission Control (mobile) — Norr AI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Inter+Tight:wght@500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="icon" type="image/svg+xml" href="/norr_ai_favicon.svg">
+<link rel="apple-touch-icon" href="/norr_ai_apple_touch_180.png">
+<style>
+  :root {
+    --bone: #FAFAF7; --ink: #0A0F1A; --glacial: #7FA9B8; --graphite: #3A3F48;
+    --blush: #E8D4C4; --surface: #FFFFFF; --border: #E5E4DE;
+    --muted: #9EA3AA; --secondary: #6A6F78;
+    --font-display: 'Inter Tight', sans-serif;
+    --font-body: 'Inter', sans-serif;
+    --font-mono: 'JetBrains Mono', monospace;
+    --radius-sm: 4px; --radius-md: 8px; --radius-lg: 12px;
+
+    --cat-research: #7FA9B8;
+    --cat-analysis: #C4956A;
+    --cat-dev: #8B7BC4;
+    --cat-testing: #5BA07A;
+    --cat-ops: #6A6F78;
+
+    --p-urgent: #C0493B; --p-high: #C4956A; --p-medium: #7FA9B8; --p-low: #9EA3AA;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { font-size: 16px; -webkit-font-smoothing: antialiased; -webkit-text-size-adjust: 100%; }
+  body { font-family: var(--font-body); background: var(--bone); color: var(--ink); line-height: 1.45; min-height: 100dvh; overflow-x: hidden; }
+  button { font: inherit; color: inherit; background: none; border: none; cursor: pointer; text-align: left; }
+
+  /* ── Header ── */
+  header { background: var(--ink); padding: calc(env(safe-area-inset-top) + 18px) 18px 14px; position: sticky; top: 0; z-index: 10; }
+  .head-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .eyebrow { font-family: var(--font-mono); font-size: 10px; letter-spacing: .2em; text-transform: uppercase; color: var(--glacial); }
+  h1 { font-family: var(--font-display); font-weight: 700; font-size: 22px; letter-spacing: -.03em; color: var(--bone); line-height: 1.1; }
+  h1 span { color: var(--glacial); }
+  #refresh { min-height: 44px; min-width: 44px; padding: 0 14px; border: 1px solid #3a4555; border-radius: var(--radius-md); color: var(--muted); font-family: var(--font-mono); font-size: 12px; text-align: center; }
+  #refresh:active { border-color: var(--glacial); color: var(--glacial); }
+  #updated { font-family: var(--font-mono); font-size: 10px; color: var(--muted); margin-top: 6px; }
+  #search { width: 100%; margin-top: 12px; min-height: 44px; padding: 0 14px; border-radius: var(--radius-md); border: 1px solid #3a4555; background: #131a28; color: var(--bone); font: 16px var(--font-body); }
+  #search::placeholder { color: var(--muted); }
+  #search:focus { outline: 2px solid var(--glacial); outline-offset: 1px; }
+
+  /* ── Status chips ── */
+  .chips { display: flex; gap: 8px; overflow-x: auto; padding: 12px 18px; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+  .chips::-webkit-scrollbar { display: none; }
+  .chip { flex: none; min-height: 44px; padding: 0 14px; border-radius: 22px; border: 1px solid var(--border); background: var(--surface); font-size: 13px; font-weight: 500; display: flex; align-items: center; gap: 8px; color: var(--secondary); }
+  .chip b { font-family: var(--font-mono); font-weight: 500; color: var(--ink); }
+  .chip[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--bone); }
+  .chip[aria-pressed="true"] b { color: var(--glacial); }
+
+  main { padding: 4px 18px calc(env(safe-area-inset-bottom) + 40px); }
+  .section-label { font-family: var(--font-mono); font-size: 10px; letter-spacing: .16em; text-transform: uppercase; color: var(--secondary); margin: 18px 0 8px; }
+
+  /* ── Story card ── */
+  .story { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); margin-bottom: 10px; overflow: hidden; }
+  .story-head { width: 100%; min-height: 44px; padding: 14px; display: block; }
+  .story-top { display: flex; gap: 10px; align-items: flex-start; }
+  .dot { flex: none; width: 10px; height: 10px; border-radius: 50%; margin-top: 6px; background: var(--p-medium); }
+  .dot.urgent { background: var(--p-urgent); } .dot.high { background: var(--p-high); } .dot.low { background: var(--p-low); }
+  .story-title { font-family: var(--font-display); font-weight: 600; font-size: 16px; letter-spacing: -.01em; overflow-wrap: anywhere; }
+  .story-meta { font-family: var(--font-mono); font-size: 11px; color: var(--secondary); margin-top: 8px; display: flex; justify-content: space-between; gap: 8px; }
+  .bar { height: 4px; background: var(--border); border-radius: 2px; margin-top: 8px; overflow: hidden; }
+  .bar i { display: block; height: 100%; background: var(--glacial); }
+  .story-body { display: none; border-top: 1px solid var(--border); }
+  .story.open .story-body { display: block; }
+  .story-outcome { padding: 12px 14px; font-size: 13px; color: var(--secondary); background: var(--bone); overflow-wrap: anywhere; }
+
+  /* ── Task row ── */
+  .task { border-top: 1px solid var(--border); }
+  .task:first-child { border-top: none; }
+  .task-row { width: 100%; min-height: 48px; padding: 10px 14px; display: flex; gap: 10px; align-items: flex-start; }
+  .task-title { flex: 1; font-size: 14px; overflow-wrap: anywhere; }
+  .task.done .task-title { color: var(--muted); text-decoration: line-through; }
+  .cat { flex: none; font-family: var(--font-mono); font-size: 10px; letter-spacing: .05em; padding: 2px 6px; border-radius: var(--radius-sm); color: #fff; margin-top: 2px; background: var(--cat-ops); }
+  .cat.research { background: var(--cat-research); } .cat.analysis { background: var(--cat-analysis); }
+  .cat.dev { background: var(--cat-dev); } .cat.testing { background: var(--cat-testing); }
+  .status { flex: none; font-family: var(--font-mono); font-size: 10px; letter-spacing: .04em; color: var(--secondary); margin-top: 3px; text-transform: uppercase; }
+  .status.review { color: var(--p-high); font-weight: 500; }
+  .task-detail { display: none; padding: 0 14px 12px 14px; font-size: 13px; color: var(--secondary); overflow-wrap: anywhere; }
+  .task.open .task-detail { display: block; }
+  .task-detail p { margin-top: 6px; white-space: pre-wrap; }
+  .task-detail .k { font-family: var(--font-mono); font-size: 10px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); margin-top: 10px; }
+
+  /* ── Needs-you list ── */
+  .needs { background: var(--surface); border: 1px solid var(--border); border-left: 3px solid var(--p-high); border-radius: var(--radius-lg); overflow: hidden; }
+  .needs .from { font-family: var(--font-mono); font-size: 10px; color: var(--muted); padding: 0 14px 10px; margin-top: -4px; overflow-wrap: anywhere; }
+
+  .state { text-align: center; color: var(--muted); padding: 48px 12px; font-size: 14px; }
+  .state button { margin-top: 14px; min-height: 44px; padding: 0 18px; border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--surface); color: var(--ink); }
+  .toggle-done { display: block; width: 100%; min-height: 44px; margin: 14px 0 0; border: 1px dashed var(--border); border-radius: var(--radius-md); text-align: center; color: var(--secondary); font-size: 13px; }
+  :focus-visible { outline: 2px solid var(--glacial); outline-offset: 2px; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="head-row">
+    <div>
+      <div class="eyebrow">Internal &middot; read-only</div>
+      <h1>Mission <span>Control</span></h1>
+    </div>
+    <button id="refresh" type="button" aria-label="Refresh">Refresh</button>
+  </div>
+  <div id="updated"></div>
+  <input id="search" type="search" placeholder="Search stories and tasks" aria-label="Search stories and tasks" autocomplete="off">
+</header>
+
+<nav class="chips" id="chips" aria-label="Filter by task status"></nav>
+
+<main id="main"><div class="state" id="loading">Loading&hellip;</div></main>
+
+<script>
+  const WEBHOOK_LIST = 'https://norrai.app.n8n.cloud/webhook/mc-tasks';
+  const TOKEN = '8F68D963-7060-4033-BD04-7593E4B203CB';
+
+  // Read-only page: it only ever calls the list webhook (GET). No mutate/dispatch.
+  const STATUS_ORDER = ['review', 'agent_working', 'in_progress', 'ready', 'backlog', 'done'];
+  const STATUS_LABELS = { review: 'Review', agent_working: 'Agent', in_progress: 'In progress', ready: 'Ready', backlog: 'Backlog', done: 'Done' };
+  const PRIORITY_RANK = { urgent: 0, high: 1, medium: 2, low: 3 };
+
+  const state = { stories: [], standalone: [], filter: 'all', query: '', showDone: false, openStories: new Set(), openTasks: new Set() };
+  const $ = id => document.getElementById(id);
+
+  function h(tag, attrs, ...kids) {
+    const el = document.createElement(tag);
+    for (const [k, v] of Object.entries(attrs || {})) {
+      if (v == null || v === false) continue;
+      if (k === 'class') el.className = v;
+      else if (k === 'text') el.textContent = v;
+      else if (k.startsWith('on')) el.addEventListener(k.slice(2), v);
+      else el.setAttribute(k, v === true ? '' : v);
+    }
+    for (const kid of kids.flat()) if (kid != null) el.append(kid.nodeType ? kid : document.createTextNode(String(kid)));
+    return el;
+  }
+
+  function formatTime(iso) {
+    return new Date(iso).toLocaleString('en-US', { timeZone: 'America/Chicago', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+  }
+  const cap = s => s ? s[0].toUpperCase() + s.slice(1) : '';
+
+  function allTasks() {
+    const out = [];
+    for (const s of state.stories) for (const t of (s.tasks || [])) out.push({ ...t, _story: s.title });
+    for (const t of state.standalone) out.push({ ...t, _story: null });
+    return out;
+  }
+
+  function matches(task, storyTitle) {
+    if (state.filter !== 'all' && task.status !== state.filter) return false;
+    if (!state.showDone && state.filter !== 'done' && task.status === 'done') return false;
+    const q = state.query.trim().toLowerCase();
+    if (!q) return true;
+    return [task.title, task.description, storyTitle].some(x => x && String(x).toLowerCase().includes(q));
+  }
+
+  function taskRow(task) {
+    const open = state.openTasks.has(task.id);
+    const detail = h('div', { class: 'task-detail' });
+    if (task.description) detail.append(h('div', { class: 'k', text: 'Description' }), h('p', { text: task.description }));
+    if (task.context) detail.append(h('div', { class: 'k', text: 'Context' }), h('p', { text: task.context }));
+    if (task.output) detail.append(h('div', { class: 'k', text: 'Output' }), h('p', { text: task.output }));
+    if (!detail.childNodes.length) detail.append(h('p', { text: 'No further detail.' }));
+    const el = h('div', { class: 'task' + (task.status === 'done' ? ' done' : '') + (open ? ' open' : '') },
+      h('button', { class: 'task-row', type: 'button', 'aria-expanded': String(open), onclick: () => {
+        state.openTasks.has(task.id) ? state.openTasks.delete(task.id) : state.openTasks.add(task.id);
+        render();
+      } },
+        h('span', { class: 'cat ' + (task.category || ''), text: (task.category || '?').slice(0, 1).toUpperCase() }),
+        h('span', { class: 'task-title', text: task.title }),
+        h('span', { class: 'status ' + task.status, text: STATUS_LABELS[task.status] || task.status })),
+      detail);
+    return el;
+  }
+
+  function sortTasks(tasks) {
+    return tasks.slice().sort((a, b) =>
+      STATUS_ORDER.indexOf(a.status) - STATUS_ORDER.indexOf(b.status) ||
+      (PRIORITY_RANK[a.priority] ?? 9) - (PRIORITY_RANK[b.priority] ?? 9) ||
+      (a.seq ?? 0) - (b.seq ?? 0));
+  }
+
+  function renderChips() {
+    const counts = {};
+    for (const t of allTasks()) counts[t.status] = (counts[t.status] || 0) + 1;
+    const total = allTasks().filter(t => state.showDone || t.status !== 'done').length;
+    const chips = [['all', 'All', total], ...STATUS_ORDER.map(s => [s, STATUS_LABELS[s], counts[s] || 0])];
+    const nav = $('chips');
+    nav.replaceChildren(...chips.map(([key, label, n]) =>
+      h('button', { class: 'chip', type: 'button', 'data-filter': key, 'aria-pressed': String(state.filter === key), onclick: () => { state.filter = key; render(); } },
+        label, h('b', { text: String(n) }))));
+  }
+
+  function render() {
+    renderChips();
+    const main = $('main');
+    const frag = [];
+
+    // Needs you: tasks waiting on review
+    if (state.filter === 'all' && !state.query.trim()) {
+      const review = allTasks().filter(t => t.status === 'review');
+      if (review.length) {
+        const box = h('div', { class: 'needs' });
+        sortTasks(review).forEach(t => {
+          box.append(taskRow(t));
+          if (t._story) box.append(h('div', { class: 'from', text: t._story }));
+        });
+        frag.push(h('div', { class: 'section-label', text: 'Needs your review' }), box);
+      }
+    }
+
+    // Stories
+    const cards = [];
+    const stories = state.stories
+      .filter(s => state.showDone || s.status !== 'done')
+      .slice()
+      .sort((a, b) => (PRIORITY_RANK[a.priority] ?? 9) - (PRIORITY_RANK[b.priority] ?? 9));
+    for (const s of stories) {
+      const all = s.tasks || [];
+      const shown = sortTasks(all.filter(t => matches(t, s.title)));
+      const storyHit = state.query.trim() && s.title.toLowerCase().includes(state.query.trim().toLowerCase());
+      if (!shown.length && !(storyHit && state.filter === 'all')) continue;
+      const done = all.filter(t => t.status === 'done').length;
+      const open = state.openStories.has(s.id) || !!state.query.trim();
+      const body = h('div', { class: 'story-body' });
+      if (s.outcome) body.append(h('div', { class: 'story-outcome', text: s.outcome }));
+      shown.forEach(t => body.append(taskRow(t)));
+      cards.push(h('div', { class: 'story' + (open ? ' open' : ''), 'data-story': s.id },
+        h('button', { class: 'story-head', type: 'button', 'aria-expanded': String(open), onclick: () => {
+          state.openStories.has(s.id) ? state.openStories.delete(s.id) : state.openStories.add(s.id);
+          render();
+        } },
+          h('div', { class: 'story-top' }, h('span', { class: 'dot ' + (s.priority || '') }), h('span', { class: 'story-title', text: s.title })),
+          h('div', { class: 'story-meta' }, h('span', { text: `${done}/${all.length} done` }), h('span', { text: cap(s.priority) })),
+          h('div', { class: 'bar' }, h('i', { style: `width:${all.length ? Math.round(done / all.length * 100) : 0}%` }))),
+        body));
+    }
+    if (cards.length) frag.push(h('div', { class: 'section-label', text: 'Stories' }), ...cards);
+
+    // Standalone tasks
+    const solo = sortTasks(state.standalone.filter(t => matches(t, null)));
+    if (solo.length) {
+      const box = h('div', { class: 'story open' }, h('div', { class: 'story-body' }, solo.map(taskRow)));
+      frag.push(h('div', { class: 'section-label', text: 'Standalone tasks' }), box);
+    }
+
+    if (!frag.length) frag.push(h('div', { class: 'state', text: 'Nothing matches.' }));
+
+    const hasDone = allTasks().some(t => t.status === 'done');
+    if (hasDone && state.filter !== 'done') {
+      frag.push(h('button', { class: 'toggle-done', type: 'button', id: 'toggle-done', onclick: () => { state.showDone = !state.showDone; render(); },
+        text: state.showDone ? 'Hide done' : 'Show done' }));
+    }
+    main.replaceChildren(...frag);
+  }
+
+  async function loadData() {
+    $('main').replaceChildren(h('div', { class: 'state', id: 'loading', text: 'Loading…' }));
+    try {
+      const res = await fetch(WEBHOOK_LIST, { headers: { 'x-norr-token': TOKEN } });
+      if (!res.ok) throw new Error('Server returned ' + res.status);
+      const data = await res.json();
+      state.stories = data.stories || [];
+      state.standalone = data.standalone || [];
+      $('updated').textContent = data.generated_at ? 'Updated ' + formatTime(data.generated_at) : '';
+      render();
+    } catch (err) {
+      $('main').replaceChildren(h('div', { class: 'state', id: 'error' },
+        h('div', { text: 'Couldn’t load: ' + err.message }),
+        h('button', { type: 'button', onclick: loadData, text: 'Retry' })));
+    }
+  }
+
+  $('refresh').addEventListener('click', loadData);
+  $('search').addEventListener('input', e => { state.query = e.target.value; render(); });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && state.stories.length) loadData(); });
+  loadData();
+</script>
+</body>
+</html>
